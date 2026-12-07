@@ -9,6 +9,8 @@ import mdx from '@astrojs/mdx';
 
 import sitemap from '@astrojs/sitemap';
 
+import { isNoindex } from './src/i18n.ts';
+
 // https://astro.build/config
 export default defineConfig({
     vite: {
@@ -18,6 +20,8 @@ export default defineConfig({
         },
     },
     site: 'https://www.devanthos.com',
+    // URLs without trailing slash everywhere (internal links, canonical, hreflang, sitemap); vercel.json redirects /x/ → /x
+    trailingSlash: 'never',
 
     // es = default (no prefix), en under /en/ with translated slugs (see src/i18n.ts)
     i18n: {
@@ -29,11 +33,7 @@ export default defineConfig({
     integrations: [
         react(),
         mdx(),
-        sitemap({
-            serialize(item) {
-                item.lastmod = `${new Date()}`;
-                return item;
-            },
-        }),
+        // ponytail: no lastmod (build time ≠ real change date); add real dates per page if Search Console needs them
+        sitemap({ filter: (page) => !isNoindex(new URL(page).pathname) }),
     ],
 });

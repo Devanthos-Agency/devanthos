@@ -1,6 +1,9 @@
 {
     "$schema": "https://openapi.vercel.sh/vercel.json",
+    "trailingSlash": false,
     "redirects": [
+        { "source": "/ia-emprendedores(/?)", "destination": "/ia", "permanent": true },
+
         { "source": "/servicios(/?)", "destination": "/#servicios", "permanent": true },
         { "source": "/servicios/desarrollo-web-y-mobile(/?)", "destination": "/desarrollo", "permanent": true },
         { "source": "/servicios/chatbots-inteligentes(/?)", "destination": "/ia", "permanent": true },

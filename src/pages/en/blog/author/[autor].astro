@@ -1,0 +1,10 @@
+---
+import Page from '../../../blog/autor/[autor].astro';
+import { authors } from '@/data/authors';
+
+export function getStaticPaths() {
+    return authors.map((a) => ({ params: { autor: a.id } }));
+}
+---
+
+<Page />

@@ -1,6 +1,6 @@
 ---
 import RichResults from './RichResults.astro';
-import { i18n, LANGS, OG_LOCALE, type Lang } from '@/i18n';
+import { i18n, isNoindex, LANGS, OG_LOCALE, type Lang } from '@/i18n';
 
 interface Preload {
     as: string;
@@ -79,8 +79,7 @@ const {
 <meta property="og:locale" content={OG_LOCALE[lang]} />
 {LANGS.filter((l) => l !== lang && alts[l]).map((l) => <meta property="og:locale:alternate" content={OG_LOCALE[l]} />)}
 
-<meta name="robots" content="index, follow" />
-<meta name="googlebot" content="index, follow" />
+<meta name="robots" content={isNoindex(Astro.url.pathname) ? 'noindex, follow' : 'index, follow'} />
 
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 <link rel="apple-touch-icon" href="/favicon.svg" />
