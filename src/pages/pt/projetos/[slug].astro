@@ -1,0 +1,10 @@
+---
+import Page from '../../proyectos/[slug].astro';
+import { PROJECTS } from '@/data/site';
+
+export function getStaticPaths() {
+    return PROJECTS.pt.map((p) => ({ params: { slug: p.slug } }));
+}
+---
+
+<Page />
