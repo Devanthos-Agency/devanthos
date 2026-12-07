@@ -1,0 +1,27 @@
+---
+import { projectImg, type Project } from '@/data/site';
+import { i18n } from '@/i18n';
+
+interface Props {
+    p: Project;
+    i: number;
+    class?: string;
+    eager?: boolean;
+}
+const { p, i, class: cls = 'aspect-[16/10.5]', eager } = Astro.props;
+const { t, lang } = i18n(Astro.currentLocale);
+---
+
+<!-- hover zoom keys off the nearest `.group` ancestor -->
+<div class:list={['relative overflow-hidden rounded-2xl', cls]} style={`background:${p.c}`}>
+    <span
+        class="mock absolute top-[18px] left-5 z-1 rounded-md bg-white/85 px-[9px] py-1.5 font-mono text-xs font-medium text-ink backdrop-blur-sm"
+        >{String(i + 1).padStart(2, '0')} / {p.cat}</span
+    >
+    <img
+        src={projectImg(p)}
+        alt={{ es: `Sitio web de ${p.name} en dispositivos`, en: `${p.name} website on devices`, pt: `Site de ${p.name} em dispositivos` }[lang]}
+        loading={eager ? 'eager' : 'lazy'}
+        class="size-full scale-104 object-cover transition-[scale] duration-1200 ease-d group-hover:scale-100"
+    />
+</div>

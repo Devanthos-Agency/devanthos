@@ -1,0 +1,158 @@
+---
+// Layout for the redesign pages (design/redesign). Light/dark via data-theme on <html> (site.css), no shadcn theme.
+// Old pages keep Layout.astro; navigating between the two does a full page load (no ClientRouter here).
+import SEO from '@/components/interfaces/SEO.astro';
+import Header from '@/components/site/Header.astro';
+import Footer from '@/components/site/Footer.astro';
+import 'lenis/dist/lenis.css';
+import '@/styles/site.css';
+import { alternates, i18n, type Lang } from '@/i18n';
+
+interface Props {
+    title: string;
+    description: string;
+    image?: string;
+    /** URL of this page per locale. Defaults to the slug map in src/i18n.ts; pass it where slugs differ per post (blog). */
+    alt?: Partial<Record<Lang, string>>;
+}
+const { title, description, image, alt } = Astro.props;
+const { lang, t } = i18n(Astro.currentLocale);
+const alts: Partial<Record<Lang, string>> = alt ?? alternates(Astro.url.pathname);
+---
+
+<html lang={lang}>
+    <head>
+        <!-- set theme before first paint (no flash); ThemeToggle/next-themes uses the same localStorage key -->
+        <script is:inline>
+            document.documentElement.dataset.theme = ((t) => (t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))(localStorage.getItem('theme'));
+        </script>
+        <SEO title={title} description={description} image={image} alts={alts} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+            rel="stylesheet"
+        />
+    </head>
+    <body>
+        <a
+            class="absolute -top-15 left-3 z-100 rounded-lg bg-ink px-3.5 py-2.5 text-on-ink focus:top-3"
+            href="#main">{t('Saltar al contenido', 'Skip to content')}</a
+        >
+        <Header alts={alts} />
+        <main id="main" tabindex="-1" class="outline-none">
+            <slot />
+        </main>
+        <Footer />
+
+        <script>
+            import Lenis from 'lenis';
+
+            const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const fine = matchMedia('(pointer: fine)').matches;
+
+            /* smooth scroll (wheel only; touch stays native). Nested scrollers (demo chat, mobile menu) keep native scroll. */
+            if (!reduce) new Lenis({ autoRaf: true, anchors: true, allowNestedScroll: true });
+
+            /* reveal on scroll */
+            const io = new IntersectionObserver(
+                (es) =>
+                    es.forEach((e) => {
+                        if (e.isIntersecting) {
+                            e.target.classList.add('in');
+                            io.unobserve(e.target);
+                        }
+                    }),
+                { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+            );
+            document.querySelectorAll('#main .rv, #main .split').forEach((el) => io.observe(el));
+
+            /* FAQ accordion */
+            document.querySelectorAll<HTMLButtonElement>('.qa > button').forEach((b) =>
+                b.addEventListener('click', () => {
+                    const qa = b.parentElement!;
+                    const open = qa.dataset.open !== 'true';
+                    qa.dataset.open = String(open);
+                    b.setAttribute('aria-expanded', String(open));
+                })
+            );
+
+            /* magnetic buttons */
+            if (!reduce && fine) {
+                document.querySelectorAll<HTMLElement>('[data-mag]').forEach((el) => {
+                    el.addEventListener('pointermove', (e) => {
+                        const r = el.getBoundingClientRect();
+                        const x = (e.clientX - r.left - r.width / 2) / r.width;
+                        const y = (e.clientY - r.top - r.height / 2) / r.height;
+                        el.style.transform = `translate(${x * 6}px, ${y * 5}px)`;
+                    });
+                    el.addEventListener('pointerleave', () => (el.style.transform = ''));
+                });
+
+                /* hero layered parallax, max ~10px */
+                const v = document.querySelector('[data-parallax]');
+                if (v) {
+                    const layers = v.querySelectorAll<HTMLElement>('[data-depth]');
+                    addEventListener(
+                        'pointermove',
+                        (e) => {
+                            const x = e.clientX / innerWidth - 0.5;
+                            const y = e.clientY / innerHeight - 0.5;
+                            layers.forEach((l) => {
+                                const d = +l.dataset.depth! / 2;
+                                l.style.transform = `translate3d(${-x * d}px, ${-y * d}px, 0)`;
+                            });
+                        },
+                        { passive: true }
+                    );
+                }
+            }
+
+            /* nav background + process progress */
+            const nav = document.getElementById('nav')!;
+            const pr = document.querySelector<HTMLElement>('[data-process]');
+            const steps = pr?.querySelectorAll('.step');
+            function onScroll() {
+                nav.toggleAttribute('data-scrolled', scrollY > 8);
+                if (pr && steps) {
+                    const r = pr.getBoundingClientRect();
+                    const p = Math.min(1, Math.max(0, (innerHeight * 0.75 - r.top) / (r.height + innerHeight * 0.1)));
+                    pr.style.setProperty('--p', p.toFixed(3));
+                    steps.forEach((s, i) => s.classList.toggle('on', p >= i / steps.length + 0.02));
+                }
+            }
+            addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+
+            /* menus */
+            const burger = document.querySelector<HTMLButtonElement>('.burger')!;
+            const dd = document.querySelector<HTMLElement>('.dd')!;
+            const setDd = (o: boolean) => {
+                dd.dataset.open = String(o);
+                dd.firstElementChild!.setAttribute('aria-expanded', String(o));
+            };
+            const setMenu = (o: boolean) => {
+                document.body.classList.toggle('menu-open', o);
+                burger.setAttribute('aria-expanded', String(o));
+                burger.setAttribute('aria-label', (o ? burger.dataset.close : burger.dataset.open)!);
+            };
+            burger.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+            document.querySelectorAll('#mnav a').forEach((a) => a.addEventListener('click', () => setMenu(false)));
+            document.addEventListener('click', (e) => {
+                const t = e.target as Element;
+                if (t.closest('.dd > button')) setDd(dd.dataset.open !== 'true');
+                else if (!t.closest('.dd')) setDd(false);
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    setMenu(false);
+                    setDd(false);
+                }
+            });
+            if (fine) {
+                dd.addEventListener('mouseenter', () => setDd(true));
+                dd.addEventListener('mouseleave', () => !dd.contains(document.activeElement) && setDd(false));
+            }
+        </script>
+    </body>
+</html>

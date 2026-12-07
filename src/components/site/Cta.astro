@@ -1,0 +1,36 @@
+---
+import Btn from './Btn.astro';
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import Split from './Split.astro';
+import { WA } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t, l } = i18n(Astro.currentLocale);
+---
+
+<section class="relative overflow-hidden bg-brand py-section text-white" id="cta">
+    <div
+        class="pointer-events-none absolute top-1/2 right-[-6%] w-[min(62vw,820px)] -translate-y-1/2 opacity-16"
+        aria-hidden="true">
+        <Logo outline />
+    </div>
+    <div class="wrap relative grid grid-cols-1 gap-y-12 md:grid-cols-12 md:gap-x-6">
+        <span class="label-tag rv col-span-full text-[#c9d1f3]!">{t('11 — Empecemos', "11 — Let's begin")}</span>
+        <Split
+            text={t('Tu próximo proyecto empieza con una conversación.', 'Your next project starts with a conversation.')}
+            class="display col-span-full text-[clamp(2.8rem,12vw,4rem)] leading-[0.95] tracking-[-0.035em] md:col-span-10 md:text-mega"
+        />
+        <div class="rv col-span-full flex flex-wrap items-end justify-between gap-8 border-t border-white/22 pt-8">
+            <p class="max-w-[36ch] text-[1.375rem] leading-[1.45] text-[#dfe4fa]">
+                {t('Contanos qué necesitás. Nosotros te ayudamos a convertirlo en una solución digital.', 'Tell us what you need. We’ll help you turn it into a digital solution.')}
+            </p>
+            <div class="grid w-full gap-3 md:flex md:w-auto md:flex-wrap">
+                <Btn href={l('/contacto')} variant="white" arrow class="justify-center">{t('Hablemos de tu proyecto', "Let's talk about your project")}</Btn>
+                <Btn href={WA[lang]} target="_blank" rel="noopener" variant="ghost" class="inv justify-center"
+                    ><Icon name="wa" /> {t('Contactar por WhatsApp', 'Contact us on WhatsApp')}</Btn
+                >
+            </div>
+        </div>
+    </div>
+</section>

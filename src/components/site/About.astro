@@ -1,0 +1,71 @@
+---
+import Icon from './Icon.astro';
+import Principles from './Principles.astro';
+import Split from './Split.astro';
+import { LOGO_D, PRINCIPLES } from '@/data/site';
+import { i18n } from '@/i18n';
+
+interface Props {
+    label?: string;
+    teamLink?: boolean;
+}
+const { lang, t, l } = i18n(Astro.currentLocale);
+const { label = t('09 — Nosotros', '09 — About'), teamLink = true } = Astro.props;
+---
+
+<section class="bg-surface py-section" id="nosotros">
+    <div class="wrap grid grid-cols-1 items-center gap-y-12 lg:grid-cols-12 lg:gap-x-6">
+        <div
+            class="rv relative aspect-square overflow-hidden rounded-2xl border border-line bg-surface md:aspect-[16/10] lg:col-span-6 lg:aspect-[1/0.92]"
+            aria-hidden="true">
+            <svg viewBox="0 0 600 552" width="100%" height="100%" fill="none">
+                <defs>
+                    <pattern id="about-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+                        <path d="M24 0H0V24" stroke="#EEF0F6"></path>
+                    </pattern>
+                </defs>
+                <rect width="600" height="552" fill="url(#about-grid)"></rect>
+                <g transform="translate(170 130) scale(.56)" stroke="#384D9C" class="dark:stroke-white" stroke-width="2.2">
+                    {LOGO_D.map((d) => <path d={d} />)}
+                </g>
+                <circle cx="313" cy="273" r="190" stroke="#E2E6EF" stroke-dasharray="3 7"></circle>
+                <path d="M313 60 V 20 M313 486 V 530 M100 273 H 40 M526 273 H 570" stroke="#384D9C" stroke-opacity=".6" class="dark:stroke-white"></path>
+                <g font-family="IBM Plex Mono, monospace" font-size="12" fill="#6B7280" letter-spacing=".08em" class="dark:fill-white dark:[&_path]:stroke-white">
+                    <text x="40" y="44">{t('01 · DISEÑO', '01 · DESIGN')}</text>
+                    <path d="M40 54 H150 L200 120" stroke="#6378CE" fill="none"></path>
+                    <text x="430" y="44">{t('02 · INGENIERÍA', '02 · ENGINEERING')}</text>
+                    <path d="M560 54 H450 L410 120" stroke="#6378CE" fill="none"></path>
+                    <text x="40" y="520">{t('03 · INTELIGENCIA ARTIFICIAL', '03 · ARTIFICIAL INTELLIGENCE')}</text>
+                    <path d="M40 500 H190 L240 430" stroke="#6378CE" fill="none"></path>
+                </g>
+                <g transform="translate(424 410)">
+                    <rect width="140" height="64" rx="8" fill="#fff" stroke="#E2E6EF"></rect>
+                    <text x="14" y="26" font-family="IBM Plex Sans" font-size="13" fill="#111318">{t('Tu negocio', 'Your business')}</text>
+                    <text x="14" y="46" font-family="IBM Plex Mono" font-size="10" fill="#6B7280">{t('objetivos · procesos', 'goals · processes')}</text>
+                    <circle cx="124" cy="20" r="4" fill="#2F9E6E"></circle>
+                </g>
+                <path class="flow dark:stroke-white" d="M424 442 C 380 442, 380 380, 360 360" stroke="#384D9C"></path>
+            </svg>
+        </div>
+        <div class="grid gap-6 lg:col-[8/-1]">
+            <span class="label-tag rv">{label}</span>
+            <Split text={t('Más que desarrollo. Un aliado tecnológico.', 'More than development. A technology partner.')} class="display text-h2 leading-[1.05]" />
+            <p class="lead rv" style="--i:2">
+                {
+                    t(
+                        'En Devanthos combinamos diseño, ingeniería e inteligencia artificial para crear soluciones digitales que respondan a necesidades reales. Trabajamos junto a empresas y emprendedores que buscan evolucionar, optimizar sus procesos y construir nuevas oportunidades.',
+                        'At Devanthos we combine design, engineering and artificial intelligence to create digital solutions that meet real needs. We work alongside companies and entrepreneurs who want to evolve, streamline their processes and build new opportunities.'
+                    )
+                }
+            </p>
+            <Principles items={PRINCIPLES[lang]} />
+            {
+                teamLink && (
+                    <a href={l('/nosotros')} class="ulink rv w-fit">
+                        {t('Conocer al equipo', 'Meet the team')} <Icon name="arrow" />
+                    </a>
+                )
+            }
+        </div>
+    </div>
+</section>

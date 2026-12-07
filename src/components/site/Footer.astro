@@ -1,0 +1,106 @@
+---
+import Brand from './Brand.astro';
+import Icon from './Icon.astro';
+import { i18n } from '@/i18n';
+
+const { t, l } = i18n(Astro.currentLocale);
+
+const COLS: [string, [string, string][]][] = [
+    [
+        t('Servicios', 'Services'),
+        [
+            [t('Desarrollo web', 'Web development'), '/desarrollo'],
+            [t('Chatbots con IA', 'AI chatbots'), '/ia'],
+            [t('Mantenimiento web', 'Website maintenance'), '/productos/mantenimiento'],
+        ],
+    ],
+    [
+        t('Soluciones', 'Solutions'),
+        [
+            [t('Educación', 'Education'), '/soluciones/educacion'],
+            [t('Finanzas', 'Finance'), '/soluciones/finanzas'],
+            [t('Salud', 'Healthcare'), '/soluciones/salud'],
+            [t('Tecnología', 'Technology'), '/soluciones/tecnologia'],
+            ['Devi One', '/#devi'],
+        ],
+    ],
+    [
+        t('Recursos', 'Resources'),
+        [
+            ['Blog', '/blog'],
+            [t('Precios', 'Pricing'), '/precios'],
+            [t('Calculadora web', 'Website calculator'), '/precios/presupuesto-web'],
+            [t('Preguntas frecuentes', 'FAQ'), '/faq'],
+            [t('Tutoriales', 'Tutorials'), '/recursos/tutoriales'],
+            [t('Comunidad', 'Community'), '/comunidad'],
+        ],
+    ],
+    [
+        t('Empresa', 'Company'),
+        [
+            [t('Nosotros', 'About'), '/nosotros'],
+            [t('Proyectos', 'Projects'), '/proyectos'],
+            [t('Socios', 'Partners'), '/empresa/socios'],
+            [t('Contacto', 'Contact'), '/contacto'],
+            [t('Sistema de diseño', 'Design system'), '/sistema'],
+        ],
+    ],
+];
+const SOCIAL = [
+    ['Instagram', 'https://www.instagram.com/devanthos/'],
+    ['LinkedIn', 'https://www.linkedin.com/in/devanthos-agency-078883374/'],
+    ['GitHub', 'https://github.com/Devanthos-Agency'],
+];
+---
+
+<footer class="overflow-hidden bg-navy pt-24 text-[#aab2cf]">
+    <div class="wrap">
+        <div class="grid grid-cols-2 gap-x-6 gap-y-12 pb-16 md:grid-cols-12">
+            <div class="col-span-full grid content-start gap-6 lg:col-span-4">
+                <Brand light />
+                <p class="max-w-[34ch] text-sm">
+                    {
+                        t(
+                            'Estudio de desarrollo de software e inteligencia artificial. Diseñamos y construimos experiencias web, software a medida y asistentes inteligentes para empresas que quieren evolucionar.',
+                            'Software development and artificial intelligence studio. We design and build web experiences, custom software and smart assistants for companies ready to evolve.'
+                        )
+                    }
+                </p>
+                <a href="mailto:contacto@devanthos.com" class="ulink w-fit text-white"
+                    >contacto@devanthos.com <Icon name="arrow" /></a
+                >
+            </div>
+            {
+                COLS.map(([h, links], i) => (
+                    <div class:list={['grid content-start gap-3 text-sm md:col-span-3 lg:col-span-2', i === 0 && 'lg:col-start-5']}>
+                        <h4 class="mb-1 font-mono text-xs font-medium tracking-[0.08em] text-[#6f7aa3] uppercase">{h}</h4>
+                        {links.map(([tt, href]) => (
+                            <a href={l(href)} class="w-fit transition-colors duration-160 hover:text-white">
+                                {tt}
+                            </a>
+                        ))}
+                    </div>
+                ))
+            }
+        </div>
+        <div
+            class="mb-[-0.12em] text-center font-display text-[clamp(3.4rem,15vw,14.5rem)] leading-[0.8] tracking-[-0.045em] whitespace-nowrap text-transparent select-none [-webkit-text-stroke:1px_rgba(255,255,255,0.12)]"
+            aria-hidden="true">
+            Devanthos
+        </div>
+        <div class="flex flex-wrap justify-between gap-4 border-t border-line-dark py-6 text-xs">
+            <span>© {new Date().getFullYear()} Devanthos. {t('Todos los derechos reservados.', 'All rights reserved.')}</span>
+            <nav aria-label={t('Redes y legal', 'Social and legal')} class="flex flex-wrap gap-4 md:gap-6">
+                {
+                    SOCIAL.map(([tt, h]) => (
+                        <a href={h} target="_blank" rel="noopener" class="hover:text-white">
+                            {tt}
+                        </a>
+                    ))
+                }
+                <a href={l('/')} class="hover:text-white">{t('Términos y condiciones', 'Terms and conditions')}</a>
+                <a href={l('/')} class="hover:text-white">{t('Política de privacidad', 'Privacy policy')}</a>
+            </nav>
+        </div>
+    </div>
+</footer>

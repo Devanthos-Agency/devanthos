@@ -1,0 +1,21 @@
+---
+// Word-by-word reveal heading; `.split.in` is toggled by the reveal observer in SiteLayout.
+interface Props {
+    text: string;
+    as?: 'h1' | 'h2' | 'h3';
+    class?: string;
+}
+const { text, as: Tag = 'h2', class: cls } = Astro.props;
+---
+
+<Tag class:list={['split', cls]}>
+    {
+        text.split(' ').map((w, i) => (
+            <>
+                <span class="w">
+                    <span style={`--i:${i}`}>{w}</span>
+                </span>{' '}
+            </>
+        ))
+    }
+</Tag>

@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+    href?: string;
+    variant?: 'primary' | 'dark' | 'ghost' | 'white';
+    sm?: boolean;
+    arrow?: boolean;
+    class?: string;
+    [attr: string]: unknown;
+}
+const { href, variant = 'dark', sm, arrow, class: cls, ...rest } = Astro.props;
+
+const VARIANTS = {
+    primary: 'bg-brand text-white hover:bg-[#2f4288] hover:shadow-[0_10px_24px_-10px_rgba(56,77,156,0.7)]',
+    dark: 'bg-ink text-on-ink hover:bg-ink-hover',
+    ghost: 'bg-surface text-ink shadow-[inset_0_0_0_1px_var(--color-line)] hover:shadow-[inset_0_0_0_1px_var(--color-line-strong)] inv:bg-transparent inv:text-white inv:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.2)] inv:hover:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.45)]',
+    white: 'bg-white text-navy hover:bg-[#e9ecf8]',
+};
+const Tag = href ? 'a' : 'button';
+---
+
+<Tag
+    href={href}
+    data-mag
+    class:list={[
+        'relative isolate inline-flex items-center gap-2.5 rounded-lg text-sm font-medium tracking-[0.005em] whitespace-nowrap transition-[background-color,color,box-shadow] duration-160 ease-d',
+        '[&_svg]:size-4 [&_svg]:transition-[translate] [&_svg]:duration-300 [&_svg]:ease-d hover:[&_svg.arrow]:translate-x-[3px]',
+        sm ? 'min-h-10 px-4' : 'min-h-12 px-[22px]',
+        VARIANTS[variant],
+        cls,
+    ]}
+    {...rest}>
+    <slot />{arrow && <Icon name="arrow" class="arrow" />}
+</Tag>

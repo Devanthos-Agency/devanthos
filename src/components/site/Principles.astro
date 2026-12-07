@@ -1,0 +1,20 @@
+---
+interface Props {
+    items: [string, string?][];
+    small?: boolean;
+    class?: string;
+}
+const { items, small, class: cls = 'mt-3' } = Astro.props;
+---
+
+<div class:list={['grid border-t border-line', cls]}>
+    {
+        items.map(([t, d], i) => (
+            <div class="rv grid grid-cols-[40px_1fr] gap-y-1 border-b border-line py-4" style={`--i:${i}`}>
+                <span class="idx pt-1">0{i + 1}</span>
+                <b class:list={['font-medium', small && 'text-sm']}>{t}</b>
+                {d && <p class="col-start-2 text-sm text-muted">{d}</p>}
+            </div>
+        ))
+    }
+</div>

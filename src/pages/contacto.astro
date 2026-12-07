@@ -1,237 +1,247 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Mail, Phone, Clock, MessageCircle, Calendar, CheckCircle, Headset } from 'lucide-react';
-import Button from '@/components/ui/Button.astro';
-import Contact from '@/components/interfaces/Contact';
-import Hero from '@/components/interfaces/Hero.astro';
-import HeroSubPage from '@/components/interfaces/HeroSubPage.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import Principles from '@/components/site/Principles.astro';
+import Btn from '@/components/site/Btn.astro';
+import { WA } from '@/data/site';
+import { i18n } from '@/i18n';
 
-const contactMethods = [
-    {
-        icon: Mail,
-        title: 'Email',
-        description: 'Envíanos un email y te responderemos en 24 horas',
-        contact: 'contacto@devanthos.com',
-        link: 'mailto:contacto@devanthos.com',
-    },
-    {
-        icon: Phone,
-        title: 'Teléfono',
-        description: 'Llámanos directamente para consultas urgentes',
-        contact: '+54 9 2646-629632',
-        link: 'tel:+5492646629632',
-    },
-    {
-        icon: MessageCircle,
-        title: 'WhatsApp',
-        description: 'Chatea con nosotros por WhatsApp',
-        contact: '+54 9 2646-629632',
-        link: 'https://wa.me/5492646629632?text=Hola,%20me%20interesa%20la%20consultoria%20gratuita',
-    },
-    {
-        icon: Calendar,
-        title: 'Consultoría',
-        description: 'Agenda una reunión virtual gratuita',
-        contact: 'Calendly',
-        link: 'https://calendly.com/devanthos',
-    },
-];
+const { lang, t, l } = i18n(Astro.currentLocale);
 
-const officeHours = [
-    { day: 'Lunes - Viernes', time: '9:00 AM - 6:00 PM' },
-    { day: 'Sábados', time: '10:00 AM - 2:00 PM' },
-    { day: 'Domingos', time: 'Cerrado' },
-];
-
-const localBusinessSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
-    name: 'Devanthos',
-    image: 'https://www.devanthos.com/metadata.jpg',
-    url: 'https://www.devanthos.com',
-    telephone: '+5492646629632',
-    email: 'contacto@devanthos.com',
-    address: {
-        '@type': 'PostalAddress',
-        addressLocality: 'San Juan',
-        addressRegion: 'San Juan',
-        addressCountry: 'AR',
-    },
-    openingHoursSpecification: [
-        {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-            opens: '09:00',
-            closes: '18:00',
-        },
-        {
-            '@type': 'OpeningHoursSpecification',
-            dayOfWeek: 'Saturday',
-            opens: '10:00',
-            closes: '14:00',
-        },
+const field = 'field group grid content-start gap-2';
+const lbl = 'p-0 text-sm font-medium';
+const input =
+    'min-h-12 w-full appearance-none rounded-lg border border-line bg-paper px-3.5 py-3 text-base text-ink transition-[border-color,background-color,box-shadow] duration-160 hover:border-line-strong focus:border-brand focus:bg-surface focus:shadow-[0_0_0_4px_rgba(56,77,156,0.12)] focus:outline-none group-data-err:border-[#c2413b]';
+const err = 'err min-h-[1em] text-xs text-[#b3362f]';
+const opt =
+    'inline-flex h-10 cursor-pointer items-center rounded-lg border border-line bg-paper px-3.5 text-sm transition-colors duration-160 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-2';
+const GROUPS = [
+    [
+        'service',
+        t('Servicio de interés', 'Service of interest'),
+        '',
+        t(
+            ['Desarrollo web', 'Software a medida', 'Chatbot con IA', 'Automatización', 'Devi One', 'Otro'],
+            ['Web development', 'Custom software', 'AI chatbot', 'Automation', 'Devi One', 'Other']
+        ),
     ],
-    sameAs: ['https://www.instagram.com/devanthos'],
-    priceRange: '$$',
+    [
+        'budget',
+        t('Presupuesto estimado', 'Estimated budget'),
+        '(USD)',
+        t(
+            ['Menos de 1.000', '1.000 – 3.000', '3.000 – 8.000', 'Más de 8.000', 'A definir'],
+            ['Under 1,000', '1,000 – 3,000', '3,000 – 8,000', 'Over 8,000', 'To be defined']
+        ),
+    ],
+] as const;
+const contactItem = 'rv grid gap-1.5 border-b border-line pb-6';
+// client-side copy for validation + submit states (read by the script below)
+const MSG = {
+    name: t('Ingresá tu nombre.', 'Enter your name.'),
+    email: t('Ingresá un correo válido.', 'Enter a valid email.'),
+    service: t('Elegí una opción.', 'Pick an option.'),
+    budget: t('Elegí un rango aproximado.', 'Pick an approximate range.'),
+    desc: t('Contanos un poco más (mínimo 20 caracteres).', 'Tell us a bit more (at least 20 characters).'),
+    sending: t('Enviando…', 'Sending…'),
+    failed: t(
+        'No pudimos enviar tu consulta. Probá de nuevo o escribinos a contacto@devanthos.com.',
+        "We couldn't send your message. Try again or email us at contacto@devanthos.com."
+    ),
+    thanks: t('Gracias', 'Thank you'),
+    received: t(
+        'Recibimos tu consulta. Te vamos a escribir a la brevedad para coordinar una primera conversación.',
+        "We've received your message. We'll get back to you shortly to set up a first conversation."
+    ),
+    home: t('Volver al inicio', 'Back to home'),
+    homeHref: l('/'),
+    lang,
 };
 ---
 
-<Layout
-    title="Contacto - Consultoría Gratuita | Devanthos"
-    description="Ponte en contacto con nuestro equipo. Ofrecemos consultoría gratuita para tu proyecto. Email, teléfono, WhatsApp o agenda una reunión.">
-    <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
-    <!-- Hero Section -->
-    <HeroSubPage
-        badge="Contacto"
-        title1="Hablemos de tu "
-        title2="proyecto"
-        description="Estamos aquí para ayudarte a convertir tus ideas en realidad. Contáctanos y recibe una consultoría gratuita."
-        btn1="Solicitar Consultoría Gratuita"
-        btn1Icon="MessageCircle"
-        btn1href="https://wa.me/5492646629632?text=Hola,%20me%20interesa%20la%20consultoria%20gratuita"
+<SiteLayout
+    title={t('Contacto · Devanthos', 'Contact · Devanthos')}
+    description={t(
+        'Contanos qué necesitás. Respondemos cada consulta personalmente para orientarte desde la primera conversación.',
+        'Tell us what you need. We answer every inquiry personally to guide you from the very first conversation.'
+    )}>
+    <PageHero
+        crumbs={[t('Contacto', 'Contact')]}
+        label={t('Contacto', 'Contact')}
+        title={t('Contanos qué necesitás.', 'Tell us what you need.')}
+        lead={t(
+            'Respondemos cada consulta personalmente. Cuanto más nos cuentes, mejor podemos orientarte desde la primera conversación.',
+            'We answer every inquiry personally. The more you tell us, the better we can guide you from the very first conversation.'
+        )}
+        pb="pb-12"
     />
 
-    <!-- Contact Methods -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">¿Cómo prefieres contactarnos?</h2>
-                <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                    Elige el método que más te convenga. Respondemos rápido en todos los canales.
-                </p>
-            </div>
+    <section class="pt-8 pb-section">
+        <div class="wrap grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-6">
+            <aside class="grid content-start gap-8 lg:col-span-4">
+                <div class={contactItem}>
+                    <span class="idx">{t('Correo', 'Email')}</span><a href="mailto:contacto@devanthos.com" class="text-lg font-medium">contacto@devanthos.com</a>
+                </div>
+                <div class={contactItem} style="--i:1">
+                    <span class="idx">WhatsApp</span><a href={WA[lang]} target="_blank" rel="noopener" class="text-lg font-medium"
+                        >{t('Escribinos por WhatsApp', 'Message us on WhatsApp')}</a
+                    >
+                </div>
+                <div class={contactItem} style="--i:2">
+                    <span class="idx">{t('Soporte', 'Support')}</span><a href="mailto:soporte@devanthos.com" class="text-lg font-medium">soporte@devanthos.com</a>
+                </div>
+                <div class="rv" style="--i:3">
+                    <span class="idx">{t('Qué pasa después', 'What happens next')}</span>
+                    <Principles
+                        small
+                        items={t(
+                            [
+                                ['Leemos tu consulta y te respondemos'],
+                                ['Coordinamos una llamada para entender tu proyecto'],
+                                ['Te enviamos una propuesta con alcance y etapas'],
+                            ],
+                            [
+                                ['We read your message and reply'],
+                                ['We set up a call to understand your project'],
+                                ['We send you a proposal with scope and stages'],
+                            ]
+                        )}
+                    />
+                </div>
+            </aside>
 
-            <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+            <form
+                id="contact-form"
+                novalidate
+                data-msg={JSON.stringify(MSG)}
+                class="rv grid grid-cols-1 gap-6 rounded-2xl border border-line bg-surface p-6 md:grid-cols-2 md:p-12 lg:col-[6/-1]">
+                <div class={field}>
+                    <label for="f-name" class={lbl}>{t('Nombre', 'Name')}</label>
+                    <input id="f-name" name="name" autocomplete="name" required class={input} />
+                    <span class={err} aria-live="polite"></span>
+                </div>
+                <div class={field}>
+                    <label for="f-email" class={lbl}>{t('Correo electrónico', 'Email')}</label>
+                    <input id="f-email" name="email" type="email" autocomplete="email" required class={input} />
+                    <span class={err} aria-live="polite"></span>
+                </div>
+                <div class:list={[field, 'col-span-full']}>
+                    <label for="f-company" class={lbl}
+                        >{t('Empresa', 'Company')} <small class="font-normal text-muted">{t('(opcional)', '(optional)')}</small></label
+                    >
+                    <input id="f-company" name="company" autocomplete="organization" class={input} />
+                </div>
                 {
-                    contactMethods.map((method) => (
-                        <Card className="border-0 shadow-md hover:shadow-lg transition-all duration-300 group cursor-pointer">
-                            <a
-                                href={method.link}
-                                class="block h-full"
-                                aria-label={`${method.title}: ${method.description} - ${method.contact}`}>
-                                <span class="sr-only">
-                                    Contactar por {method.title}: {method.description}
-                                </span>
-                                <CardHeader className="text-center pb-4">
-                                    <div class="bg-primary/10 group-hover:bg-primary/20 mx-auto mb-4 w-fit rounded-lg p-4 transition-colors">
-                                        <method.icon className="w-8 h-8 text-primary" />
-                                    </div>
-                                    <CardTitle className="text-xl">{method.title}</CardTitle>
-                                </CardHeader>
-                                <CardContent className="text-center">
-                                    <p class="text-muted-foreground mb-4">{method.description}</p>
-                                    <p class="text-primary font-semibold transition-all group-hover:underline">
-                                        {method.contact}
-                                    </p>
-                                </CardContent>
-                            </a>
-                        </Card>
+                    GROUPS.map(([name, legend, note, opts]) => (
+                        <fieldset class:list={[field, 'col-span-full m-0 border-0 p-0']}>
+                            <legend class={lbl}>
+                                {legend} {note && <small class="font-normal text-muted">{note}</small>}
+                            </legend>
+                            <div class="mt-2 flex flex-wrap gap-2">
+                                {opts.map((o) => (
+                                    <label class="relative">
+                                        <input type="radio" name={name} value={o} class="peer absolute inset-0 cursor-pointer opacity-0" />
+                                        <span class={opt}>{o}</span>
+                                    </label>
+                                ))}
+                            </div>
+                            <span class={err} aria-live="polite" />
+                        </fieldset>
                     ))
                 }
-            </div>
+                <div class:list={[field, 'col-span-full']}>
+                    <label for="f-desc" class={lbl}>{t('Descripción del proyecto', 'Project description')}</label>
+                    <textarea
+                        id="f-desc"
+                        name="desc"
+                        required
+                        placeholder={t(
+                            '¿Qué querés lograr? ¿Tenés plazos o herramientas que ya usás?',
+                            'What do you want to achieve? Do you have deadlines or tools you already use?'
+                        )}
+                        class:list={[input, 'min-h-[140px] resize-y']}></textarea>
+                    <span class={err} aria-live="polite"></span>
+                </div>
+                <div class="col-span-full flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+                    <span class="idx" id="form-status" role="status">{t('Respondemos en horario laboral.', 'We reply during business hours.')}</span>
+                    <Btn type="submit" variant="primary" arrow class="cursor-pointer disabled:opacity-60">{t('Enviar consulta', 'Send message')}</Btn>
+                </div>
+            </form>
         </div>
     </section>
+</SiteLayout>
 
-    <!-- Contact Form -->
-    <Contact client:load />
+<script>
+    import emailjs from 'emailjs-com';
+    import { ic } from '@/data/site';
 
-    <!-- Office Hours & Info -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <div class="mx-auto grid max-w-6xl grid-cols-1 gap-12 lg:grid-cols-2">
-                <!-- Office Hours -->
-                <Card className="border-0 shadow-md">
-                    <CardHeader>
-                        <div class="mb-4 flex items-center gap-3">
-                            <Clock className="text-primary h-6 w-6" />
-                            <CardTitle className="text-xl">Horarios de Atención</CardTitle>
-                        </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        {
-                            officeHours.map((schedule) => (
-                                <div class="border-border flex items-center justify-between border-b py-2 last:border-b-0">
-                                    <span class="font-medium">{schedule.day}</span>
-                                    <span class="text-muted-foreground">{schedule.time}</span>
-                                </div>
-                            ))
-                        }
-                        <div class="bg-primary/5 mt-6 rounded-lg p-4">
-                            <p class="text-muted-foreground text-sm">
-                                <strong>Nota:</strong> Para emergencias fuera del horario de oficina,
-                                envíanos un WhatsApp y te responderemos lo antes posible.
-                            </p>
-                        </div>
-                    </CardContent>
-                </Card>
+    const form = document.getElementById('contact-form') as HTMLFormElement;
+    const M: Record<string, string> = JSON.parse(form.dataset.msg!);
+    const rules: Record<string, (v: string) => true | string> = {
+        name: (v) => v.trim().length >= 2 || M.name,
+        email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || M.email,
+        service: (v) => !!v || M.service,
+        budget: (v) => !!v || M.budget,
+        desc: (v) => v.trim().length >= 20 || M.desc,
+    };
+    const val = (n: string) => String(new FormData(form).get(n) ?? '');
+    const fieldOf = (n: string) => form.querySelector(`[name="${n}"]`)!.closest<HTMLElement>('.field')!;
+    const check = (n: string) => {
+        const res = rules[n](val(n));
+        const f = fieldOf(n);
+        const bad = res !== true;
+        f.toggleAttribute('data-err', bad);
+        f.querySelector('.err')!.textContent = bad ? res : '';
+        f.querySelectorAll('input,textarea').forEach((el) => el.setAttribute('aria-invalid', String(bad)));
+        return !bad;
+    };
+    Object.keys(rules).forEach((n) =>
+        form.querySelectorAll(`[name="${n}"]`).forEach((el) => {
+            const recheck = () => fieldOf(n).hasAttribute('data-err') && check(n);
+            el.addEventListener('blur', recheck);
+            el.addEventListener('input', recheck);
+            el.addEventListener('change', () => check(n));
+        })
+    );
 
-                <!-- Quick Info -->
-                <Card className="border-0 shadow-md">
-                    <CardHeader>
-                        <CardTitle className="mb-4 text-xl"
-                            >¿Qué esperar después de contactarnos?</CardTitle
-                        >
-                    </CardHeader>
-                    <CardContent className="space-y-6">
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
-                                <CheckCircle className="text-primary h-4 w-4" />
-                            </div>
-                            <div>
-                                <h4 class="mb-2 font-semibold">Respuesta Rápida</h4>
-                                <p class="text-muted-foreground text-sm">
-                                    Te contactaremos en menos de 24 horas para agendar una
-                                    consultoría gratuita.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
-                                <CheckCircle className="text-primary h-4 w-4" />
-                            </div>
-                            <div>
-                                <h4 class="mb-2 font-semibold">Consultoría Gratuita</h4>
-                                <p class="text-muted-foreground text-sm">
-                                    Reunión de 30-60 minutos para entender tu proyecto y objetivos.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
-                                <CheckCircle className="text-primary h-4 w-4" />
-                            </div>
-                            <div>
-                                <h4 class="mb-2 font-semibold">Propuesta Detallada</h4>
-                                <p class="text-muted-foreground text-sm">
-                                    Recibirás una cotización completa con timeline, funcionalidades
-                                    y costos.
-                                </p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-start gap-4">
-                            <div
-                                class="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
-                                <CheckCircle className="text-primary h-4 w-4" />
-                            </div>
-                            <div>
-                                <h4 class="mb-2 font-semibold">Sin Compromiso</h4>
-                                <p class="text-muted-foreground text-sm">
-                                    No hay obligación de contratar. La consultoría es completamente
-                                    gratuita.
-                                </p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-            </div>
-        </div>
-    </section>
-</Layout>
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!Object.keys(rules).map(check).every(Boolean)) {
+            form.querySelector<HTMLElement>('[data-err] input, [data-err] textarea')?.focus();
+            return;
+        }
+        const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+        const status = document.getElementById('form-status')!;
+        btn.disabled = true;
+        status.textContent = M.sending;
+        try {
+            // Same EmailJS template as the legacy Contact.tsx (fullName/email/companyName/employeeCount/message).
+            // The message body stays in Spanish (it's for the team); `Idioma` tells which site the lead came from.
+            await emailjs.send(
+                import.meta.env.PUBLIC_EMAILJS_SERVICE_ID,
+                import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID,
+                {
+                    fullName: val('name').trim(),
+                    email: val('email').trim(),
+                    companyName: val('company').trim(),
+                    employeeCount: '',
+                    message: `Idioma: ${M.lang}\nServicio: ${val('service')}\nPresupuesto (USD): ${val('budget')}\n\n${val('desc').trim()}`,
+                },
+                import.meta.env.PUBLIC_EMAILJS_USER_ID
+            );
+        } catch (err) {
+            console.error('Error al enviar el formulario:', err);
+            btn.disabled = false;
+            status.textContent = M.failed;
+            return;
+        }
+        const first = val('name').trim().split(' ')[0];
+        form.innerHTML = `<div class="col-span-full grid justify-items-center gap-4 px-6 py-24 text-center" role="status" tabindex="-1">
+            <span class="grid size-14 place-items-center rounded-full bg-brand text-white [&_svg]:size-[26px]">${ic('check')}</span>
+            <h2 class="font-display text-h3 leading-[1.15] tracking-[-0.01em]">${M.thanks}, ${first.replace(/[<>&"]/g, '')}.</h2>
+            <p class="text-muted">${M.received}</p>
+            <a href="${M.homeHref}" class="ulink text-brand">${M.home} ${ic('arrow')}</a>
+        </div>`;
+        form.querySelector<HTMLElement>('[role="status"]')?.focus();
+    });
+</script>

@@ -1,10 +1,19 @@
 ---
 import BudgetForm from '@/components/interfaces/BudgetForm';
-import Layout from '@/layouts/Layout.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { i18n } from '@/i18n';
+
+const { lang, t } = i18n(Astro.currentLocale);
 ---
 
-<Layout
-    title="Calculadora de Presupuesto Web Online | Devanthos"
-    description="Calcula el presupuesto de tu proyecto web al instante. Obtén un estimado personalizado según tus necesidades.">
-    <BudgetForm client:load />
-</Layout>
+<SiteLayout
+    title={t('Calculadora de Presupuesto Web Online | Devanthos', 'Online Website Cost Calculator | Devanthos')}
+    description={t(
+        'Calcula el presupuesto de tu proyecto web al instante. Obtén un estimado personalizado según tus necesidades.',
+        'Estimate the cost of your web project instantly. Get a personalized quote based on your needs.'
+    )}>
+    <!-- .shadcn maps the island's shadcn tokens onto the design palette (site.css) -->
+    <div class="shadcn [&_.min-h-screen>div]:pt-[clamp(40px,6vw,96px)]">
+        <BudgetForm client:load lang={lang} />
+    </div>
+</SiteLayout>

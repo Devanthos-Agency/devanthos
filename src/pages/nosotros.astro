@@ -1,0 +1,63 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import About from '@/components/site/About.astro';
+import Process from '@/components/site/Process.astro';
+import Cta from '@/components/site/Cta.astro';
+import { TEAM } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t } = i18n(Astro.currentLocale);
+---
+
+<SiteLayout
+    title={t('Nosotros · Devanthos', 'About us · Devanthos')}
+    description={t('Somos un estudio independiente que combina diseño, ingeniería e inteligencia artificial. Trabajamos de forma remota, cerca de cada cliente.', 'We are an independent studio combining design, engineering and artificial intelligence. We work remotely, close to every client.')}>
+    <PageHero
+        crumbs={[t('Nosotros', 'About')]}
+        label={t('Nosotros', 'About us')}
+        title={t('Más que desarrollo. Un aliado tecnológico.', 'More than development. A technology partner.')}
+        lead={t('Somos un estudio independiente que combina diseño, ingeniería e inteligencia artificial. Trabajamos de forma remota, cerca de cada cliente.', 'We are an independent studio combining design, engineering and artificial intelligence. We work remotely, close to every client.')}
+    />
+
+    <section class="bg-surface py-section">
+        <div class="wrap grid grid-cols-1 gap-6 md:grid-cols-12">
+            <span class="label-tag rv self-start md:col-span-3">{t('Manifiesto', 'Manifesto')}</span>
+            <p class="rv font-display text-[clamp(1.8rem,1rem+2.6vw,3.4rem)] leading-[1.12] tracking-[-0.025em] md:col-[4/-1]">
+                {t('Creemos que la buena tecnología', 'We believe good technology')} <span class="text-[#a7aec0]">{t('no se nota:', "isn't noticed:")}</span>
+                {t('se siente en un cliente bien atendido, en una tarea que ya no hay que hacer a mano,', "it's felt in a well-served customer, in a task that no longer has to be done by hand,")}
+                <span class="text-[#a7aec0]">{t('en un negocio que puede crecer', 'in a business that can grow')}</span>
+                {t('sin trabarse.', 'without getting stuck.')}
+            </p>
+        </div>
+    </section>
+
+    <section class="py-section">
+        <div class="wrap">
+            <SectionHead label={t('Equipo', 'Team')} title={t('Las personas detrás de cada proyecto.', 'The people behind every project.')} />
+            <div class="grid grid-cols-2 gap-4 md:gap-6 lg:grid-cols-4">
+                {
+                    TEAM[lang].map(([f, n, r], i) => (
+                        <div class="group rv grid gap-3" style={`--i:${i}`}>
+                            <div class="aspect-[4/5] overflow-hidden rounded-xl bg-[#e4e8f3]">
+                                <img
+                                    src={`/images/team/${f}.avif`}
+                                    alt={n}
+                                    loading="lazy"
+                                    class="size-full object-cover contrast-105 grayscale transition-[filter,scale] duration-1000 ease-d group-hover:scale-102 group-hover:grayscale-0"
+                                />
+                            </div>
+                            <b class="font-medium">{n}</b>
+                            <small class="text-xs leading-normal text-muted">{r}</small>
+                        </div>
+                    ))
+                }
+            </div>
+        </div>
+    </section>
+
+    <About label={t('Cómo trabajamos', 'How we work')} teamLink={false} />
+    <Process label={t('Proceso', 'Process')} />
+    <Cta />
+</SiteLayout>

@@ -1,0 +1,104 @@
+---
+// Mobile app mockup pair (app screen + lock screen). Hover lift keys off the nearest `.group` ancestor.
+// Used by the home bento (b7) and /desarrollo (`stage` = taller, shifted right).
+import Icon from './Icon.astro';
+import { i18n } from '@/i18n';
+
+interface Props {
+    stage?: boolean;
+}
+const { stage } = Astro.props;
+const { t } = i18n(Astro.currentLocale);
+const ap =
+    'mock absolute top-0 flex h-[350px] w-[min(168px,54%)] flex-col gap-[9px] overflow-hidden rounded-[28px] border-6 border-ink px-2.5 py-[9px] shadow-[0_30px_50px_-24px_rgba(16,22,43,0.35)] transition-[translate] duration-640 ease-d md:h-[380px] md:w-[186px] md:px-3 md:py-2.5 [&_svg]:size-[13px]';
+const small = 'text-[8.5px] text-muted';
+const TABS = [
+    ['layout', t('Inicio', 'Home')],
+    ['search', t('Buscar', 'Search')],
+    ['cart', t('Carrito', 'Cart')],
+    ['user', t('Perfil', 'Profile')],
+] as const;
+const NOTIS = [
+    [t('ahora', 'now'), t('Tu pedido está en camino', 'Your order is on its way'), t('Llega mañana entre 10 y 14 h. Seguilo desde la app.', 'Arrives tomorrow between 10 am and 2 pm. Track it in the app.')],
+    [t('hace 2 h', '2 h ago'), t('Volvió la cartera tabaco', 'The tan handbag is back'), t('Quedan pocas unidades.', 'Only a few left.')],
+];
+---
+
+<div class:list={['relative h-[360px]', stage ? 'md:h-[430px]' : 'md:h-[380px]']} aria-hidden="true">
+    <div class:list={[ap, 'left-0 bg-surface text-ink group-hover:-translate-y-1.5', stage ? 'md:left-[14%]' : 'md:left-[8%]']}>
+        <div class="flex items-center justify-between text-[9px]">
+            <b>9:41</b><span class="flex items-end gap-0.5"
+                ><i class="h-1.5 w-[3px] rounded-[1px] bg-current"></i><i class="h-2 w-[3px] rounded-[1px] bg-current"></i><i
+                    class="h-[7px] w-3 rounded-[2px] bg-current"></i></span
+            >
+        </div>
+        <div class="flex items-center justify-between">
+            <div class="grid"><small class={small}>Atelier</small><b class="font-display text-sm leading-[1.1] font-normal">{t('Hola, Valentina', 'Hi, Valentina')}</b></div>
+            <span class="grid size-[26px] place-items-center rounded-full bg-brand text-[9px] text-white">VS</span>
+        </div>
+        <div class="grid gap-[7px] rounded-xl bg-navy p-2.5 text-white">
+            <div class="flex flex-wrap items-center justify-between gap-x-1.5 gap-y-1 text-[10px] whitespace-nowrap">
+                <b>{t('Pedido', 'Order')} #1048</b><em class="rounded-full bg-white/14 px-1.5 py-0.5 text-[8.5px] not-italic">{t('En camino', 'On its way')}</em>
+            </div>
+            <div class="grid grid-cols-4 gap-[3px]">
+                {[1, 1, 1, 0].map((on) => <i class:list={['h-[3px] rounded-sm', on ? 'bg-brand-2' : 'bg-white/20']} />)}
+            </div>
+            <small class="text-[8.5px] text-[#aeb6d6]">{t('Llega mañana entre 10 y 14 h', 'Arrives tomorrow, 10 am–2 pm')}</small>
+        </div>
+        <b class="text-[10px] font-medium">{t('Para vos', 'For you')}</b>
+        <div class="grid grid-cols-2 gap-[7px]">
+            {
+                [
+                    [t('Billetera clásica', 'Classic wallet'), '$18.900', 'from-[#c9a27e] to-[#8a5a3b]'],
+                    [t('Cinturón trenzado', 'Braided belt'), '$22.500', 'from-[#d9dcea] to-[#8e96b8]'],
+                ].map(([n, price, bg]) => (
+                    <div class="grid gap-0.5 text-[9px]">
+                        <span class:list={['mb-[3px] aspect-[4/3] rounded-[9px] bg-linear-150', bg]} />
+                        <b class="leading-[1.2] font-medium">{n}</b>
+                        <small class={small}>{price}</small>
+                    </div>
+                ))
+            }
+        </div>
+        <div class="mt-auto grid grid-cols-4 border-t border-line pt-[7px]">
+            {
+                TABS.map(([icn, t], i) => (
+                    <span class:list={['grid justify-items-center gap-0.5 text-[7.5px]', i === 0 ? 'text-brand' : 'text-muted']}>
+                        <Icon name={icn} />
+                        {t}
+                    </span>
+                ))
+            }
+        </div>
+    </div>
+
+    <div
+        class:list={[
+            ap,
+            'top-2.5 right-0 bg-linear-170 from-brand to-navy to-75% text-white group-hover:-translate-y-3 md:top-[34px] md:right-auto',
+            stage ? 'md:left-[calc(14%+160px)]' : 'md:left-[calc(8%+160px)]',
+        ]}>
+        <div class="flex items-center justify-between text-[9px]">
+            <b></b><span class="flex items-end gap-0.5"
+                ><i class="h-1.5 w-[3px] rounded-[1px] bg-current"></i><i class="h-2 w-[3px] rounded-[1px] bg-current"></i><i
+                    class="h-[7px] w-3 rounded-[2px] bg-current"></i></span
+            >
+        </div>
+        <div class="mt-[18px] mb-3.5 text-center font-sans text-[46px] leading-none font-light tracking-[-0.02em]">9:41</div>
+        {
+            NOTIS.map(([when, title, text]) => (
+                <div class="grid grid-cols-[22px_1fr] gap-[7px] rounded-xl bg-white/16 p-2 text-[9px] leading-[1.35] backdrop-blur-sm">
+                    <span class="grid size-[22px] place-items-center rounded-md bg-white font-display text-[11px] text-brand">A</span>
+                    <div class="grid gap-px">
+                        <p class="flex justify-between text-[8px] opacity-80">
+                            <b>Atelier</b>
+                            <small class="text-[8px]">{when}</small>
+                        </p>
+                        <b>{title}</b>
+                        <span class="opacity-85">{text}</span>
+                    </div>
+                </div>
+            ))
+        }
+    </div>
+</div>

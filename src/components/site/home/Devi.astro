@@ -1,0 +1,270 @@
+---
+import Btn from '../Btn.astro';
+import ChatHead from '../ChatHead.astro';
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import Split from '../Split.astro';
+import Win from '../Win.astro';
+import { THREADS, threadHtml } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t, l } = i18n(Astro.currentLocale);
+const threads = THREADS[lang];
+
+const side = 'flex items-center gap-2.5 rounded-md p-2 text-[#9ea7c6] transition-colors duration-160 hover:bg-[#1c2547] hover:text-white [&_svg]:size-[15px]';
+const h5 = 'mb-2 font-mono text-[10px] font-medium tracking-[0.08em] text-[#6f7aa3] uppercase';
+const SIDE = [
+    ['spark', t('Agentes', 'Agents')],
+    ['msg', t('Canales', 'Channels')],
+    ['book', t('Conocimiento', 'Knowledge')],
+    ['flow', t('Automatizaciones', 'Automations')],
+    ['chart', t('Analítica', 'Analytics')],
+] as const;
+const CHANNELS = [
+    ['wa', 'WhatsApp'],
+    ['globe', t('Sitio web', 'Website')],
+    ['ig', 'Instagram'],
+] as const;
+const NOTES = [
+    [t('Bandeja unificada', 'Unified inbox'), t('Todas las conversaciones de tus canales en un solo lugar.', 'Every conversation from your channels in one place.')],
+    [t('Asistentes a medida', 'Custom assistants'), t('Entrenados con la información de tu negocio.', 'Trained on your business information.')],
+    [t('Derivación a personas', 'Human handoff'), t('Tu equipo interviene cuando la conversación lo necesita.', 'Your team steps in when the conversation needs it.')],
+    [t('Automatizaciones', 'Automations'), t('Acciones conectadas a tus herramientas.', 'Actions connected to your tools.')],
+];
+const SPARK = 'M0 40 L28 32 L57 35 L85 22 L114 26 L142 14 L171 18 L200 8';
+---
+
+<section class="inv relative overflow-hidden bg-navy py-section text-[#e8ebf6]" id="devi">
+    <div
+        class="pointer-events-none absolute top-[40%] left-1/2 h-[700px] w-[1100px] -translate-x-1/2 bg-[radial-gradient(closest-side,rgba(56,77,156,0.45),transparent)]">
+    </div>
+    <div
+        class="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,var(--color-line-dark)_1px,transparent_1px)] bg-size-[calc(min(100vw,1320px)/12)_100%] opacity-50 mask-[linear-gradient(180deg,transparent,#000_30%,#000_70%,transparent)]"
+        aria-hidden="true">
+    </div>
+    <div class="wrap relative">
+        <div class="relative mb-16 grid grid-cols-1 gap-6 md:grid-cols-12">
+            <span class="label-tag rv col-span-full">{t('04 — Un producto de Devanthos', '04 — A Devanthos product')}</span>
+            <Split
+                text={t('Conocé Devi One. Una nueva forma de conectar con tus clientes.', 'Meet Devi One. A new way to connect with your customers.')}
+                class="display col-span-full text-h2 leading-[1.05] text-white lg:col-span-8"
+            />
+            <div class="rv col-span-full grid gap-6 self-end lg:col-[9/-1]" style="--i:2">
+                <p class="lead">
+                    {t('Centralizá conversaciones, automatizá respuestas y creá asistentes inteligentes adaptados a tu negocio.', 'Centralize conversations, automate replies and create smart assistants tailored to your business.')}
+                </p>
+                <div class="flex flex-wrap gap-3">
+                    <Btn href={l('/ia')} variant="primary" arrow>{t('Descubrir Devi One', 'Discover Devi One')}</Btn>
+                    <Btn href={l('/#demo')} variant="ghost">{t('Conocer sus posibilidades', 'See what it can do')}</Btn>
+                </div>
+            </div>
+        </div>
+
+        <div class="rv relative">
+            <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
+                <span
+                    class="inline-flex items-center gap-2 rounded-md border border-dashed border-[rgba(166,179,234,0.4)] px-2.5 py-1.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-[#a8b3e0] uppercase [&_svg]:size-3.5"
+                    ><Icon name="info" /> {t('Vista previa de diseño · interfaz conceptual', 'Design preview · concept interface')}</span
+                >
+                <span class="idx text-[#6f7aa3]!">{t('devi.one / bandeja', 'devi.one / inbox')}</span>
+            </div>
+            <Win url="app.devi.one">
+                <div
+                    class="grid h-[520px] grid-cols-1 text-[12.5px] text-[#cfd5ea] md:h-[560px] md:grid-cols-[180px_260px_1fr] xl:grid-cols-[200px_290px_1fr_260px]">
+                    <aside class="hidden flex-col gap-0.5 border-r border-line-dark px-2.5 py-3.5 md:flex">
+                        <div class="flex items-center gap-2 px-2 pt-1.5 pb-3.5 font-medium text-white">
+                            <i class="grid size-[22px] place-items-center rounded-md bg-brand text-white [&_svg]:size-3"><Logo /></i>Devi
+                            One
+                        </div>
+                        <span class:list={[side, 'bg-[#1c2547] text-white']}
+                            ><Icon name="inbox" /> {t('Bandeja', 'Inbox')} <em
+                                class="ml-auto rounded bg-brand px-1.5 py-px font-mono text-[10px] font-medium text-white not-italic"
+                                >12</em
+                            ></span
+                        >
+                        {
+                            SIDE.map(([icn, t]) => (
+                                <span class={side}>
+                                    <Icon name={icn} /> {t}
+                                </span>
+                            ))
+                        }
+                        <span class="px-2 pt-4 pb-1.5 font-mono text-[10px] font-medium tracking-[0.08em] text-[#5f6a90] uppercase">{t('Canales', 'Channels')}</span>
+                        {
+                            CHANNELS.map(([icn, t]) => (
+                                <span class={side}>
+                                    <Icon name={icn} /> {t}
+                                </span>
+                            ))
+                        }
+                    </aside>
+
+                    <div class="hidden min-w-0 flex-col border-r border-line-dark md:flex">
+                        <div class="grid gap-2.5 border-b border-line-dark p-3.5">
+                            <b class="text-[13px] font-medium text-white">{t('Conversaciones', 'Conversations')}</b>
+                            <div class="flex gap-1">
+                                <span class="rounded-[5px] bg-[#1c2547] px-2 py-1 text-[11px] text-white">{t('Abiertas', 'Open')}</span>
+                                <span class="rounded-[5px] px-2 py-1 text-[11px] text-[#8a93b4]">{t('Asignadas', 'Assigned')}</span>
+                                <span class="rounded-[5px] px-2 py-1 text-[11px] text-[#8a93b4]">{t('Resueltas', 'Resolved')}</span>
+                            </div>
+                        </div>
+                        {
+                            threads.map((th, i) => (
+                                <div
+                                    class:list={[
+                                        'conv grid cursor-pointer grid-cols-[30px_1fr_auto] items-start gap-2.5 border-b border-line-dark px-3.5 py-3 transition-colors duration-160 hover:bg-[#161e3a] [&.on]:bg-[#161e3a]',
+                                        i === 0 && 'on',
+                                    ]}
+                                    data-thread={i}
+                                    tabindex="0"
+                                    role="button"
+                                    aria-label={{ es: `Abrir conversación de ${th.who}`, en: `Open conversation with ${th.who}`, pt: `Abrir conversa com ${th.who}` }[lang]}>
+                                    <span class="grid size-[30px] place-items-center rounded-full bg-[#2b3561] text-[11px] font-medium text-white">
+                                        {th.who[0]}
+                                    </span>
+                                    <div class="min-w-0">
+                                        <b class="block text-[12.5px] font-medium text-[#eef0f8]">{th.who}</b>
+                                        <p class="truncate text-[11.5px] text-[#8a93b4]">
+                                            <span class="mr-1 inline-flex size-3.5 align-[-2px] text-[#8f9cd8] [&_svg]:size-full">
+                                                <Icon name={th.ch} />
+                                            </span>
+                                            {th.last}
+                                        </p>
+                                    </div>
+                                    <small class="font-mono text-[10px] text-[#67729a]">{th.time}</small>
+                                </div>
+                            ))
+                        }
+                        <div class="grid grid-cols-[30px_1fr_auto] items-start gap-2.5 border-b border-line-dark px-3.5 py-3">
+                            <span class="grid size-[30px] place-items-center rounded-full bg-[#20294b] text-[11px] font-medium text-white">+</span>
+                            <div>
+                                <b class="block text-[12.5px] font-medium text-[#7b86ad]">{t('9 conversaciones más', '9 more conversations')}</b>
+                                <p class="text-[11.5px] text-[#8a93b4]">{t('Resueltas por el asistente', 'Resolved by the assistant')}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex min-w-0 flex-col">
+                        <div class="flex h-14 items-center justify-between border-b border-line-dark px-4">
+                            <b class="font-medium text-white" id="thread-name">{threads[0].who}</b>
+                            <span class="chip"><span class="size-1.5 rounded-full bg-ok"></span>{t('Asistente activo', 'Assistant active')}</span>
+                        </div>
+                        <div class="flex flex-1 flex-col gap-2.5 overflow-hidden p-[18px]" id="thread" set:html={threadHtml(threads[0])} />
+                        <div
+                            class="mx-4 mb-4 flex items-center justify-between rounded-[10px] border border-line-dark px-3 py-2.5 text-[#6b769d] [&_svg]:size-3.5">
+                            <span>{t('Intervenir en la conversación…', 'Join the conversation…')}</span><Icon name="send" />
+                        </div>
+                    </div>
+
+                    <aside class="hidden flex-col gap-4 overflow-hidden border-l border-line-dark p-3.5 xl:flex">
+                        <div>
+                            <h5 class={h5}>{t('Agente', 'Agent')}</h5>
+                            <div class="grid gap-1.5">
+                                {
+                                    [
+                                        [t('Nombre', 'Name'), t('Asistente de reservas', 'Booking assistant')],
+                                        [t('Tono', 'Tone'), t('Cercano', 'Friendly')],
+                                        [t('Idioma', 'Language'), t('Español', 'English')],
+                                    ].map(([k, v]) => (
+                                        <div class="flex justify-between gap-2">
+                                            <span class="text-[#7b86ad]">{k}</span>
+                                            <span class="text-right text-[#e6e9f5]">{v}</span>
+                                        </div>
+                                    ))
+                                }
+                                <div class="flex justify-between gap-2">
+                                    <span class="text-[#7b86ad]">{t('Derivar a humano', 'Hand off to human')}</span>
+                                    <span
+                                        class="relative h-[15px] w-[26px] flex-none rounded-lg bg-brand after:absolute after:top-0.5 after:right-0.5 after:size-[11px] after:rounded-full after:bg-white after:content-['']"
+                                    ></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class={h5}>{t('Conocimiento', 'Knowledge')}</h5>
+                            <div class="grid gap-1.5">
+                                {
+                                    [
+                                        ['file', t('Preguntas frecuentes.pdf', 'FAQ.pdf')],
+                                        ['file', t('Políticas de envío', 'Shipping policy')],
+                                        ['globe', t('Sitio web', 'Website')],
+                                    ].map(([icn, t]) => (
+                                        <div class="flex items-center gap-2 rounded-md border border-line-dark px-2 py-[7px] text-[11.5px] [&_svg]:size-[13px] [&_svg]:text-[#8f9cd8]">
+                                            <Icon name={icn as 'file'} /> {t}
+                                        </div>
+                                    ))
+                                }
+                            </div>
+                        </div>
+                        <div>
+                            <h5 class={h5}>{t('Actividad · 7 días', 'Activity · 7 days')}</h5>
+                            <svg class="h-12 w-full" viewBox="0 0 200 48" preserveAspectRatio="none">
+                                <path d={SPARK} fill="none" stroke="#6378CE" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
+                                <path d={`${SPARK} V48 H0Z`} fill="rgba(99,120,206,.12)"></path>
+                            </svg>
+                            <small class="idx text-[#6f7aa3]!">{t('Datos ilustrativos', 'Illustrative data')}</small>
+                        </div>
+                    </aside>
+                </div>
+            </Win>
+
+            <div
+                class="light relative z-3 mt-[-60px] mr-4 ml-auto max-w-[300px] md:absolute md:right-3 md:-bottom-12 md:m-0 md:w-[300px] lg:-right-7"
+                aria-hidden="true">
+                <Win class="text-ink">
+                    <ChatHead name={t('Asistente · Sitio web', 'Assistant · Website')} />
+                    <div class="flex flex-col gap-2 p-3.5">
+                        <div class="bubble bubble-user">{t('¿Puedo cambiar mi turno del viernes?', 'Can I change my Friday appointment?')}</div>
+                        <div class="bubble bubble-bot">{t('Claro. Tengo lugar el lunes 10:00 o el martes 15:30. ¿Te sirve alguno?', 'Sure. I have Monday at 10:00 or Tuesday at 15:30. Does either work?')}</div>
+                    </div>
+                </Win>
+            </div>
+        </div>
+
+        <div class="relative mt-24 grid grid-cols-2 border-t border-line-dark md:grid-cols-4">
+            {
+                NOTES.map(([t, d], i) => (
+                    <div
+                        class:list={[
+                            'rv grid gap-2 pt-6 pr-6',
+                            i > 0 && 'border-l border-line-dark pl-6',
+                            i === 2 && 'max-md:border-l-0 max-md:pl-0',
+                        ]}
+                        style={`--i:${i}`}>
+                        <b class="font-medium text-white">{t}</b>
+                        <p class="text-sm text-[#9aa3c0]">{d}</p>
+                    </div>
+                ))
+            }
+        </div>
+        <p class="idx rv mt-7 text-[#6f7aa3]!">
+            {t('Las pantallas muestran una vista conceptual del producto. Consultanos por las funcionalidades disponibles hoy.', 'Screens show a concept view of the product. Ask us about the features available today.')}
+        </p>
+    </div>
+</section>
+
+<script>
+    import { THREADS as ALL, threadHtml } from '@/data/site';
+    import { asLang } from '@/i18n';
+
+    const THREADS = ALL[asLang(document.documentElement.lang)];
+
+    const convs = document.querySelectorAll<HTMLElement>('[data-thread]');
+    const box = document.getElementById('thread');
+    const name = document.getElementById('thread-name');
+    convs.forEach((c) => {
+        const open = () => {
+            const t = THREADS[+c.dataset.thread!];
+            convs.forEach((x) => x.classList.toggle('on', x === c));
+            box!.innerHTML = threadHtml(t);
+            name!.textContent = t.who;
+        };
+        c.addEventListener('click', open);
+        c.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                open();
+            }
+        });
+    });
+</script>

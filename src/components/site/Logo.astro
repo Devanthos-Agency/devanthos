@@ -1,0 +1,17 @@
+---
+import { LOGO_D } from '@/data/site';
+
+interface Props {
+    class?: string;
+    outline?: boolean;
+}
+const { class: cls, outline } = Astro.props;
+---
+
+<svg viewBox="0 0 512 512" aria-hidden="true" class={cls}>
+    {
+        LOGO_D.map((d) =>
+            outline ? <path fill="none" stroke="#fff" stroke-width="1.2" d={d} /> : <path fill="currentColor" d={d} />
+        )
+    }
+</svg>

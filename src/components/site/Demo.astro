@@ -1,0 +1,176 @@
+---
+import ChatHead from './ChatHead.astro';
+import ChatInput from './ChatInput.astro';
+import Icon from './Icon.astro';
+import SectionHead from './SectionHead.astro';
+import { SCEN } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t } = i18n(Astro.currentLocale);
+
+const h5 = 'mb-2 font-mono text-[10px] font-medium tracking-[0.08em] text-muted uppercase';
+---
+
+<section class="bg-surface py-section" id="demo">
+    <div class="wrap">
+        <SectionHead
+            label={t('06 — Demostración interactiva', '06 — Interactive demo')}
+            title={t('No te lo contamos. Te mostramos cómo funciona.', "We don't just tell you. We show you how it works.")}
+            lead={t('Elegí un escenario y mirá cómo un asistente resuelve conversaciones reales de un negocio.', 'Pick a scenario and watch an assistant handle real business conversations.')}
+        />
+        <div class="grid grid-cols-1 items-start gap-y-8 lg:grid-cols-12 lg:gap-x-6">
+            <div class="grid gap-6 lg:sticky lg:top-[100px] lg:col-span-4">
+                <div
+                    class="grid border-t border-line md:grid-cols-2 md:gap-x-6 lg:grid-cols-1"
+                    role="tablist"
+                    aria-label={t('Escenarios de demostración', 'Demo scenarios')}>
+                    {
+                        SCEN[lang].map((s, i) => (
+                            <button
+                                role="tab"
+                                aria-selected={i === 0 ? 'true' : 'false'}
+                                aria-controls="demo-chat"
+                                data-scen={i}
+                                class="group grid cursor-pointer grid-cols-[28px_1fr_auto] items-center gap-3 border-b border-line py-4 text-left text-muted transition-colors duration-160 hover:text-ink aria-selected:text-ink">
+                                <span class="idx group-aria-selected:text-brand">0{i + 1}</span>
+                                <span>
+                                    <b class="text-base font-medium">{s.t}</b>
+                                    <small class="mt-0.5 block text-xs">{s.d}</small>
+                                </span>
+                                <Icon
+                                    name="arrow"
+                                    class="size-4 -translate-x-1.5 opacity-0 transition-[opacity,translate] duration-300 ease-d group-aria-selected:translate-x-0 group-aria-selected:text-brand group-aria-selected:opacity-100"
+                                />
+                            </button>
+                        ))
+                    }
+                </div>
+                <button class="ulink cursor-pointer justify-self-start" data-replay><Icon name="refresh" /> {t('Reproducir de nuevo', 'Replay')}</button>
+            </div>
+
+            <div class="rv relative mt-10 lg:col-[6/-1] lg:mt-0">
+                <span
+                    class="absolute -top-10 left-0 z-2 rounded-md bg-ink px-2.5 py-1.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-on-ink uppercase"
+                    >{t('Demostración · respuestas predefinidas', 'Demo · predefined answers')}</span
+                >
+                <div class="grid min-h-[560px] grid-cols-1 overflow-hidden rounded-xl border border-line bg-surface shadow-2 md:grid-cols-[1fr_230px]">
+                    <div class="flex flex-col md:border-r md:border-line">
+                        <ChatHead name={t('Asistente', 'Assistant')} nameId="demo-name" />
+                        <div
+                            id="demo-chat"
+                            role="log"
+                            aria-live="polite"
+                            class="flex max-h-[460px] min-h-[420px] flex-1 flex-col gap-2 overflow-y-auto scroll-smooth p-3.5">
+                        </div>
+                        <div id="demo-quick" class="flex min-h-10 flex-wrap gap-1.5 px-3.5 pb-3"></div>
+                        <ChatInput text={t('Elegí una respuesta sugerida', 'Pick a suggested reply')} />
+                    </div>
+                    <aside class="hidden content-start gap-[18px] bg-surface-2 p-4 text-xs md:grid" aria-label={t('Qué está haciendo el asistente', 'What the assistant is doing')}>
+                        <div><h5 class={h5}>{t('Qué hace el asistente', 'What the assistant does')}</h5><div class="grid gap-2" id="demo-ev"></div></div>
+                        <div><h5 class={h5}>{t('Conectado a', 'Connected to')}</h5><div class="flex flex-wrap gap-2" id="demo-tools"></div></div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    import { SCEN as ALL, ic } from '@/data/site';
+    import { asLang } from '@/i18n';
+
+    const SCEN = ALL[asLang(document.documentElement.lang)];
+
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+    const $ = (id: string) => document.getElementById(id)!;
+
+    let run = 0;
+    let sel = 0;
+
+    async function play(i: number) {
+        const me = ++run;
+        sel = i;
+        const s = SCEN[i];
+        const box = $('demo-chat');
+        const ev = $('demo-ev');
+        const quick = $('demo-quick');
+        $('demo-name').textContent = s.name;
+        $('demo-tools').innerHTML = s.tools
+            .map((t) => `<span class="chip"><span class="size-1.5 rounded-full bg-ok"></span>${t}</span>`)
+            .join('');
+        box.innerHTML = ev.innerHTML = quick.innerHTML = '';
+        document.querySelectorAll<HTMLElement>('[data-scen]').forEach((b) => b.setAttribute('aria-selected', String(+b.dataset.scen! === i)));
+
+        const add = (html: string) => {
+            box.insertAdjacentHTML('beforeend', html);
+            box.scrollTop = box.scrollHeight;
+        };
+        const addEv = (t: string) =>
+            ev.insertAdjacentHTML(
+                'beforeend',
+                `<div class="flex animate-msg-in items-start gap-2 text-ink-2 [&_svg]:mt-0.5 [&_svg]:size-3.5 [&_svg]:flex-none [&_svg]:text-brand">${ic('check')}<span>${t}</span></div>`
+            );
+        const botSay = async (html: string) => {
+            add('<div class="bubble bubble-bot typing animate-msg-in" data-typing><i></i><i></i><i></i></div>');
+            await wait(900);
+            if (me !== run) return false;
+            box.querySelector('[data-typing]')?.remove();
+            add(html);
+            return true;
+        };
+        const bubble = (from: string, t: string) => `<div class="bubble bubble-${from} animate-msg-in">${t}</div>`;
+
+        for (const [kind, v] of s.script) {
+            if (me !== run) return;
+            if (kind === 'user') {
+                await wait(500);
+                add(bubble('user', v));
+            } else if (kind === 'ev') {
+                await wait(250);
+                addEv(v);
+            } else if (kind === 'bot') {
+                if (!(await botSay(bubble('bot', v)))) return;
+            } else {
+                const [title, rows] = v;
+                const card = `<div class="grid max-w-[82%] animate-msg-in gap-1.5 rounded-[10px] border border-line bg-surface p-2.5 text-xs"><b class="font-medium">${title}</b>${rows
+                    .map(([a, b]) => `<div class="flex justify-between text-ink-2"><span>${a}</span><span>${b}</span></div>`)
+                    .join('')}</div>`;
+                if (!(await botSay(card))) return;
+            }
+            await wait(300);
+        }
+        if (me !== run) return;
+        quick.innerHTML = Object.keys(s.quick)
+            .map(
+                (q) =>
+                    `<button class="cursor-pointer rounded-lg border border-line bg-surface px-[11px] py-[7px] text-xs transition-colors hover:border-brand hover:bg-brand-tint">${q}</button>`
+            )
+            .join('');
+        quick.querySelectorAll('button').forEach((b) =>
+            b.addEventListener('click', async () => {
+                const [reply, evt] = s.quick[b.textContent!];
+                quick.innerHTML = '';
+                add(bubble('user', b.textContent!));
+                addEv(evt);
+                await botSay(bubble('bot', reply));
+            })
+        );
+    }
+
+    const stage = document.getElementById('demo-chat');
+    if (stage) {
+        document.querySelectorAll<HTMLElement>('[data-scen]').forEach((b) => b.addEventListener('click', () => play(+b.dataset.scen!)));
+        document.querySelector('[data-replay]')?.addEventListener('click', () => play(sel));
+        const io = new IntersectionObserver(
+            ([e]) => {
+                if (e.isIntersecting) {
+                    play(0);
+                    io.disconnect();
+                }
+            },
+            { threshold: 0.3 }
+        );
+        io.observe(stage);
+    }
+</script>

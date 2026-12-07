@@ -1,0 +1,142 @@
+---
+import Brand from './Brand.astro';
+import Btn from './Btn.astro';
+import Icon from './Icon.astro';
+import LangSelect from './LangSelect';
+import ThemeToggle from './ThemeToggle';
+import { WA, type IconName } from '@/data/site';
+import { i18n, localize, LANGS, type Lang } from '@/i18n';
+
+interface Props {
+    /** current page per locale (language switcher targets) */
+    alts: Partial<Record<Lang, string>>;
+}
+const { alts } = Astro.props;
+const { lang, t, l } = i18n(Astro.currentLocale);
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (h: string) => !h.includes('#') && (path === h || path.startsWith(h + '/'));
+// LangSelect (beUI morph select) navigates on pick. hreflang <link>s in <head> keep crawlers covered.
+const langs = LANGS.map((x) => [x, x === lang ? Astro.url.pathname : (alts[x] ?? localize('/', x))] as const);
+
+const NAV = [
+    [t('Proyectos', 'Projects'), l('/proyectos')],
+    ['Devi One', l('/#devi')],
+    [t('Nosotros', 'About'), l('/nosotros')],
+    ['Blog', l('/blog')],
+    [t('Contacto', 'Contact'), l('/contacto')],
+];
+const MOBILE = [
+    [t('Desarrollo web', 'Web development'), l('/desarrollo'), t('Servicio', 'Service')],
+    [t('Chatbots e IA', 'Chatbots & AI'), l('/ia'), t('Servicio', 'Service')],
+    [t('Proyectos', 'Projects'), l('/proyectos'), '09'],
+    ['Devi One', l('/#devi'), t('Producto', 'Product')],
+    ['Blog', l('/blog'), ''],
+    [t('Nosotros', 'About'), l('/nosotros'), ''],
+    [t('Contacto', 'Contact'), l('/contacto'), ''],
+];
+const SERVICES = [
+    [
+        l('/desarrollo'),
+        'code',
+        t('Desarrollo web y software', 'Web & software development'),
+        t('Sitios, tiendas online, aplicaciones y software a medida.', 'Websites, online stores, apps and custom software.'),
+    ],
+    [
+        l('/ia'),
+        'spark',
+        t('Chatbots e inteligencia artificial', 'Chatbots & artificial intelligence'),
+        t('Agentes conversacionales y automatización de procesos.', 'Conversational agents and process automation.'),
+    ],
+];
+const cta = t('Hablemos de tu proyecto', "Let's talk about your project");
+const link =
+    'relative inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2.5 text-sm font-medium text-ink-2 transition-colors duration-160 hover:text-ink';
+const active = "text-ink after:absolute after:inset-x-3.5 after:bottom-1 after:h-px after:bg-brand after:content-['']";
+---
+
+<!-- data-scrolled is toggled on scroll; body.menu-open by the burger (SiteLayout script) -->
+<header
+    id="nav"
+    class="sticky top-0 z-50 flex h-[72px] items-center transition-[background-color,box-shadow,backdrop-filter] duration-300 ease-d data-scrolled:bg-paper/78 data-scrolled:shadow-[0_1px_0_var(--color-line)] data-scrolled:backdrop-blur-[14px] data-scrolled:backdrop-saturate-160 in-[.menu-open]:bg-paper in-[.menu-open]:shadow-[0_1px_0_var(--color-line)]">
+    <div class="wrap flex items-center justify-between gap-6">
+        <Brand />
+        <nav class="hidden items-center gap-1 lg:flex" aria-label={t('Principal', 'Main')}>
+            <div class="dd group/dd relative" data-open="false">
+                <button class:list={[link, 'cursor-pointer']} aria-expanded="false" aria-haspopup="true">
+                    {t('Servicios', 'Services')} <Icon
+                        name="down"
+                        class="size-3.5 transition-[rotate] duration-300 ease-d group-data-[open=true]/dd:rotate-180"
+                    />
+                </button>
+                <div
+                    role="menu"
+                    class="invisible absolute top-[calc(100%+10px)] -left-3 grid w-[440px] -translate-y-1.5 grid-cols-2 gap-1 rounded-xl border border-line bg-surface p-2 opacity-0 shadow-2 transition-[opacity,translate,visibility] duration-200 ease-d group-data-[open=true]/dd:visible group-data-[open=true]/dd:translate-y-0 group-data-[open=true]/dd:opacity-100">
+                    {
+                        SERVICES.map(([h, icn, tt, d]) => (
+                            <a href={h} role="menuitem" class="grid gap-1.5 rounded-lg p-3.5 transition-colors duration-160 hover:bg-paper">
+                                <span class="grid size-8 place-items-center rounded-lg bg-brand-tint text-brand [&_svg]:size-4">
+                                    <Icon name={icn as IconName} />
+                                </span>
+                                <strong class="text-sm font-medium">{tt}</strong>
+                                <span class="text-xs leading-normal text-muted">{d}</span>
+                            </a>
+                        ))
+                    }
+                </div>
+            </div>
+            {
+                NAV.map(([tt, h]) => (
+                    <a href={h} class:list={[link, isActive(h) && active]} aria-current={isActive(h) ? 'page' : undefined}>
+                        {tt}
+                        {tt === 'Devi One' && (
+                            <span class="font-mono text-[10px] leading-none font-medium tracking-[0.04em] text-brand">{t('IA', 'AI')}</span>
+                        )}
+                    </a>
+                ))
+            }
+        </nav>
+        <div class="flex items-center gap-2">
+            <LangSelect client:idle lang={lang} label={t('Idioma', 'Language')} items={langs.map(([x, href]) => ({ lang: x, href }))} />
+            <ThemeToggle client:load lang={lang} />
+            <Btn href={l('/contacto')} sm arrow class="max-lg:hidden">{cta}</Btn>
+            <button
+                class="burger inline-flex size-11 cursor-pointer items-center justify-center rounded-lg lg:hidden"
+                aria-label={t('Abrir menú', 'Open menu')}
+                data-open={t('Abrir menú', 'Open menu')}
+                data-close={t('Cerrar menú', 'Close menu')}
+                aria-expanded="false"
+                aria-controls="mnav">
+                <span
+                    class:list={[
+                        'relative block h-[1.5px] w-[18px] bg-ink transition-colors duration-160',
+                        "before:absolute before:left-0 before:h-[1.5px] before:w-[18px] before:-translate-y-1.5 before:bg-ink before:transition-[translate,rotate] before:duration-300 before:ease-d before:content-['']",
+                        "after:absolute after:left-0 after:h-[1.5px] after:w-[18px] after:translate-y-1.5 after:bg-ink after:transition-[translate,rotate] after:duration-300 after:ease-d after:content-['']",
+                        'in-[.menu-open]:bg-transparent in-[.menu-open]:before:translate-y-0 in-[.menu-open]:before:rotate-45 in-[.menu-open]:after:translate-y-0 in-[.menu-open]:after:-rotate-45',
+                    ]}
+                ></span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<nav
+    id="mnav"
+    aria-label={t('Menú móvil', 'Mobile menu')}
+    class="invisible fixed inset-x-0 top-[72px] bottom-0 z-49 flex flex-col overflow-y-auto bg-paper px-gutter pt-6 pb-8 transition-[clip-path,visibility] duration-640 ease-io [clip-path:inset(0_0_100%_0)] in-[.menu-open]:visible in-[.menu-open]:[clip-path:inset(0)] lg:hidden">
+    {
+        MOBILE.map(([tt, h, s], i) => (
+            <a
+                href={h}
+                style={`--i:${i}`}
+                class="flex translate-y-4 items-baseline justify-between border-b border-line py-[18px] font-display text-[1.9rem] tracking-[-0.02em] opacity-0 transition-[opacity,translate] duration-[320ms,640ms] ease-d in-[.menu-open]:translate-y-0 in-[.menu-open]:opacity-100 in-[.menu-open]:delay-[calc(120ms+var(--i)*50ms)]">
+                {tt}
+                <small class="font-mono text-xs font-medium text-muted">{s}</small>
+            </a>
+        ))
+    }
+    <div class="mt-auto grid gap-3 pt-8">
+        <Btn href={l('/contacto')} variant="primary" arrow class="justify-center">{cta}</Btn>
+        <Btn href={WA[lang]} target="_blank" rel="noopener" variant="ghost" class="justify-center"><Icon name="wa" /> WhatsApp</Btn>
+    </div>
+</nav>

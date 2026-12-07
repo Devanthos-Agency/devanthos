@@ -1,0 +1,51 @@
+---
+import Btn from '../Btn.astro';
+import Icon from '../Icon.astro';
+import MetaRows from '../MetaRows.astro';
+import ProjectMedia from '../ProjectMedia.astro';
+import SectionHead from '../SectionHead.astro';
+import { PROJECTS } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t, l } = i18n(Astro.currentLocale);
+---
+
+<section class="py-section" id="proyectos">
+    <div class="wrap">
+        <SectionHead
+            label={t('05 — Proyectos seleccionados', '05 — Selected work')}
+            title={t('Proyectos que convierten ideas en experiencias digitales.', 'Projects that turn ideas into digital experiences.')}
+            lead={t('Una selección de sitios que diseñamos y desarrollamos para negocios de turismo, gastronomía, educación e industria.', 'A selection of websites we designed and built for businesses in tourism, food, education and industry.')}
+        />
+        <div class="grid gap-24 lg:gap-32">
+            {
+                PROJECTS[lang].slice(0, 4).map((p, i) => (
+                    <article class="group grid grid-cols-1 items-center lg:grid-cols-12 lg:gap-x-6">
+                        <a href={l(`/proyectos/${p.slug}`)} class:list={['rv lg:row-start-1', i % 2 ? 'lg:col-[5/-1]' : 'lg:col-[1/span_8]']}>
+                            <ProjectMedia p={p} i={i} />
+                        </a>
+                        <div
+                            class:list={[
+                                'rv mt-6 grid gap-4 md:grid-cols-2 md:gap-x-8 lg:row-start-1 lg:mt-0 lg:grid-cols-1',
+                                i % 2 ? 'lg:col-[1/span_3]' : 'lg:col-[10/-1]',
+                            ]}
+                            style="--i:1">
+                            <span class="label-tag">{p.cat}</span>
+                            <h3 class="font-display text-[clamp(1.8rem,1.2rem+1.6vw,2.6rem)] leading-[1.02] tracking-[-0.02em]">{p.name}</h3>
+                            <p class="text-muted">{p.desc}</p>
+                            <div class="self-start md:col-start-2 md:row-[1/span_4] lg:col-auto lg:row-auto">
+                                <MetaRows p={p} />
+                            </div>
+                            <a href={l(`/proyectos/${p.slug}`)} class="ulink w-fit">
+                                {t('Ver proyecto', 'View project')} <Icon name="arrow" />
+                            </a>
+                        </div>
+                    </article>
+                ))
+            }
+        </div>
+        <div class="rv mt-24 flex justify-center">
+            <Btn href={l('/proyectos')} variant="ghost" arrow>{t('Ver todos los proyectos', 'View all projects')}</Btn>
+        </div>
+    </div>
+</section>

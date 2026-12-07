@@ -1,0 +1,71 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import ProjectMedia from '@/components/site/ProjectMedia.astro';
+import Cta from '@/components/site/Cta.astro';
+import { PROJECTS } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t, l } = i18n(Astro.currentLocale);
+const projects = PROJECTS[lang];
+const ALL = t('Todos', 'All');
+
+const cats = [ALL, ...new Set(projects.map((p) => p.cat))];
+// editorial rhythm: wide / narrow+offset / centered banner, repeating
+const LAYOUT = ['md:col-span-7', 'md:col-span-5 md:mt-24', 'md:col-[3/span_8]'];
+---
+
+<SiteLayout
+    title={t('Proyectos · Devanthos', 'Projects · Devanthos')}
+    description={t('Sitios que diseñamos y desarrollamos para negocios de distintas industrias, principalmente de Chile y Argentina.', 'Websites we designed and built for businesses across industries, mainly in Chile and Argentina.')}>
+    <PageHero
+        crumbs={[t('Proyectos', 'Projects')]}
+        label="Portfolio"
+        title={t('Proyectos que convierten ideas en experiencias digitales.', 'Projects that turn ideas into digital experiences.')}
+        lead={t('Sitios que diseñamos y desarrollamos para negocios de distintas industrias, principalmente de Chile y Argentina.', 'Websites we designed and built for businesses across industries, mainly in Chile and Argentina.')}
+    />
+    <section class="pb-section">
+        <div class="wrap">
+            <div class="mb-12 flex flex-wrap gap-1.5" role="group" aria-label={t('Filtrar por categoría', 'Filter by category')} data-all={ALL}>
+                {
+                    cats.map((c, i) => (
+                        <button
+                            aria-pressed={i === 0 ? 'true' : 'false'}
+                            data-filter={c}
+                            class="h-[38px] cursor-pointer rounded-lg border border-line bg-surface px-3.5 text-sm transition-colors duration-160 hover:border-line-strong aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-on-ink">
+                            {c}
+                        </button>
+                    ))
+                }
+            </div>
+            <div class="grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-12">
+                {
+                    projects.map((p, i) => (
+                        <a href={l(`/proyectos/${p.slug}`)} class:list={['group rv grid content-start gap-4', LAYOUT[i % 3]]} data-cat={p.cat}>
+                            <ProjectMedia p={p} i={i} class={i % 3 === 2 ? 'aspect-[16/8.5]' : 'aspect-[4/3]'} />
+                            <div class="flex items-baseline justify-between gap-4">
+                                <h3 class="font-display text-[1.6rem] tracking-[-0.02em]">{p.name}</h3>
+                                <span class="idx text-right">{p.ind}</span>
+                            </div>
+                            <p class="max-w-[52ch] text-sm text-muted">{p.desc}</p>
+                        </a>
+                    ))
+                }
+            </div>
+        </div>
+    </section>
+    <Cta />
+</SiteLayout>
+
+<script>
+    const btns = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const cards = document.querySelectorAll<HTMLElement>('[data-cat]');
+    btns.forEach((b) =>
+        b.addEventListener('click', () => {
+            const f = b.dataset.filter;
+            btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+            const all = document.querySelector<HTMLElement>('[data-all]')?.dataset.all;
+            cards.forEach((c) => (c.hidden = f !== all && c.dataset.cat !== f));
+        })
+    );
+</script>

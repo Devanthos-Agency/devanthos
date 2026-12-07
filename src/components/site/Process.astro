@@ -1,0 +1,67 @@
+---
+import SectionHead from './SectionHead.astro';
+import { STEPS } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t } = i18n(Astro.currentLocale);
+
+interface Props {
+    label?: string;
+    white?: boolean;
+    title?: string;
+    lead?: string;
+    steps?: [string, string, string[]][];
+}
+const {
+    label = t('07 — Proceso', '07 — Process'),
+    white,
+    title = t('De una idea a una solución real.', 'From an idea to a real solution.'),
+    lead = t('Un proceso claro, con entregas visibles en cada etapa y decisiones tomadas en conjunto.', 'A clear process, with visible deliverables at every stage and decisions made together.'),
+    steps = STEPS[lang],
+} = Astro.props;
+---
+
+<!-- `--p` (0..1) and `.on` on each step are driven by the scroll handler in SiteLayout -->
+<section class:list={['py-section', white && 'bg-surface']} id="proceso">
+    <div class="wrap">
+        <SectionHead
+            label={label}
+            title={title}
+            lead={lead}
+        />
+        <div class="relative grid grid-cols-1 gap-8 md:grid-cols-(--n) md:gap-6" data-process style={`--p:0;--n:repeat(${steps.length},minmax(0,1fr))`}>
+            <div
+                class="absolute top-0 bottom-0 left-[23px] w-px bg-line md:top-[23px] md:right-0 md:bottom-auto md:left-0 md:h-px md:w-auto"
+                aria-hidden="true">
+                <i
+                    class="absolute inset-0 origin-top scale-y-(--p) bg-brand transition-[scale] duration-200 ease-linear md:origin-left md:scale-x-(--p) md:scale-y-100"
+                ></i>
+            </div>
+            {
+                steps.map(([t, d, l], i) => (
+                    <div
+                        class="step group rv relative grid grid-cols-[46px_1fr] gap-x-6 gap-y-4 md:grid-cols-1 md:pr-4"
+                        style={`--i:${i}`}>
+                        <span
+                            class:list={[
+                                'relative z-1 row-span-4 grid size-[46px] place-items-center rounded-full border border-line font-mono text-sm font-medium text-muted transition-colors duration-640 ease-d md:row-span-1',
+                                'group-[.on]:border-brand group-[.on]:bg-brand group-[.on]:text-white',
+                                white ? 'bg-surface' : 'bg-paper',
+                            ]}>
+                            0{i + 1}
+                        </span>
+                        <h3 class="mt-2 font-display text-[1.35rem] tracking-[-0.01em] md:mt-3">{t}</h3>
+                        <p class="max-w-[32ch] text-sm text-muted">{d}</p>
+                        <ul class="mt-2 grid gap-1.5">
+                            {l.map((x) => (
+                                <li class="flex gap-2 font-mono text-xs text-muted before:text-brand-2 before:content-['—']">
+                                    {x}
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                ))
+            }
+        </div>
+    </div>
+</section>

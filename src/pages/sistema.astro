@@ -1,0 +1,140 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import Split from '@/components/site/Split.astro';
+import Btn from '@/components/site/Btn.astro';
+import Icon from '@/components/site/Icon.astro';
+import { i18n } from '@/i18n';
+
+const { t, l } = i18n(Astro.currentLocale);
+
+const COLORS = [
+    ['brand', '#384D9C', t('Primario', 'Primary')],
+    ['navy', '#10162B', t('Navy profundo', 'Deep navy')],
+    ['ink', '#111318', t('Texto', 'Text')],
+    ['brand-2', '#6378CE', t('Secundario', 'Secondary')],
+    ['paper', '#F7F8FC', t('Fondo', 'Background')],
+    ['white', '#FFFFFF', t('Superficie', 'Surface')],
+    ['muted', '#6B7280', t('Texto secundario', 'Secondary text')],
+    ['line', '#E2E6EF', t('Bordes', 'Borders')],
+];
+const row = 'rv grid grid-cols-1 items-baseline gap-2 border-t border-line py-6 md:grid-cols-[200px_1fr] md:gap-6';
+---
+
+<SiteLayout title={t('Sistema de diseño · Devanthos', 'Design system · Devanthos')} description={t('Tokens, tipografía y componentes del sistema de diseño de Devanthos.', "Tokens, typography and components of Devanthos' design system.")}>
+    <section class="relative overflow-hidden pt-[clamp(40px,6vw,96px)] pb-24">
+        <div class="wrap">
+            <nav class="rv mb-8 flex gap-2 font-mono text-xs font-medium tracking-[0.04em] text-muted" aria-label={t('Migas de pan', 'Breadcrumb')}>
+                <a href={l('/')} class="hover:text-ink">{t('Inicio', 'Home')}</a><span>/</span><span aria-current="page" class="text-ink">{t('Sistema de diseño', 'Design system')}</span>
+            </nav>
+            <span class="label-tag rv">Tokens · v1</span>
+            <Split as="h1" text={t('Sistema de diseño.', 'Design system.')} class="display mt-5 text-h1" />
+        </div>
+    </section>
+
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead label="Color" title={t('Paleta', 'Palette')} />
+            <div class="grid grid-cols-2 gap-4 md:grid-cols-4">
+                {
+                    COLORS.map(([v, h, n]) => (
+                        <div class="rv overflow-hidden rounded-xl border border-line bg-surface">
+                            <div class="h-24" style={`background:${h}`} />
+                            <p class="p-3 font-mono text-xs leading-normal">
+                                <b class="font-sans font-medium">{n}</b>
+                                <br />
+                                --color-{v}
+                                <br />
+                                {h}
+                            </p>
+                        </div>
+                    ))
+                }
+            </div>
+        </div>
+    </section>
+
+    <section class="py-section">
+        <div class="wrap">
+            <SectionHead label={t('Tipografía', 'Typography')} title="Cocogoose + IBM Plex" />
+            <div class={row}><span class="idx pt-1.5">Mega / text-mega</span><span class="display text-mega leading-[0.95]">Aa</span></div>
+            <div class={row}><span class="idx pt-1.5">H1 / text-h1</span><span class="display text-h1">{t('Tecnología que impulsa', 'Technology that drives')}</span></div>
+            <div class={row}><span class="idx pt-1.5">H2 / text-h2</span><span class="display text-h2 leading-[1.05]">{t('Dos especialidades', 'Two specialties')}</span></div>
+            <div class={row}>
+                <span class="idx pt-1.5">H3 / text-h3</span><span class="font-display text-h3 leading-[1.15] tracking-[-0.01em]"
+                    >{t('Desarrollo web y software', 'Web and software development')}</span
+                >
+            </div>
+            <div class={row}><span class="idx pt-1.5">Lead / IBM Plex Sans 18</span><span class="lead">{t('Creamos experiencias web, software a medida y agentes de IA.', 'We build web experiences, custom software and AI agents.')}</span></div>
+            <div class={row}><span class="idx pt-1.5">Body / IBM Plex Sans 16</span><span>{t('Texto de lectura con interlineado cómodo.', 'Body text with comfortable line height.')}</span></div>
+            <div class={row}><span class="idx pt-1.5">Label / IBM Plex Mono 12</span><span><span class="label-tag">{t('Etiqueta técnica', 'Technical label')}</span></span></div>
+        </div>
+    </section>
+
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead label={t('Espaciado, forma y movimiento', 'Spacing, shape and motion')} title="Tokens" />
+            <div class={row}>
+                <span class="idx pt-1.5">{t('Espaciado (base 4)', 'Spacing (base 4)')}</span>
+                <div class="flex flex-wrap items-end gap-3">
+                    {
+                        [4, 8, 12, 16, 24, 32, 48, 64, 96, 128].map((s) => (
+                            <div class="grid justify-items-center gap-1.5">
+                                <i class="block rounded-xs bg-brand" style={`width:${s / 2}px;height:${s / 2}px`} />
+                                <span class="idx">{s}</span>
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+            <div class={row}>
+                <span class="idx pt-1.5">{t('Radios', 'Radii')}</span>
+                <div class="flex gap-4">
+                    {
+                        [4, 8, 12, 16].map((r) => (
+                            <div class="idx grid size-16 place-items-center border border-line bg-paper" style={`border-radius:${r}px`}>
+                                {r}
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+            <div class={row}>
+                <span class="idx pt-1.5">{t('Movimiento', 'Motion')}</span>
+                <div class="grid max-w-[520px] gap-1.5 font-mono text-[13px]">
+                    {
+                        [
+                            ['ease-d', 'cubic-bezier(.2,.7,.1,1)'],
+                            ['duration-160 / 300', t('hover, estados', 'hover, states')],
+                            ['duration-640 / 960', t('entradas, reveals', 'entrances, reveals')],
+                            ['reduced motion', t('animaciones desactivadas', 'animations disabled')],
+                        ].map(([k, v]) => (
+                            <div class="flex justify-between gap-2">
+                                <span class="text-muted">{k}</span>
+                                <span class="text-right">{v}</span>
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+            <div class={row}>
+                <span class="idx pt-1.5">{t('Botones', 'Buttons')}</span>
+                <div class="flex flex-wrap gap-3">
+                    <Btn variant="primary" arrow>{t('Primario', 'Primary')}</Btn>
+                    <Btn>{t('Oscuro', 'Dark')}</Btn>
+                    <Btn variant="ghost">{t('Secundario', 'Secondary')}</Btn>
+                    <span class="ulink cursor-pointer">{t('Enlace', 'Link')} <Icon name="arrow" /></span>
+                </div>
+            </div>
+            <div class={row}>
+                <span class="idx pt-1.5">Chips</span>
+                <div class="flex flex-wrap gap-2">
+                    <span class="chip"><span class="size-1.5 rounded-full bg-ok"></span>{t('En línea', 'Online')}</span>
+                    <span class="chip"><Icon name="db" /> CRM</span>
+                    <span class="st">{t('Abierto', 'Open')}</span>
+                    <span class="st st-ok">{t('Activo', 'Active')}</span>
+                </div>
+            </div>
+        </div>
+    </section>
+</SiteLayout>

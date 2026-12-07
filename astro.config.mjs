@@ -13,15 +13,23 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
     vite: {
         plugins: [tailwindcss()],
+        optimizeDeps: {
+            include: ['motion/react', 'ogl', 'lenis', 'gsap', 'gsap/ScrollTrigger'],
+        },
     },
     site: 'https://www.devanthos.com',
+
+    // es = default (no prefix), en under /en/ with translated slugs (see src/i18n.ts)
+    i18n: {
+        defaultLocale: 'es',
+        locales: ['es', 'en', 'pt'],
+        routing: { prefixDefaultLocale: false },
+    },
 
     integrations: [
         react(),
         mdx(),
         sitemap({
-            // Páginas de ofertas temporales: fuera del sitemap
-            filter: (page) => !page.includes('/ia-emprendedores'),
             serialize(item) {
                 item.lastmod = `${new Date()}`;
                 return item;

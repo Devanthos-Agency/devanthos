@@ -1,0 +1,46 @@
+---
+// Tiny illustrative website used inside window mockups.
+import Icon from '../Icon.astro';
+
+interface Props {
+    name: string;
+    title: string;
+    text: string;
+    cta: string;
+    shop?: boolean;
+}
+const { name, title, text, cta, shop } = Astro.props;
+const bar = 'h-[5px] w-[30px] rounded-[3px] bg-[#e5e8f1]';
+---
+
+<div class="grid gap-3.5 bg-linear-to-b from-white to-[#fafbfe] p-[18px]">
+    <div class="flex items-center justify-between">
+        <b class="font-display text-xs font-normal">{name}</b>
+        <span class="flex items-center gap-2.5 [&_svg]:size-3.5 [&_svg]:flex-none">
+            <i class={bar}></i><i class={bar}></i>{shop ? <Icon name="cart" /> : <i class={bar} />}
+        </span>
+    </div>
+    <div class="grid grid-cols-[1.1fr_1fr] items-center gap-4 pt-2.5 pb-1">
+        <div>
+            <h4 class="mb-2 font-display text-[22px] leading-[1.05] tracking-[-0.02em]">{title}</h4>
+            <p class="mb-2.5 text-[11px] leading-normal text-muted">{text}</p>
+            <span class="inline-block rounded-[5px] bg-ink px-2.5 py-1.5 text-[10px] text-on-ink">{cta}</span>
+        </div>
+        <div
+            class="relative aspect-[4/3.2] overflow-hidden rounded-lg bg-linear-135 from-[#d9def0] to-[#f2f4fa] before:absolute before:top-[14%] before:right-[14%] before:aspect-square before:w-[34%] before:rounded-full before:bg-surface before:opacity-80 before:content-[''] after:absolute after:inset-x-[14%] after:-bottom-[30%] after:h-[80%] after:rounded-t-[50%] after:bg-brand after:opacity-85 after:content-['']">
+        </div>
+    </div>
+    {
+        !shop && (
+            <div class="grid grid-cols-3 gap-2">
+                {[0, 1, 2].map(() => (
+                    <div class="grid gap-[5px] rounded-md border border-line p-2">
+                        <i class="h-[5px] w-2/5 rounded-[3px] bg-brand-2/50" />
+                        <i class="h-[5px] rounded-[3px] bg-[#e5e8f1]" />
+                        <i class="h-[5px] rounded-[3px] bg-[#e5e8f1]" />
+                    </div>
+                ))}
+            </div>
+        )
+    }
+</div>

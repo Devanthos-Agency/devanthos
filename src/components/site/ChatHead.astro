@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import { i18n } from '@/i18n';
+
+interface Props {
+    name: string;
+    status?: string;
+    nameId?: string;
+}
+const { t } = i18n(Astro.currentLocale);
+const { name, status = t('En línea', 'Online'), nameId } = Astro.props;
+---
+
+<div class="flex items-center gap-2.5 border-b border-line px-3.5 py-3 inv:border-line-dark inv:text-white">
+    <span class="grid size-7 flex-none place-items-center rounded-lg bg-brand text-white [&_svg]:size-[15px]"
+        ><Icon name="spark" /></span
+    >
+    <div>
+        <b class="block text-[13px] leading-tight font-medium" id={nameId}>{name}</b>
+        <small
+            class="flex items-center gap-[5px] text-[11px] text-muted before:size-1.5 before:rounded-full before:bg-ok before:content-[''] inv:text-[#8a93b4]"
+            >{status}</small
+        >
+    </div>
+</div>
