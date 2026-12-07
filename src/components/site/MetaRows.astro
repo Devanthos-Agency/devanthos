@@ -1,0 +1,26 @@
+---
+import { SERVICES, type Project } from '@/data/site';
+import { i18n } from '@/i18n';
+
+interface Props {
+    p: Project;
+}
+const { p } = Astro.props;
+const { lang, t } = i18n(Astro.currentLocale);
+const rows = [
+    [t('Industria', 'Industry'), p.ind],
+    [t('Ubicación', 'Location'), p.loc],
+    [t('Servicios', 'Services'), SERVICES[lang]],
+];
+---
+
+<div class="grid border-t border-line">
+    {
+        rows.map(([k, v]) => (
+            <div class="flex justify-between gap-4 border-b border-line py-2.5 text-sm">
+                <span class="pt-0.5 font-mono text-xs font-medium tracking-[0.06em] text-muted uppercase">{k}</span>
+                <span class="text-right">{v}</span>
+            </div>
+        ))
+    }
+</div>

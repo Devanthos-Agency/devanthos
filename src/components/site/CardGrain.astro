@@ -1,0 +1,19 @@
+---
+// React Bits "Grainient" as a card background. Parent card needs `relative isolate overflow-hidden`.
+import Grainient from '@/components/motion/Grainient';
+
+interface Props {
+    tone?: 'light' | 'navy' | 'brand';
+}
+const { tone = 'light' } = Astro.props;
+
+const TONES = {
+    light: { colors: ['#eceffa', '#6378ce', '#384d9c', '#eceffa'], cls: 'opacity-25 dark:opacity-15' },
+    navy: { colors: ['#10162b', '#171f3a', '#384d9c', '#6378ce'], cls: 'opacity-80' },
+    brand: { colors: ['#10162b', '#384d9c', '#6378ce', '#384d9c'], cls: 'opacity-70' },
+}[tone];
+---
+
+<div class:list={['pointer-events-none absolute inset-0 -z-10', TONES.cls]} aria-hidden="true">
+    <Grainient client:visible colors={TONES.colors} clickSwirl={false} speed={0.6} grainAmount={0.1} />
+</div>

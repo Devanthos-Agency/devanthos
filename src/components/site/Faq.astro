@@ -1,0 +1,56 @@
+---
+import Icon from './Icon.astro';
+import Split from './Split.astro';
+import { i18n } from '@/i18n';
+
+interface Props {
+    items: [string, string][];
+    title?: string;
+    label?: string;
+    /** id prefix — required when a page renders more than one Faq */
+    id?: string;
+    white?: boolean;
+}
+const { t, l } = i18n(Astro.currentLocale);
+const { items, title = t('Preguntas frecuentes', 'Frequently asked questions'), label = '10 — FAQ', id = 'faq', white } = Astro.props;
+---
+
+<section class:list={['py-section', white && 'bg-surface']} id={id}>
+    <div class="wrap grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:gap-x-6">
+        <div class="grid content-start gap-6 lg:col-span-4">
+            <span class="label-tag rv">{label}</span>
+            <Split text={title} class="display text-h2 leading-[1.05]" />
+            <p class="rv text-muted" style="--i:2">
+                {t('¿Tenés otra pregunta?', 'Have another question?')} <a class="ulink text-brand" href={l('/contacto')}>{t('Escribinos', 'Write to us')} <Icon name="arrow" /></a>
+            </p>
+        </div>
+        <div class="border-t border-line lg:col-[6/-1]">
+            {
+                items.map(([q, a], i) => (
+                    <div class="qa group rv border-b border-line" style={`--i:${i}`} data-open="false">
+                        <button
+                            class="flex w-full cursor-pointer items-center justify-between gap-6 py-[18px] text-left text-base font-medium transition-colors duration-160 hover:text-brand md:py-[22px] md:text-lg"
+                            aria-expanded="false"
+                            aria-controls={`${id}-a${i}`}
+                            id={`${id}-b${i}`}>
+                            {q}
+                            <span
+                                class="relative size-7 flex-none rounded-full border border-line transition-colors duration-300 before:absolute before:top-1/2 before:left-1/2 before:h-[1.5px] before:w-2.5 before:-translate-1/2 before:bg-current before:content-[''] after:absolute after:top-1/2 after:left-1/2 after:h-[1.5px] after:w-2.5 after:-translate-1/2 after:rotate-90 after:bg-current after:transition-[rotate] after:duration-300 after:ease-d after:content-[''] group-data-[open=true]:border-ink group-data-[open=true]:bg-ink group-data-[open=true]:text-on-ink group-data-[open=true]:after:rotate-0"
+                                aria-hidden="true"
+                            />
+                        </button>
+                        <div
+                            class="grid grid-rows-[0fr] transition-[grid-template-rows] duration-640 ease-d group-data-[open=true]:grid-rows-[1fr]"
+                            id={`${id}-a${i}`}
+                            role="region"
+                            aria-labelledby={`${id}-b${i}`}>
+                            <div class="overflow-hidden">
+                                <p class="max-w-[68ch] pb-6 text-muted md:pr-[60px]">{a}</p>
+                            </div>
+                        </div>
+                    </div>
+                ))
+            }
+        </div>
+    </div>
+</section>

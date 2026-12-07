@@ -1,565 +1,214 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import {
-    Check,
-    Star,
-    Zap,
-    Crown,
-    Rocket,
-    MessageCircle,
-    Clock,
-    Shield,
-    Code,
-    Palette,
-    Smartphone,
-    Globe,
-    Calculator,
-} from 'lucide-react';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import CapsGrid from '@/components/site/CapsGrid.astro';
+import Packages, { type Pkg } from '@/components/site/Packages.astro';
+import Faq from '@/components/site/Faq.astro';
+import Btn from '@/components/site/Btn.astro';
+import Icon from '@/components/site/Icon.astro';
+import Cta from '@/components/site/Cta.astro';
+import type { IconName } from '@/data/site';
+import { i18n } from '@/i18n';
 
-const plans = [
+const { t, l } = i18n(Astro.currentLocale);
+const PER = t('USD/mes', 'USD/mo');
+
+const PLANS: Pkg[] = [
     {
-        name: 'Básico',
+        name: t('Básico', 'Basic'),
         price: '$799',
-        priceAnnual: '$639', // 20% descuento
-        period: '/mes',
-        description: 'Perfecto para startups y pequeños proyectos',
-        icon: Zap,
-        popular: false,
-        features: [
-            'Hasta 3 proyectos activos',
-            'Componentes UI básicos',
-            'Soporte por email',
-            'Documentación completa',
-            'Actualizaciones mensuales',
-            'Hosting básico incluido',
-        ],
-        cta: 'Comenzar Gratis',
-        ctaLink: '/contacto?plan=basico',
+        annual: '$639',
+        per: PER,
+        desc: t('Para startups y proyectos pequeños.', 'For startups and small projects.'),
+        features: t(
+            ['Hasta 3 proyectos activos', 'Componentes UI básicos', 'Soporte por email', 'Documentación completa', 'Actualizaciones mensuales', 'Hosting básico incluido'],
+            ['Up to 3 active projects', 'Basic UI components', 'Email support', 'Full documentation', 'Monthly updates', 'Basic hosting included']
+        ),
+        href: l('/contacto?plan=basico'),
+        cta: t('Comenzar', 'Get started'),
     },
     {
-        name: 'Profesional',
-        price: '$1499',
-        priceAnnual: '$1199', // 20% descuento
-        period: '/mes',
-        description: 'Ideal para equipos en crecimiento',
-        icon: Crown,
+        name: t('Profesional', 'Professional'),
+        price: t('$1.499', '$1,499'),
+        annual: t('$1.199', '$1,199'),
+        per: PER,
+        desc: t('Para equipos en crecimiento.', 'For growing teams.'),
+        features: t(
+            ['Proyectos ilimitados', 'Biblioteca completa de componentes', 'Soporte prioritario 24/7', 'Consultoría técnica incluida', 'Actualizaciones semanales', 'Hosting premium + CDN', 'Integración con APIs', 'Análisis y métricas'],
+            ['Unlimited projects', 'Full component library', '24/7 priority support', 'Technical consulting included', 'Weekly updates', 'Premium hosting + CDN', 'API integrations', 'Analytics and metrics']
+        ),
         popular: true,
-        features: [
-            'Proyectos ilimitados',
-            'Biblioteca completa de componentes',
-            'Soporte prioritario 24/7',
-            'Consultoría técnica incluida',
-            'Actualizaciones semanales',
-            'Hosting premium + CDN',
-            'Integración con APIs',
-            'Análisis y métricas',
-        ],
-        cta: 'Más Popular',
-        ctaLink: '/contacto?plan=profesional',
+        href: l('/contacto?plan=profesional'),
+        cta: t('Comenzar', 'Get started'),
     },
     {
         name: 'Enterprise',
-        price: 'Custom',
-        priceAnnual: 'Custom',
-        period: '',
-        description: 'Soluciones personalizadas para grandes empresas',
-        icon: Rocket,
-        popular: false,
-        features: [
-            'Todo lo del plan Profesional',
-            'Desarrollo personalizado',
-            'Arquitectura escalable',
-            'Soporte dedicado',
-            'SLA garantizado',
-            'Integración con sistemas existentes',
-            'Capacitación del equipo',
-            'Mantenimiento y actualizaciones',
-        ],
-        cta: 'Contactar Ventas',
-        ctaLink: '/contacto?plan=enterprise',
+        price: t('A medida', 'Custom'),
+        desc: t('Soluciones personalizadas para grandes empresas.', 'Tailored solutions for large companies.'),
+        features: t(
+            ['Todo lo del plan Profesional', 'Desarrollo personalizado', 'Arquitectura escalable', 'Soporte dedicado', 'SLA garantizado', 'Integración con sistemas existentes', 'Capacitación del equipo', 'Mantenimiento y actualizaciones'],
+            ['Everything in Professional', 'Custom development', 'Scalable architecture', 'Dedicated support', 'Guaranteed SLA', 'Integration with existing systems', 'Team training', 'Maintenance and updates']
+        ),
+        href: l('/contacto?plan=enterprise'),
+        cta: t('Contactar ventas', 'Contact sales'),
     },
 ];
 
-const services = [
-    {
-        title: 'Desarrollo Web',
-        description: 'Sitios web modernos y responsivos',
-        icon: Globe,
-        startingPrice: '$250',
-        features: [
-            'Diseño responsive',
-            'SEO optimizado',
-            'Performance optimizada',
-            'CMS integrado',
-        ],
-    },
-    {
-        title: 'Aplicaciones Móviles',
-        description: 'Apps nativas para iOS y Android',
-        icon: Smartphone,
-        startingPrice: '$999',
-        features: ['Multiplataforma', 'UI/UX nativo', 'Push notifications', 'App Store deployment'],
-    },
-    {
-        title: 'Sistemas Personalizados',
-        description: 'Software a medida para tu negocio',
-        icon: Code,
-        startingPrice: '$1,999',
-        features: [
-            'Arquitectura escalable',
-            'Integración APIs',
-            'Base de datos custom',
-            'Panel de administración',
-        ],
-    },
-    {
-        title: 'Diseño UI/UX',
-        description: 'Interfaces que conectan con usuarios',
-        icon: Palette,
-        startingPrice: '$199',
-        features: [
-            'Research de usuarios',
-            'Wireframes',
-            'Prototipos interactivos',
-            'Design system',
-        ],
-    },
+const quote = t('Solicitar cotización', 'Request a quote');
+const SERVICES: [string, string, string, string, string][] = [
+    ['$250', t('Desarrollo web', 'Web development'), t('Sitios modernos y responsivos.', 'Modern, responsive websites.'), l('/precios/presupuesto-web'), t('Calcular presupuesto', 'Get an estimate')],
+    ['$999', t('Aplicaciones móviles', 'Mobile apps'), t('Apps nativas para iOS y Android.', 'Native apps for iOS and Android.'), l('/contacto?service=apps'), quote],
+    [t('$1.999', '$1,999'), t('Sistemas a medida', 'Custom systems'), t('Software a medida para tu negocio.', 'Custom software for your business.'), l('/contacto?service=sistemas'), quote],
+    ['$199', t('Diseño UI/UX', 'UI/UX design'), t('Interfaces que conectan con usuarios.', 'Interfaces that connect with users.'), l('/contacto?service=diseno'), quote],
 ];
 
-const faqs = [
-    {
-        question: '¿Puedo cambiar de plan en cualquier momento?',
-        answer: 'Sí, puedes actualizar o reducir tu plan en cualquier momento. Los cambios se reflejan en tu próxima facturación.',
-    },
-    {
-        question: '¿Ofrecen garantía de devolución de dinero?',
-        answer: 'Ofrecemos una garantía de 30 días. Si no estás satisfecho, te devolvemos el 100% de tu dinero.',
-    },
-    {
-        question: '¿Qué incluye el soporte técnico?',
-        answer: 'Nuestro soporte incluye asistencia técnica, resolución de bugs, consultas sobre implementación y actualizaciones.',
-    },
-    {
-        question: '¿Los precios incluyen impuestos?',
-        answer: 'Los precios mostrados no incluyen impuestos. Los impuestos se calculan según tu ubicación geográfica.',
-    },
+const WHY: [IconName, string, string][] = [
+    ['award', t('Garantía de calidad', 'Quality guarantee'), t('Código limpio, probado y documentado.', 'Clean, tested and documented code.')],
+    ['clock', t('Entrega puntual', 'On-time delivery'), t('Cumplimos los plazos acordados.', 'We meet the agreed deadlines.')],
+    ['msg', t('Comunicación constante', 'Constant communication'), t('Avances regulares del proyecto.', 'Regular project updates.')],
+    ['refresh', t('Soporte continuo', 'Ongoing support'), t('Asistencia después del lanzamiento.', 'Assistance after launch.')],
+];
+
+const FAQ: [string, string][] = t(
+    [
+        ['¿Puedo cambiar de plan en cualquier momento?', 'Sí, podés subir o bajar de plan cuando quieras. Los cambios se reflejan en la próxima facturación.'],
+        ['¿Ofrecen garantía de devolución?', 'Ofrecemos una garantía de 30 días. Si no estás conforme, te devolvemos el 100% de tu dinero.'],
+        ['¿Qué incluye el soporte técnico?', 'Asistencia técnica, resolución de bugs, consultas sobre implementación y actualizaciones.'],
+        ['¿Los precios incluyen impuestos?', 'No. Los impuestos se calculan según tu ubicación.'],
+    ],
+    [
+        ['Can I change plans at any time?', 'Yes, you can upgrade or downgrade whenever you like. Changes apply from the next billing cycle.'],
+        ['Do you offer a money-back guarantee?', "We offer a 30-day guarantee. If you're not satisfied, we refund 100% of your money."],
+        ['What does technical support include?', 'Technical assistance, bug fixing, implementation questions and updates.'],
+        ['Do prices include taxes?', 'No. Taxes are calculated based on your location.'],
+    ]
+);
+const CALC = [
+    [t('Cálculo instantáneo', 'Instant calculation'), t('Precios en tiempo real según tus necesidades.', 'Real-time pricing based on your needs.')],
+    [t('Transparencia total', 'Full transparency'), t('Sin costos ocultos.', 'No hidden costs.')],
+    [t('Tiempo de entrega', 'Delivery time'), t('Estimación automática de plazos.', 'Automatic timeline estimate.')],
 ];
 ---
 
-<Layout
-    title="Precios y Planes de Desarrollo Web | Devanthos"
-    description="Conoce nuestros planes de precios flexibles y servicios personalizados. Desde startups hasta empresas, tenemos la solución perfecta para ti.">
-    <!-- Hero Section -->
-    <section
-        class="font-public_sans bg-background before:from-muted dark relative py-24 before:absolute before:top-0 before:left-0 before:z-10 before:block before:h-[15rem] before:w-full before:bg-linear-to-b before:to-transparent before:content-[''] md:py-32">
-        <div class="relative z-20 container mx-auto px-4">
-            <div class="relative z-20 mx-auto flex max-w-[56.25rem] flex-col items-center gap-6">
-                <Badge
-                    className="border-muted bg-muted hover:border-primary mb-4 flex w-fit items-center gap-1 rounded-full border px-2.5 py-1.5"
-                    >Precios</Badge
-                >
-                <h1
-                    class="text-foreground font-cocogoose [&_span]:text-primary text-center text-5xl leading-tight [text-shadow:0_0_10px_rgba(255,255,255,0.65)] md:text-6xl lg:text-7xl [&_span]:[text-shadow:0_0_10px_rgba(94,111,182,0.65)]">
-                    Planes que se adaptan a <span>tu crecimiento</span>
-                </h1>
-                <p class="text-muted-foreground text-center text-lg">
-                    Desde startups hasta grandes empresas, tenemos la solución perfecta para
-                    impulsar tu negocio digital.
-                </p>
-                <div class="mb-8 flex items-center justify-center gap-4">
-                    <span class="text-muted-foreground" id="monthly-label">Mensual</span>
-                    <div class="relative">
-                        <input type="checkbox" id="billing-toggle" class="sr-only" />
-                        <label
-                            for="billing-toggle"
-                            class="toggle-label relative flex h-7 w-14 cursor-pointer items-center rounded-full bg-gray-300 transition-colors duration-300 dark:bg-gray-600">
-                            <span
-                                class="toggle-thumb absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow-md transition-transform duration-300"
-                            ></span>
-                        </label>
-                    </div>
-                    <span class="text-muted-foreground" id="annual-label"
-                        >Anual <Badge variant="secondary" className="ml-2">-20%</Badge></span
-                    >
-                </div>
+<SiteLayout
+    title={t('Precios y Planes | Devanthos', 'Pricing & Plans | Devanthos')}
+    description={t(
+        'Planes y precios de desarrollo web, apps móviles y software a medida. Calculá el presupuesto de tu sitio web al instante.',
+        'Plans and pricing for web development, mobile apps and custom software. Get an instant estimate for your website.'
+    )}>
+    <PageHero
+        crumbs={[t('Precios', 'Pricing')]}
+        label={t('Precios', 'Pricing')}
+        title={t('Planes que acompañan tu crecimiento.', 'Plans that grow with you.')}
+        lead={t('Desde startups hasta grandes empresas: precios claros, sin costos ocultos.', 'From startups to large companies: clear pricing, no hidden costs.')}
+        grid>
+        <div slot="side" class="rv flex flex-wrap gap-3" style="--i:4">
+            <Btn href={l('/precios/presupuesto-web')} arrow>{t('Calcular presupuesto web', 'Estimate your website')}</Btn>
+        </div>
+    </PageHero>
+
+    <section class="pb-section" id="planes">
+        <div class="wrap">
+            <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
+                <span class="label-tag rv">{t('01 — Planes', '01 — Plans')}</span>
+                <label class="rv flex cursor-pointer items-center gap-3 font-mono text-xs font-medium select-none">
+                    <span>{t('Mensual', 'Monthly')}</span>
+                    <input type="checkbox" id="billing" class="peer sr-only" data-per={PER} data-per-annual={t('USD/mes · anual', 'USD/mo · yearly')} />
+                    <span
+                        class="relative h-6 w-11 rounded-full bg-line transition-colors duration-300 peer-checked:bg-brand peer-focus-visible:outline-2 peer-focus-visible:outline-brand-2 after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-surface after:shadow-1 after:transition-[translate] after:duration-300 after:ease-d after:content-[''] peer-checked:after:translate-x-5"
+                        aria-hidden="true"></span>
+                    <span>{t('Anual', 'Yearly')} <span class="text-brand">−20%</span></span>
+                </label>
             </div>
+            <Packages items={PLANS} />
         </div>
     </section>
 
-    <!-- Pricing Plans -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 md:grid-cols-3">
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead
+                label={t('02 — Servicios', '02 — Services')}
+                title={t('Servicios a medida.', 'Custom services.')}
+                lead={t('Además de los planes, desarrollamos proyectos completamente personalizados.', 'Beyond the plans, we build fully custom projects.')}
+            />
+            <div class="grid grid-cols-1 border-t border-l border-line md:grid-cols-2 lg:grid-cols-4">
                 {
-                    plans.map((plan) => (
-                        <Card
-                            className={`relative border-0 shadow-lg transition-all duration-300 hover:shadow-xl ${plan.popular ? 'ring-primary scale-105 ring-2' : ''}`}>
-                            {plan.popular && (
-                                <div class="absolute -top-4 left-1/2 -translate-x-1/2 transform">
-                                    <Badge className="px-4 py-1 bg-primary text-primary-foreground">
-                                        <Star className="w-3 h-3 mr-1" />
-                                        Más Popular
-                                    </Badge>
-                                </div>
-                            )}
-
-                            <CardHeader className="text-center pb-8">
-                                <div class="bg-primary/10 mx-auto mb-4 w-fit rounded-lg p-3">
-                                    <plan.icon className="w-8 h-8 text-primary" />
-                                </div>
-                                <CardTitle className="text-2xl font-bold">{plan.name}</CardTitle>
-                                <p class="text-muted-foreground mt-2">{plan.description}</p>
-                                <div class="mt-6">
-                                    <span
-                                        class="text-primary price-display text-4xl font-bold"
-                                        data-monthly={plan.price}
-                                        data-annual={plan.priceAnnual}>
-                                        {plan.price}
-                                    </span>
-                                    {plan.price !== 'Custom' && (
-                                        <span class="text-primary text-xl font-bold">USD</span>
-                                    )}
-
-                                    <span class="text-muted-foreground period-display">
-                                        {plan.period}
-                                    </span>
-                                </div>
-                            </CardHeader>
-
-                            <CardContent className="space-y-6">
-                                <ul class="space-y-3">
-                                    {plan.features.map((feature) => (
-                                        <li class="flex items-start gap-3">
-                                            <Check className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
-                                            <span class="text-sm">{feature}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-
-                                <a
-                                    href={plan.ctaLink}
-                                    class={`inline-flex w-full items-center justify-center rounded-lg px-6 py-3 font-medium transition-colors ${
-                                        plan.popular
-                                            ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                                            : 'border-input hover:bg-accent hover:text-accent-foreground border'
-                                    }`}>
-                                    {plan.cta}
-                                </a>
-                            </CardContent>
-                        </Card>
-                    ))
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- Services Section -->
-    <section class="bg-muted/30 py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">Servicios Personalizados</h2>
-                <p class="text-muted-foreground mx-auto mb-6 max-w-2xl text-lg">
-                    Además de nuestros planes, ofrecemos servicios de desarrollo completamente
-                    personalizados.
-                </p>
-                <div class="flex flex-col justify-center gap-4 sm:flex-row">
-                    <a
-                        href="/precios/presupuesto-web"
-                        class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center rounded-lg px-6 py-3 font-medium transition-colors">
-                        <Calculator className="mr-2 h-4 w-4" />
-                        Calcular Presupuesto Web
-                    </a>
-                    <a
-                        href="/contacto"
-                        class="border-input hover:bg-accent hover:text-accent-foreground inline-flex items-center justify-center rounded-lg border px-6 py-3 font-medium transition-colors">
-                        Consultoría Personalizada
-                    </a>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-                {
-                    services.map((service) => (
-                        <Card className="border-0 shadow-md hover:shadow-lg transition-all duration-300 group">
-                            <CardHeader className="text-center">
-                                <div class="bg-primary/10 group-hover:bg-primary/20 mx-auto mb-4 w-fit rounded-lg p-3 transition-colors">
-                                    <service.icon className="w-6 h-6 text-primary" />
-                                </div>
-                                <CardTitle className="text-lg">{service.title}</CardTitle>
-                                <p class="text-muted-foreground mt-2 text-sm">
-                                    {service.description}
-                                </p>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <div class="text-center">
-                                    <span class="text-primary text-2xl font-bold">
-                                        Desde {service.startingPrice}
-                                        <span class="text-muted-foreground text-sm">USD</span>
-                                    </span>
-                                </div>
-                                <ul class="space-y-2">
-                                    {service.features.map((feature) => (
-                                        <li class="flex items-center gap-2">
-                                            <div class="bg-primary h-1.5 w-1.5 flex-shrink-0 rounded-full" />
-                                            <span class="text-muted-foreground text-xs">
-                                                {feature}
-                                            </span>
-                                        </li>
-                                    ))}
-                                </ul>
-                                <a
-                                    href={
-                                        service.title === 'Desarrollo Web'
-                                            ? '/precios/presupuesto-web'
-                                            : `/contacto?service=${service.title.toLowerCase().replace(' ', '-')}`
-                                    }
-                                    class="border-input hover:bg-accent hover:text-accent-foreground inline-flex w-full items-center justify-center rounded-lg border px-4 py-2 text-sm font-medium transition-colors">
-                                    {service.title === 'Desarrollo Web'
-                                        ? 'Calcular Presupuesto'
-                                        : 'Solicitar Cotización'}
-                                </a>
-                            </CardContent>
-                        </Card>
-                    ))
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- Call to Action for Budget Calculator -->
-    <section class="from-primary/5 to-primary/10 bg-gradient-to-br py-20">
-        <div class="container mx-auto px-4">
-            <div class="mx-auto max-w-4xl text-center">
-                <Badge className="mb-4">Calculadora de Presupuesto</Badge>
-                <h2 class="mb-6 text-3xl font-bold md:text-5xl">
-                    ¿Necesitas un <span class="text-primary">Sitio Web</span>?
-                </h2>
-                <p class="text-muted-foreground mx-auto mb-8 max-w-2xl text-xl">
-                    Utiliza nuestra calculadora interactiva para obtener un presupuesto
-                    personalizado al instante. Selecciona las características que necesitas y conoce
-                    el costo exacto de tu proyecto web.
-                </p>
-
-                <!-- Features Grid -->
-                <div class="mb-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-                    <div class="text-center">
-                        <div
-                            class="mx-auto mb-4 w-fit rounded-lg bg-green-100 p-3 dark:bg-green-900/30">
-                            <Calculator className="h-6 w-6 text-green-600 dark:text-green-400" />
-                        </div>
-                        <h3 class="mb-2 font-semibold">Cálculo Instantáneo</h3>
-                        <p class="text-muted-foreground text-sm">
-                            Precios en tiempo real según tus necesidades
-                        </p>
-                    </div>
-                    <div class="text-center">
-                        <div
-                            class="mx-auto mb-4 w-fit rounded-lg bg-blue-100 p-3 dark:bg-blue-900/30">
-                            <Shield className="h-6 w-6 text-blue-600 dark:text-blue-400" />
-                        </div>
-                        <h3 class="mb-2 font-semibold">Transparencia Total</h3>
-                        <p class="text-muted-foreground text-sm">
-                            Sin costos ocultos, todo incluido
-                        </p>
-                    </div>
-                    <div class="text-center">
-                        <div
-                            class="mx-auto mb-4 w-fit rounded-lg bg-purple-100 p-3 dark:bg-purple-900/30">
-                            <Clock className="h-6 w-6 text-purple-600 dark:text-purple-400" />
-                        </div>
-                        <h3 class="mb-2 font-semibold">Tiempo de Entrega</h3>
-                        <p class="text-muted-foreground text-sm">Estimación automática de plazos</p>
-                    </div>
-                </div>
-
-                <!-- CTA Button -->
-                <div class="space-y-4">
-                    <a
-                        href="/precios/presupuesto-web"
-                        class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex transform items-center justify-center rounded-lg px-8 py-4 text-lg font-semibold shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl">
-                        <Calculator className="mr-2 h-5 w-5" />
-                        Calcular mi Presupuesto
-                    </a>
-                    <p class="text-muted-foreground text-sm">
-                        ¡Gratis y sin compromiso! • Solo toma 2 minutos
-                    </p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Features Comparison -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">¿Por qué elegir Devanthos?</h2>
-                <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                    Más que un proveedor de servicios, somos tu socio tecnológico de confianza.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-                <div class="text-center">
-                    <div class="mx-auto mb-4 w-fit rounded-lg bg-green-100 p-3">
-                        <Shield className="h-8 w-8 text-green-600" />
-                    </div>
-                    <h3 class="mb-2 font-semibold">Garantía de Calidad</h3>
-                    <p class="text-muted-foreground text-sm">
-                        Código limpio, probado y documentado
-                    </p>
-                </div>
-                <div class="text-center">
-                    <div class="mx-auto mb-4 w-fit rounded-lg bg-blue-100 p-3">
-                        <Clock className="h-8 w-8 text-blue-600" />
-                    </div>
-                    <h3 class="mb-2 font-semibold">Entrega Puntual</h3>
-                    <p class="text-muted-foreground text-sm">Cumplimos con los plazos acordados</p>
-                </div>
-                <div class="text-center">
-                    <div class="mx-auto mb-4 w-fit rounded-lg bg-purple-100 p-3">
-                        <MessageCircle className="h-8 w-8 text-purple-600" />
-                    </div>
-                    <h3 class="mb-2 font-semibold">Comunicación Constante</h3>
-                    <p class="text-muted-foreground text-sm">Updates regulares del progreso</p>
-                </div>
-                <div class="text-center">
-                    <div class="mx-auto mb-4 w-fit rounded-lg bg-orange-100 p-3">
-                        <Zap className="h-8 w-8 text-orange-600" />
-                    </div>
-                    <h3 class="mb-2 font-semibold">Soporte Continuo</h3>
-                    <p class="text-muted-foreground text-sm">Asistencia post-lanzamiento</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section class="bg-muted/30 py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">Preguntas Frecuentes</h2>
-                <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                    Resolvemos las dudas más comunes sobre nuestros servicios y precios.
-                </p>
-            </div>
-
-            <div class="mx-auto max-w-3xl space-y-6">
-                {
-                    faqs.map((faq) => (
-                        <Card className="border-0 shadow-md">
-                            <CardContent className="p-6">
-                                <h3 class="mb-3 text-lg font-semibold">{faq.question}</h3>
-                                <p class="text-muted-foreground">{faq.answer}</p>
-                            </CardContent>
-                        </Card>
-                    ))
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- CTA Section -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <Card
-                className="from-primary to-primary/80 text-primary-foreground border-0 bg-gradient-to-r shadow-lg">
-                <CardContent className="p-12 text-center">
-                    <h2 class="mb-6 text-3xl font-bold md:text-4xl">
-                        ¿Listo para comenzar tu proyecto?
-                    </h2>
-                    <p class="mx-auto mb-8 max-w-2xl text-lg opacity-90">
-                        Agenda una consultoría gratuita y descubre cómo podemos ayudarte a alcanzar
-                        tus objetivos digitales.
-                    </p>
-                    <div class="flex flex-col justify-center gap-4 sm:flex-row">
-                        <a
-                            href="/contacto"
-                            class="text-primary inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-medium transition-colors hover:bg-gray-100">
-                            Consultoría Gratuita
+                    SERVICES.map(([p, tt, d, h, c], i) => (
+                        <a href={h} class="group rv grid content-start gap-3 border-r border-b border-line p-8 transition-colors duration-300 hover:bg-paper" style={`--i:${i}`}>
+                            <span class="font-mono text-xs text-muted">{t('Desde', 'From')}</span>
+                            <span class="font-medium text-[2.2rem] leading-none tracking-[-0.04em]">
+                                {p} <small class="font-mono text-xs tracking-normal text-muted">USD</small>
+                            </span>
+                            <h3 class="mt-4 font-display text-xl">{tt}</h3>
+                            <p class="text-sm text-muted">{d}</p>
+                            <span class="ulink mt-3 w-fit text-brand">
+                                {c} <Icon name="arrow" />
+                            </span>
                         </a>
-                        <a
-                            href="/productos"
-                            class="inline-flex items-center justify-center rounded-lg border border-white/20 px-8 py-3 font-medium transition-colors hover:bg-white/10">
-                            Ver Productos
-                        </a>
-                    </div>
-                </CardContent>
-            </Card>
+                    ))
+                }
+            </div>
         </div>
     </section>
 
-    <script>
-        // Funcionalidad del toggle de facturación
-        const billingToggle = document.getElementById('billing-toggle') as HTMLInputElement;
-        const toggleLabel = document.querySelector('.toggle-label') as HTMLElement;
-        const toggleThumb = document.querySelector('.toggle-thumb') as HTMLElement;
-        const monthlyLabel = document.getElementById('monthly-label');
-        const annualLabel = document.getElementById('annual-label');
-        const priceDisplays = document.querySelectorAll('.price-display');
-        const periodDisplays = document.querySelectorAll('.period-display');
+    <section class="py-section">
+        <div class="wrap">
+            <div class="inv grid grid-cols-1 gap-10 overflow-hidden rounded-2xl bg-navy p-8 text-[#e8ebf6] md:p-14 lg:grid-cols-12">
+                <div class="grid content-start gap-6 lg:col-span-7">
+                    <span class="label-tag rv">{t('03 — Calculadora', '03 — Calculator')}</span>
+                    <h2 class="rv display text-h2 leading-[1.05] text-white">{t('¿Necesitás un sitio web?', 'Need a website?')}</h2>
+                    <p class="lead rv" style="--i:2">
+                        {
+                            t(
+                                'Elegí las características que necesitás y conocé el costo de tu proyecto al instante. Gratis y sin compromiso: solo toma 2 minutos.',
+                                'Pick the features you need and see what your project costs instantly. Free, no strings attached: it only takes 2 minutes.'
+                            )
+                        }
+                    </p>
+                    <div class="rv" style="--i:3">
+                        <Btn href={l('/precios/presupuesto-web')} variant="white" arrow>{t('Calcular mi presupuesto', 'Calculate my estimate')}</Btn>
+                    </div>
+                </div>
+                <ul class="grid content-center gap-5 lg:col-[9/-1]">
+                    {
+                        CALC.map(([tt, d], i) => (
+                            <li class="rv grid grid-cols-[40px_1fr] border-b border-line-dark pb-5" style={`--i:${i + 2}`}>
+                                <span class="idx pt-1">0{i + 1}</span>
+                                <b class="font-medium text-white">{tt}</b>
+                                <span class="col-start-2 text-sm text-[#aab2cf]">{d}</span>
+                            </li>
+                        ))
+                    }
+                </ul>
+            </div>
+        </div>
+    </section>
 
-        function updateToggleUI(isAnnual: boolean) {
-            if (isAnnual) {
-                toggleLabel?.classList.add('bg-primary');
-                toggleLabel?.classList.remove('bg-gray-300', 'dark:bg-gray-600');
-                toggleThumb?.classList.add('translate-x-7');
-            } else {
-                toggleLabel?.classList.remove('bg-primary');
-                toggleLabel?.classList.add('bg-gray-300', 'dark:bg-gray-600');
-                toggleThumb?.classList.remove('translate-x-7');
-            }
-        }
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead
+                label={t('04 — Por qué Devanthos', '04 — Why Devanthos')}
+                title={t('Tu socio tecnológico.', 'Your technology partner.')}
+                lead={t('Más que un proveedor: acompañamos cada etapa del proyecto.', 'More than a vendor: we stay with you through every stage of the project.')}
+            />
+            <CapsGrid items={WHY} four />
+        </div>
+    </section>
 
-        function updatePricing(isAnnual: boolean) {
-            // Actualizar UI del toggle
-            updateToggleUI(isAnnual);
+    <Faq items={FAQ} label="05 — FAQ" title={t('Dudas sobre precios', 'Pricing questions')} />
 
-            // Actualizar labels
-            if (isAnnual) {
-                monthlyLabel?.classList.add('opacity-50');
-                annualLabel?.classList.remove('opacity-50');
-                annualLabel?.classList.add('font-semibold', 'text-primary');
-                monthlyLabel?.classList.remove('font-semibold', 'text-primary');
-            } else {
-                monthlyLabel?.classList.remove('opacity-50');
-                annualLabel?.classList.add('opacity-50');
-                monthlyLabel?.classList.add('font-semibold', 'text-primary');
-                annualLabel?.classList.remove('font-semibold', 'text-primary');
-            }
+    <Cta />
+</SiteLayout>
 
-            // Actualizar precios
-            priceDisplays.forEach((priceDisplay) => {
-                const monthlyPrice = priceDisplay.getAttribute('data-monthly');
-                const annualPrice = priceDisplay.getAttribute('data-annual');
-
-                if (isAnnual) {
-                    priceDisplay.textContent = annualPrice || '';
-                } else {
-                    priceDisplay.textContent = monthlyPrice || '';
-                }
-            });
-
-            // Actualizar períodos
-            periodDisplays.forEach((periodDisplay) => {
-                if (isAnnual) {
-                    periodDisplay.textContent = '/mes (facturado anualmente)';
-                } else {
-                    periodDisplay.textContent = '/mes';
-                }
-            });
-        }
-
-        // Event listener para el toggle
-        billingToggle?.addEventListener('change', function (event) {
-            const target = event.target as HTMLInputElement;
-            if (target) {
-                updatePricing(target.checked);
-            }
+<script>
+    // Billing toggle: swap each plan's price for its data-annual value (plans without one, e.g. "Custom", stay put).
+    const toggle = document.getElementById('billing') as HTMLInputElement | null;
+    toggle?.addEventListener('change', () => {
+        document.querySelectorAll<HTMLElement>('[data-annual]').forEach((el) => {
+            el.textContent = (toggle.checked ? el.dataset.annual : el.dataset.price) ?? '';
+            const per = el.parentElement?.querySelector<HTMLElement>('[data-per]');
+            if (per) per.textContent = (toggle.checked ? toggle.dataset.perAnnual : toggle.dataset.per) ?? '';
         });
-
-        // Inicializar con facturación mensual
-        updatePricing(false);
-    </script>
-</Layout>
+    });
+</script>

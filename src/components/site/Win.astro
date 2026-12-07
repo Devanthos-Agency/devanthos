@@ -1,0 +1,31 @@
+---
+// Browser/app window chrome. Add `inv` to the class for the dark variant outside a dark section.
+interface Props {
+    url?: string;
+    class?: string;
+    [attr: string]: unknown;
+}
+const { url, class: cls, ...rest } = Astro.props;
+---
+
+<div
+    class:list={[
+        'mock overflow-hidden rounded-xl border border-line bg-surface shadow-2 inv:border-line-dark inv:bg-[#141b33] inv:shadow-3',
+        cls,
+    ]}
+    {...rest}>
+    <div
+        class="flex h-9 items-center gap-3 border-b border-line bg-surface-2 px-3 inv:border-line-dark inv:bg-[#11172c]">
+        <div class="flex gap-1.5">
+            {[0, 1, 2].map(() => <i class="block size-[9px] rounded-full bg-[#dde1ea] inv:bg-[#2a3352]" />)}
+        </div>
+        {
+            url && (
+                <div class="mx-auto h-[22px] max-w-[300px] flex-1 truncate rounded-md border border-line bg-paper px-2 text-center font-mono text-[11px] leading-5 text-muted inv:border-line-dark inv:bg-[#0e1428] inv:text-[#6f7aa3]">
+                    {url}
+                </div>
+            )
+        }
+    </div>
+    <slot />
+</div>

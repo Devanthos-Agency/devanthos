@@ -1,25 +1,19 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import {
-    HelpCircle,
-    MessageCircle,
-    Clock,
-    Shield,
-    Code,
-    Smartphone,
-    CreditCard,
-    Users,
-    Mail,
-    PhoneCall,
-} from 'lucide-react';
-import Button from '@/components/ui/Button.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import Faq from '@/components/site/Faq.astro';
+import Stats from '@/components/site/Stats.astro';
+import Btn from '@/components/site/Btn.astro';
+import Icon from '@/components/site/Icon.astro';
+import Cta from '@/components/site/Cta.astro';
+import { WA } from '@/data/site';
+import { i18n } from '@/i18n';
 
-const faqCategories = [
+const { lang, t, l } = i18n(Astro.currentLocale);
+
+const FAQ_ES = [
     {
         title: 'General',
-        icon: HelpCircle,
         faqs: [
             {
                 question: '¿Qué servicios ofrece Devanthos?',
@@ -41,7 +35,6 @@ const faqCategories = [
     },
     {
         title: 'Desarrollo Web',
-        icon: Code,
         faqs: [
             {
                 question: '¿Los sitios web son responsivos?',
@@ -63,7 +56,6 @@ const faqCategories = [
     },
     {
         title: 'Aplicaciones Móviles',
-        icon: Smartphone,
         faqs: [
             {
                 question: '¿Desarrollan para iOS y Android?',
@@ -85,7 +77,6 @@ const faqCategories = [
     },
     {
         title: 'Precios y Pagos',
-        icon: CreditCard,
         faqs: [
             {
                 question: '¿Cómo manejan los pagos?',
@@ -107,7 +98,6 @@ const faqCategories = [
     },
     {
         title: 'Soporte y Mantenimiento',
-        icon: Shield,
         faqs: [
             {
                 question: '¿Qué incluye el mantenimiento?',
@@ -129,7 +119,6 @@ const faqCategories = [
     },
     {
         title: 'Proceso de Trabajo',
-        icon: Users,
         faqs: [
             {
                 question: '¿Cómo es el proceso de desarrollo?',
@@ -150,6 +139,135 @@ const faqCategories = [
         ],
     },
 ];
+const FAQ_EN = [
+    {
+        title: 'General',
+        faqs: [
+            {
+                question: 'What services does Devanthos offer?',
+                answer: 'We offer web and mobile development, UI/UX design, technical consulting, custom systems and application maintenance. We specialize in modern technologies such as React, Next.js, React Native and Node.js.',
+            },
+            {
+                question: 'How long does it take to build a project?',
+                answer: 'Timelines vary with complexity. A landing page can take 1-2 weeks, a full web application 4-8 weeks, and a mobile app 6-12 weeks. We provide detailed estimates after the initial consultation.',
+            },
+            {
+                question: 'Do you work with international clients?',
+                answer: 'Yes, we work with clients all over the world. We have experience collaborating across time zones and communicate in both Spanish and English.',
+            },
+            {
+                question: 'What technologies do you use?',
+                answer: 'We use modern, proven technologies: React, Next.js, TypeScript, Node.js, Python, React Native, Flutter, AWS, Docker, and databases such as PostgreSQL and MongoDB.',
+            },
+        ],
+    },
+    {
+        title: 'Web Development',
+        faqs: [
+            {
+                question: 'Are the websites responsive?',
+                answer: "Absolutely. All our builds follow a 'mobile-first' approach and adapt seamlessly to every device: phones, tablets and desktop.",
+            },
+            {
+                question: 'Is SEO included in development?',
+                answer: 'Yes, we implement technical SEO from day one: semantic structure, meta tags, sitemap, optimized load speed and search engine best practices.',
+            },
+            {
+                question: 'Can I update the content myself?',
+                answer: 'Yes, we can integrate a CMS (Content Management System) such as Strapi, Sanity or headless WordPress so you can update content easily.',
+            },
+            {
+                question: 'What does hosting include?',
+                answer: 'We offer hosting options on platforms such as Vercel, Netlify or AWS. It includes SSL, a global CDN, automatic backups and uptime monitoring.',
+            },
+        ],
+    },
+    {
+        title: 'Mobile Apps',
+        faqs: [
+            {
+                question: 'Do you build for iOS and Android?',
+                answer: 'Yes, we build native apps for iOS and Android, as well as hybrid apps with React Native or Flutter that run on both platforms.',
+            },
+            {
+                question: 'Do you handle publishing to the app stores?',
+                answer: 'Yes, we manage the entire publishing process on the App Store and Google Play, including asset preparation, the app description and handling reviews.',
+            },
+            {
+                question: 'Do the apps work offline?',
+                answer: 'Depending on the requirements, we can implement offline functionality using technologies like Service Workers or local storage so certain features work without a connection.',
+            },
+            {
+                question: 'Do you include push notifications?',
+                answer: 'Yes, we implement personalized push notifications that help you keep your users engaged and informed about important updates.',
+            },
+        ],
+    },
+    {
+        title: 'Pricing & Payments',
+        faqs: [
+            {
+                question: 'How do you handle payments?',
+                answer: 'We work with staged payments: 50% at project kickoff, 25% on prototype delivery, and the final 25% on project completion. We accept bank transfers and PayPal.',
+            },
+            {
+                question: 'Do you offer financing plans?',
+                answer: 'For large projects (>$5,000), we offer flexible payment plans. We can split the cost into up to 6 monthly payments with no additional interest.',
+            },
+            {
+                question: 'Do prices include maintenance?',
+                answer: 'Prices include 3 months of basic maintenance (bug fixes). Extended maintenance and new features are quoted separately.',
+            },
+            {
+                question: 'Are there hidden costs?',
+                answer: "No, we're transparent about our pricing. We provide a detailed quote that includes every cost. Additional costs could only arise if you request significant changes during development.",
+            },
+        ],
+    },
+    {
+        title: 'Support & Maintenance',
+        faqs: [
+            {
+                question: 'What does maintenance include?',
+                answer: 'Maintenance includes bug fixes, security updates, performance optimization, regular backups and dependency updates.',
+            },
+            {
+                question: 'What is technical support like?',
+                answer: 'We offer support by email, chat and video call. Response times vary: critical (2 hours), high (24 hours), medium (48 hours), low (72 hours).',
+            },
+            {
+                question: 'Do you provide documentation?',
+                answer: 'Yes, we deliver complete project documentation including: user guide, technical documentation, commented code and deployment guides.',
+            },
+            {
+                question: 'What happens if my developer leaves?',
+                answer: 'All our code is documented and version-controlled. If a developer leaves the team, another can pick up seamlessly. Plus, you get full access to the source code.',
+            },
+        ],
+    },
+    {
+        title: 'Work Process',
+        faqs: [
+            {
+                question: 'What is the development process like?',
+                answer: 'We follow an agile methodology: 1) Consultation and analysis, 2) Design and prototyping, 3) Iterative development, 4) Testing and QA, 5) Deployment and launch, 6) Post-launch support.',
+            },
+            {
+                question: 'How often do I get updates?',
+                answer: 'We send weekly progress reports with screenshots, completed features and next steps. We also hold follow-up calls every 2 weeks.',
+            },
+            {
+                question: 'Can I request changes during development?',
+                answer: 'Yes, minor changes are included. For significant changes that affect the original scope, we provide an additional quote before proceeding.',
+            },
+            {
+                question: 'Do you hand over the source code?',
+                answer: 'Yes, when the project wraps up you get full access to the source code, documentation, design assets and credentials for the accounts created for your project.',
+            },
+        ],
+    },
+];
+const faqCategories = t(FAQ_ES, FAQ_EN);
 
 const faqSchema = {
     '@context': 'https://schema.org',
@@ -165,182 +283,54 @@ const faqSchema = {
         }))
     ),
 };
+const slug = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/[^a-z]+/g, '-');
+const num = (i: number) => `${String(i + 1).padStart(2, '0')} — `;
 ---
 
-<Layout
-    title="Preguntas Frecuentes sobre Desarrollo Web | Devanthos"
-    description="Respuestas a las preguntas más comunes sobre desarrollo web, apps móviles, precios, plazos y proceso de trabajo en Devanthos.">
+<SiteLayout
+    title={t('Preguntas Frecuentes | Devanthos', 'Frequently Asked Questions | Devanthos')}
+    description={t('Respuestas a las preguntas más comunes sobre nuestros servicios de desarrollo web, apps móviles, precios, soporte y proceso de trabajo.', 'Answers to the most common questions about our web development and mobile app services, pricing, support and work process.')}>
     <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
-    <!-- Hero Section -->
-    <section
-        class="font-public_sans bg-background before:from-muted dark relative py-24 before:absolute before:top-0 before:left-0 before:z-10 before:block before:h-[15rem] before:w-full before:bg-linear-to-b before:to-transparent before:content-[''] md:py-32">
-        <div class="relative z-20 container mx-auto px-4">
-            <div class="relative z-20 mx-auto flex max-w-[56.25rem] flex-col items-center gap-6">
-                <Badge
-                    className="border-muted bg-muted hover:border-primary mb-4 flex w-fit items-center gap-1 rounded-full border px-2.5 py-1.5"
-                    >FAQ</Badge
-                >
-                <h1
-                    class="text-foreground font-cocogoose [&_span]:text-primary text-center text-5xl leading-tight [text-shadow:0_0_10px_rgba(255,255,255,0.65)] md:text-6xl lg:text-7xl [&_span]:[text-shadow:0_0_10px_rgba(94,111,182,0.65)]">
-                    Preguntas <span>Frecuentes</span>
-                </h1>
-                <p class="text-muted-foreground text-center text-lg">
-                    Encuentra respuestas rápidas a las preguntas más comunes sobre nuestros
-                    servicios, proceso de trabajo y políticas.
-                </p>
-                <div class="mt-4 flex items-center gap-2">
-                    <Button
-                        href="/contacto"
-                        class="flex h-fit items-center gap-2 rounded-md px-3.5 py-2.5 text-sm font-medium">
-                        <MessageCircle className="size-5!" />
-                        Hacer una Pregunta
-                    </Button>
-                    <Button
-                        href="mailto:soporte@devanthos.com"
-                        variant="ghost"
-                        class="flex h-fit items-center gap-2 rounded-md px-3.5 py-2.5 text-sm font-medium text-white">
-                        Contactar Soporte
-                    </Button>
+
+    <PageHero
+        crumbs={['FAQ']}
+        label={t('Preguntas frecuentes', 'Frequently asked questions')}
+        title={t('Respuestas claras, antes de empezar.', 'Clear answers, before we start.')}
+        lead={t('Lo más consultado sobre nuestros servicios, el proceso de trabajo y nuestras políticas.', 'The most common questions about our services, work process and policies.')}
+        grid>
+        <nav slot="side" class="rv flex flex-wrap gap-2" style="--i:4" aria-label={t('Categorías', 'Categories')}>
+            {faqCategories.map((c) => <a href={'#' + slug(c.title)} class="chip h-8! px-3! text-xs! hover:border-brand hover:text-brand">{c.title}</a>)}
+        </nav>
+    </PageHero>
+
+    {
+        faqCategories.map((c, i) => (
+            <Faq
+                id={slug(c.title)}
+                label={num(i) + 'FAQ'}
+                title={c.title}
+                items={c.faqs.map((f) => [f.question, f.answer] as [string, string])}
+                white={i % 2 === 0}
+            />
+        ))
+    }
+
+    <section class="inv bg-navy py-section text-[#e8ebf6]">
+        <div class="wrap grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-6">
+            <div class="grid content-start gap-6 lg:col-span-5">
+                <span class="label-tag rv">{t('Compromiso', 'Commitment')}</span>
+                <h2 class="rv display text-h2 leading-[1.05] text-white">{t('¿No encontraste lo que buscabas?', "Didn't find what you were looking for?")}</h2>
+                <p class="lead rv" style="--i:2">{t('Nuestro equipo responde cualquier pregunta específica sobre tu proyecto.', 'Our team will answer any specific question about your project.')}</p>
+                <div class="rv flex flex-wrap gap-3" style="--i:3">
+                    <Btn href={l('/contacto')} variant="white" arrow>{t('Enviar pregunta', 'Send a question')}</Btn>
+                    <Btn href={WA[lang]} target="_blank" rel="noopener" variant="ghost" class="inv"><Icon name="wa" /> WhatsApp</Btn>
                 </div>
+            </div>
+            <div class="lg:col-[7/-1]">
+                <Stats items={[['98%', t('Entregas a tiempo', 'On-time delivery')], ['95%', t('Satisfacción del cliente', 'Client satisfaction')], ['2 h', t('Tiempo de respuesta', 'Response time')], ['100%', t('Código seguro', 'Secure code')]]} />
             </div>
         </div>
     </section>
 
-    <!-- FAQ Categories -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <div class="mx-auto max-w-6xl">
-                {
-                    faqCategories.map((category) => (
-                        <div class="mb-16">
-                            <div class="mb-8 flex items-center gap-3">
-                                <div class="bg-primary/10 rounded-lg p-2">
-                                    <category.icon className="w-6 h-6 text-primary" />
-                                </div>
-                                <h2 class="text-2xl font-bold md:text-3xl">{category.title}</h2>
-                            </div>
-
-                            <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                                {category.faqs.map((faq) => (
-                                    <Card className="border-0 shadow-md hover:shadow-lg transition-all duration-300">
-                                        <CardContent className="p-6">
-                                            <h3 class="text-primary mb-4 text-lg font-semibold">
-                                                {faq.question}
-                                            </h3>
-                                            <p class="text-muted-foreground leading-relaxed">
-                                                {faq.answer}
-                                            </p>
-                                        </CardContent>
-                                    </Card>
-                                ))}
-                            </div>
-                        </div>
-                    ))
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- Quick Stats -->
-    <section class="bg-muted/30 py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">Nuestro Compromiso</h2>
-                <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                    Estas métricas reflejan nuestro compromiso con la excelencia y la satisfacción
-                    del cliente.
-                </p>
-            </div>
-
-            <div class="mx-auto grid max-w-4xl grid-cols-2 gap-8 md:grid-cols-4">
-                <div class="text-center">
-                    <div
-                        class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                        <Clock className="h-8 w-8 text-green-600" />
-                    </div>
-                    <div class="text-primary mb-2 text-3xl font-bold">98%</div>
-                    <div class="text-muted-foreground text-sm">Entregas a tiempo</div>
-                </div>
-                <div class="text-center">
-                    <div
-                        class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
-                        <Users className="h-8 w-8 text-blue-600" />
-                    </div>
-                    <div class="text-primary mb-2 text-3xl font-bold">95%</div>
-                    <div class="text-muted-foreground text-sm">Satisfacción del cliente</div>
-                </div>
-                <div class="text-center">
-                    <div
-                        class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-purple-100">
-                        <MessageCircle className="h-8 w-8 text-purple-600" />
-                    </div>
-                    <div class="text-primary mb-2 text-3xl font-bold">2h</div>
-                    <div class="text-muted-foreground text-sm">Tiempo de respuesta</div>
-                </div>
-                <div class="text-center">
-                    <div
-                        class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-orange-100">
-                        <Shield className="h-8 w-8 text-orange-600" />
-                    </div>
-                    <div class="text-primary mb-2 text-3xl font-bold">100%</div>
-                    <div class="text-muted-foreground text-sm">Código seguro</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Still Have Questions -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <Card
-                className="from-primary to-primary/80 text-primary-foreground mx-auto max-w-4xl border-0 bg-gradient-to-r shadow-lg">
-                <CardContent className="p-8 text-center md:p-12">
-                    <h2 class="mb-6 text-3xl font-bold md:text-4xl">
-                        ¿No encontraste lo que buscabas?
-                    </h2>
-                    <p class="mb-8 text-lg opacity-90">
-                        Nuestro equipo está listo para responder cualquier pregunta específica sobre
-                        tu proyecto. No dudes en contactarnos.
-                    </p>
-                    <div class="flex flex-col justify-center gap-4 sm:flex-row">
-                        <a
-                            href="/contacto"
-                            class="text-primary inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-medium transition-colors hover:bg-gray-100">
-                            <MessageCircle className="mr-2 h-4 w-4" />
-                            Enviar Pregunta
-                        </a>
-                        <a
-                            href="https://wa.me/5492646629632?text=Hola,%20tengo%20una%20pregunta%20sobre%20sus%20servicios."
-                            class="inline-flex items-center justify-center rounded-lg border border-white/20 px-8 py-3 font-medium transition-colors hover:bg-white/10">
-                            WhatsApp
-                        </a>
-                    </div>
-
-                    <div class="mt-8 border-t border-white/20 pt-8">
-                        <p class="mb-4 text-sm opacity-75">
-                            También puedes contactarnos directamente:
-                        </p>
-                        <div class="flex flex-col justify-center gap-4 text-sm sm:flex-row">
-                            <Button
-                                variant="ghost"
-                                href="mailto:contacto@devanthos.com"
-                                class="transition-opacity hover:opacity-80"
-                                aria-label="Enviar email a contacto@devanthos.com">
-                                <Mail /> contacto@devanthos.com
-                                <span class="sr-only"> - Enviar email</span>
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                href="tel:+5492646629632"
-                                class="transition-opacity hover:opacity-80"
-                                aria-label="Llamar al teléfono +54 9 2646-629632">
-                                <PhoneCall /> +54 9 2646-629632
-                                <span class="sr-only"> - Realizar llamada</span>
-                            </Button>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
-        </div>
-    </section>
-</Layout>
+    <Cta />
+</SiteLayout>

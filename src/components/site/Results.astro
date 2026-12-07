@@ -1,0 +1,29 @@
+---
+// Dark band: benefit list + stat grid. Shared by industry and service pages.
+import Principles from './Principles.astro';
+import Split from './Split.astro';
+import Stats from './Stats.astro';
+
+interface Props {
+    label: string;
+    title: string;
+    lead?: string;
+    items: string[];
+    stats?: [string, string][];
+}
+const { label, title, lead, items, stats } = Astro.props;
+---
+
+<section class="inv bg-navy py-section text-[#e8ebf6]">
+    <div class="wrap grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-6">
+        <div class="grid content-start gap-6 lg:col-span-5">
+            <span class="label-tag rv">{label}</span>
+            <Split text={title} class="display text-h2 leading-[1.05] text-white" />
+            {lead && <p class="lead rv" style="--i:2">{lead}</p>}
+        </div>
+        <div class="grid content-start gap-10 lg:col-[7/-1]">
+            <Principles items={items.map((b) => [b])} class="border-line-dark! [&>div]:border-line-dark! [&_b]:text-white" />
+            {stats && <Stats items={stats} class="md:grid-cols-2!" />}
+        </div>
+    </div>
+</section>

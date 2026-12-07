@@ -48,6 +48,10 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import type { BudgetRequest, BudgetPdfResponse } from '@/lib/budget-schema';
+import { LOCALE, lookup, type Lang } from '@/i18n';
+import { PT_BUDGET } from './BudgetForm.pt';
+
+type T = <V>(es: V, en: V) => V;
 
 interface PageType {
     id: string;
@@ -63,108 +67,109 @@ interface PageType {
     }>;
 }
 
-const pageTypes: PageType[] = [
+// built per locale: t(es, en) picks the visitor's language
+const getPageTypes = (t: T): PageType[] => [
     {
         id: 'landing',
         name: 'Landing Page',
         description:
-            'Página de aterrizaje optimizada para conversiones con diseño atractivo y llamadas a la acción claras.',
+            t('Página de aterrizaje optimizada para conversiones con diseño atractivo y llamadas a la acción claras.', 'Landing page optimized for conversions, with an attractive design and clear calls to action.'),
         basePrice: 250,
         estimatedDays: 7,
         icon: <Globe className="h-4 w-4" />,
         features: [
             {
-                name: 'Diseño responsive',
+                name: t('Diseño responsive', 'Responsive design'),
                 description:
-                    'Adaptación perfecta a todos los dispositivos móviles, tablets y escritorio',
+                    t('Adaptación perfecta a todos los dispositivos móviles, tablets y escritorio', 'Seamless adaptation to every phone, tablet and desktop'),
                 details: [
-                    'Optimización para móviles',
-                    'Pruebas en múltiples dispositivos',
-                    'Carga rápida en todas las pantallas',
-                    'Navegación táctil optimizada',
+                    t('Optimización para móviles', 'Mobile optimization'),
+                    t('Pruebas en múltiples dispositivos', 'Testing on multiple devices'),
+                    t('Carga rápida en todas las pantallas', 'Fast loading on every screen'),
+                    t('Navegación táctil optimizada', 'Optimized touch navigation'),
                 ],
             },
             {
-                name: 'Optimización SEO básica',
-                description: 'Configuración inicial para aparecer en Google y otros buscadores',
+                name: t('Optimización SEO básica', 'Basic SEO optimization'),
+                description: t('Configuración inicial para aparecer en Google y otros buscadores', 'Initial setup to show up on Google and other search engines'),
                 details: [
-                    'Meta tags optimizados',
-                    'Estructura HTML semántica',
-                    'Velocidad de carga optimizada',
-                    'URLs amigables',
+                    t('Meta tags optimizados', 'Optimized meta tags'),
+                    t('Estructura HTML semántica', 'Semantic HTML structure'),
+                    t('Velocidad de carga optimizada', 'Optimized load speed'),
+                    t('URLs amigables', 'Friendly URLs'),
                 ],
             },
             {
-                name: 'Formulario de contacto',
-                description: 'Sistema de contacto funcional con validación y envío de emails',
+                name: t('Formulario de contacto', 'Contact form'),
+                description: t('Sistema de contacto funcional con validación y envío de emails', 'Working contact system with validation and email delivery'),
                 details: [
-                    'Validación de campos',
-                    'Envío automático de emails',
-                    'Protección anti-spam',
-                    'Confirmación de envío',
+                    t('Validación de campos', 'Field validation'),
+                    t('Envío automático de emails', 'Automatic email delivery'),
+                    t('Protección anti-spam', 'Anti-spam protection'),
+                    t('Confirmación de envío', 'Submission confirmation'),
                 ],
             },
             {
-                name: 'Integración con analytics',
-                description: 'Seguimiento básico de visitantes y comportamiento del sitio',
+                name: t('Integración con analytics', 'Analytics integration'),
+                description: t('Seguimiento básico de visitantes y comportamiento del sitio', 'Basic tracking of visitors and site behavior'),
                 details: [
-                    'Google Analytics configurado',
-                    'Seguimiento de conversiones',
-                    'Reportes de tráfico',
-                    'Métricas de rendimiento',
+                    t('Google Analytics configurado', 'Google Analytics set up'),
+                    t('Seguimiento de conversiones', 'Conversion tracking'),
+                    t('Reportes de tráfico', 'Traffic reports'),
+                    t('Métricas de rendimiento', 'Performance metrics'),
                 ],
             },
         ],
     },
     {
         id: 'corporate',
-        name: 'Página Corporativa',
+        name: t('Página Corporativa', 'Corporate Website'),
         description:
-            'Sitio web profesional para empresas con múltiples secciones, portafolio e información institucional.',
+            t('Sitio web profesional para empresas con múltiples secciones, portafolio e información institucional.', 'Professional website for companies with multiple sections, portfolio and company information.'),
         basePrice: 400,
         estimatedDays: 14,
         icon: <Building className="h-4 w-4" />,
         features: [
             {
-                name: 'Múltiples páginas',
+                name: t('Múltiples páginas', 'Multiple pages'),
                 description:
-                    'Estructura completa con varias secciones organizadas profesionalmente',
+                    t('Estructura completa con varias secciones organizadas profesionalmente', 'Complete structure with several professionally organized sections'),
                 details: [
-                    'Página de inicio',
-                    'Sobre nosotros',
-                    'Servicios/Productos',
-                    'Contacto',
-                    'Navegación intuitiva',
+                    t('Página de inicio', 'Home page'),
+                    t('Sobre nosotros', 'About us'),
+                    t('Servicios/Productos', 'Services/Products'),
+                    t('Contacto', 'Contact'),
+                    t('Navegación intuitiva', 'Intuitive navigation'),
                 ],
             },
             {
-                name: 'Portafolio/Galería',
-                description: 'Showcase visual de trabajos, productos o servicios de la empresa',
+                name: t('Portafolio/Galería', 'Portfolio/Gallery'),
+                description: t('Showcase visual de trabajos, productos o servicios de la empresa', 'Visual showcase of the company’s work, products or services'),
                 details: [
-                    'Galería de imágenes optimizada',
-                    'Categorización de proyectos',
-                    'Lightbox para visualización',
-                    'Descripción de cada trabajo',
+                    t('Galería de imágenes optimizada', 'Optimized image gallery'),
+                    t('Categorización de proyectos', 'Project categorization'),
+                    t('Lightbox para visualización', 'Lightbox viewer'),
+                    t('Descripción de cada trabajo', 'Description of each piece of work'),
                 ],
             },
             {
-                name: 'Blog integrado',
-                description: 'Sistema de blog para publicar noticias, artículos y actualizaciones',
+                name: t('Blog integrado', 'Built-in blog'),
+                description: t('Sistema de blog para publicar noticias, artículos y actualizaciones', 'Blog system to publish news, articles and updates'),
                 details: [
-                    'Editor de contenido fácil',
-                    'Categorías y etiquetas',
-                    'Comentarios opcionales',
-                    'RSS feed automático',
+                    t('Editor de contenido fácil', 'Easy content editor'),
+                    t('Categorías y etiquetas', 'Categories and tags'),
+                    t('Comentarios opcionales', 'Optional comments'),
+                    t('RSS feed automático', 'Automatic RSS feed'),
                 ],
             },
             {
-                name: 'Panel de administración básico',
-                description: 'Interfaz simple para gestionar contenido sin conocimientos técnicos',
+                name: t('Panel de administración básico', 'Basic admin panel'),
+                description: t('Interfaz simple para gestionar contenido sin conocimientos técnicos', 'Simple interface to manage content with no technical knowledge'),
                 details: [
-                    'Editor visual de contenido',
-                    'Gestión de imágenes',
-                    'Usuarios con permisos',
-                    'Respaldos automáticos',
+                    t('Editor visual de contenido', 'Visual content editor'),
+                    t('Gestión de imágenes', 'Image management'),
+                    t('Usuarios con permisos', 'Users with permissions'),
+                    t('Respaldos automáticos', 'Automatic backups'),
                 ],
             },
         ],
@@ -173,310 +178,313 @@ const pageTypes: PageType[] = [
         id: 'ecommerce',
         name: 'E-commerce',
         description:
-            'Tienda online completa con carrito de compras, pasarela de pagos y gestión de inventario.',
+            t('Tienda online completa con carrito de compras, pasarela de pagos y gestión de inventario.', 'Complete online store with shopping cart, payment gateway and inventory management.'),
         basePrice: 1000,
         estimatedDays: 30,
         icon: <ShoppingCart className="h-4 w-4" />,
         features: [
             {
-                name: 'Carrito de compras',
+                name: t('Carrito de compras', 'Shopping cart'),
                 description:
-                    'Sistema completo de compras con cálculo automático de totales e impuestos',
+                    t('Sistema completo de compras con cálculo automático de totales e impuestos', 'Complete checkout system with automatic totals and tax calculation'),
                 details: [
-                    'Agregar/quitar productos',
-                    'Cálculo de impuestos',
-                    'Códigos de descuento',
-                    'Guardado de carrito',
+                    t('Agregar/quitar productos', 'Add/remove products'),
+                    t('Cálculo de impuestos', 'Tax calculation'),
+                    t('Códigos de descuento', 'Discount codes'),
+                    t('Guardado de carrito', 'Saved carts'),
                 ],
             },
             {
-                name: 'Pasarela de pagos',
-                description: 'Integración segura con procesadores de pago populares',
+                name: t('Pasarela de pagos', 'Payment gateway'),
+                description: t('Integración segura con procesadores de pago populares', 'Secure integration with popular payment processors'),
                 details: [
-                    'Mercado Pago integrado',
-                    'Stripe para tarjetas',
-                    'PayPal disponible',
-                    'Transacciones seguras SSL',
+                    t('Mercado Pago integrado', 'Mercado Pago integration'),
+                    t('Stripe para tarjetas', 'Stripe for cards'),
+                    t('PayPal disponible', 'PayPal available'),
+                    t('Transacciones seguras SSL', 'Secure SSL transactions'),
                 ],
             },
             {
-                name: 'Gestión de inventario',
-                description: 'Control automático de stock y productos disponibles',
+                name: t('Gestión de inventario', 'Inventory management'),
+                description: t('Control automático de stock y productos disponibles', 'Automatic control of stock and available products'),
                 details: [
-                    'Control de stock en tiempo real',
-                    'Alertas de inventario bajo',
-                    'Variantes de productos',
-                    'Importación masiva de productos',
+                    t('Control de stock en tiempo real', 'Real-time stock control'),
+                    t('Alertas de inventario bajo', 'Low-stock alerts'),
+                    t('Variantes de productos', 'Product variants'),
+                    t('Importación masiva de productos', 'Bulk product import'),
                 ],
             },
             {
-                name: 'Panel de administración',
-                description: 'Dashboard completo para gestionar ventas, productos y clientes',
+                name: t('Panel de administración', 'Admin panel'),
+                description: t('Dashboard completo para gestionar ventas, productos y clientes', 'Complete dashboard to manage sales, products and customers'),
                 details: [
-                    'Gestión de pedidos',
-                    'Reportes de ventas',
-                    'Administración de productos',
-                    'Base de datos de clientes',
+                    t('Gestión de pedidos', 'Order management'),
+                    t('Reportes de ventas', 'Sales reports'),
+                    t('Administración de productos', 'Product management'),
+                    t('Base de datos de clientes', 'Customer database'),
                 ],
             },
         ],
     },
     {
         id: 'portfolio',
-        name: 'Portafolio Personal',
+        name: t('Portafolio Personal', 'Personal Portfolio'),
         description:
-            'Sitio web personal para mostrar trabajos, habilidades y experiencia profesional de forma elegante.',
+            t('Sitio web personal para mostrar trabajos, habilidades y experiencia profesional de forma elegante.', 'Personal website to elegantly showcase your work, skills and professional experience.'),
         basePrice: 400,
         estimatedDays: 5,
         icon: <Users className="h-4 w-4" />,
         features: [
             {
-                name: 'Galería de trabajos',
-                description: 'Showcase profesional de proyectos y trabajos realizados',
+                name: t('Galería de trabajos', 'Work gallery'),
+                description: t('Showcase profesional de proyectos y trabajos realizados', 'Professional showcase of completed projects and work'),
                 details: [
-                    'Organización por categorías',
-                    'Imágenes en alta calidad',
-                    'Descripción detallada de proyectos',
-                    'Enlaces a trabajos en vivo',
+                    t('Organización por categorías', 'Organized by category'),
+                    t('Imágenes en alta calidad', 'High-quality images'),
+                    t('Descripción detallada de proyectos', 'Detailed project descriptions'),
+                    t('Enlaces a trabajos en vivo', 'Links to live work'),
                 ],
             },
             {
-                name: 'CV descargable',
-                description: 'Currículum profesional disponible para descarga en PDF',
+                name: t('CV descargable', 'Downloadable résumé'),
+                description: t('Currículum profesional disponible para descarga en PDF', 'Professional résumé available as a PDF download'),
                 details: [
-                    'Diseño profesional',
-                    'Información actualizable',
-                    'Descarga directa en PDF',
-                    'Optimizado para impresión',
+                    t('Diseño profesional', 'Professional design'),
+                    t('Información actualizable', 'Updatable information'),
+                    t('Descarga directa en PDF', 'Direct PDF download'),
+                    t('Optimizado para impresión', 'Print-optimized'),
                 ],
             },
             {
-                name: 'Formulario de contacto',
-                description: 'Sistema de contacto directo para oportunidades laborales',
+                name: t('Formulario de contacto', 'Contact form'),
+                description: t('Sistema de contacto directo para oportunidades laborales', 'Direct contact system for job opportunities'),
                 details: [
-                    'Formulario personalizado',
-                    'Notificaciones inmediatas',
-                    'Filtro anti-spam',
-                    'Respuesta automática',
+                    t('Formulario personalizado', 'Custom form'),
+                    t('Notificaciones inmediatas', 'Instant notifications'),
+                    t('Filtro anti-spam', 'Anti-spam filter'),
+                    t('Respuesta automática', 'Auto-reply'),
                 ],
             },
             {
-                name: 'Blog personal',
-                description: 'Espacio para compartir experiencias, conocimientos y actualizaciones',
+                name: t('Blog personal', 'Personal blog'),
+                description: t('Espacio para compartir experiencias, conocimientos y actualizaciones', 'A space to share experiences, knowledge and updates'),
                 details: [
-                    'Editor de contenido simple',
-                    'Categorización de posts',
-                    'Compartir en redes sociales',
-                    'Comentarios de lectores',
+                    t('Editor de contenido simple', 'Simple content editor'),
+                    t('Categorización de posts', 'Post categorization'),
+                    t('Compartir en redes sociales', 'Social media sharing'),
+                    t('Comentarios de lectores', 'Reader comments'),
                 ],
             },
         ],
     },
     {
         id: 'webapp',
-        name: 'Aplicación Web',
+        name: t('Aplicación Web', 'Web Application'),
         description:
-            'Aplicación web interactiva con funcionalidades avanzadas y base de datos personalizada.',
+            t('Aplicación web interactiva con funcionalidades avanzadas y base de datos personalizada.', 'Interactive web application with advanced features and a custom database.'),
         basePrice: 2000,
         estimatedDays: 45,
         icon: <Zap className="h-4 w-4" />,
         features: [
             {
-                name: 'Base de datos personalizada',
+                name: t('Base de datos personalizada', 'Custom database'),
                 description:
-                    'Sistema de almacenamiento diseñado específicamente para tu aplicación',
+                    t('Sistema de almacenamiento diseñado específicamente para tu aplicación', 'Storage system designed specifically for your application'),
                 details: [
-                    'Diseño de esquema personalizado',
-                    'Optimización de consultas',
-                    'Respaldos automáticos',
-                    'Escalabilidad garantizada',
+                    t('Diseño de esquema personalizado', 'Custom schema design'),
+                    t('Optimización de consultas', 'Query optimization'),
+                    t('Respaldos automáticos', 'Automatic backups'),
+                    t('Escalabilidad garantizada', 'Guaranteed scalability'),
                 ],
             },
             {
-                name: 'Autenticación de usuarios',
-                description: 'Sistema seguro de registro, login y gestión de usuarios',
+                name: t('Autenticación de usuarios', 'User authentication'),
+                description: t('Sistema seguro de registro, login y gestión de usuarios', 'Secure sign-up, login and user management'),
                 details: [
-                    'Registro y login seguro',
-                    'Recuperación de contraseñas',
-                    'Verificación por email',
-                    'Roles y permisos',
+                    t('Registro y login seguro', 'Secure sign-up and login'),
+                    t('Recuperación de contraseñas', 'Password recovery'),
+                    t('Verificación por email', 'Email verification'),
+                    t('Roles y permisos', 'Roles and permissions'),
                 ],
             },
             {
-                name: 'Dashboard interactivo',
+                name: t('Dashboard interactivo', 'Interactive dashboard'),
                 description:
-                    'Panel de control con métricas, gráficos y funcionalidades principales',
+                    t('Panel de control con métricas, gráficos y funcionalidades principales', 'Control panel with metrics, charts and core features'),
                 details: [
-                    'Gráficos en tiempo real',
-                    'Métricas personalizadas',
-                    'Interfaz intuitiva',
-                    'Exportación de datos',
+                    t('Gráficos en tiempo real', 'Real-time charts'),
+                    t('Métricas personalizadas', 'Custom metrics'),
+                    t('Interfaz intuitiva', 'Intuitive interface'),
+                    t('Exportación de datos', 'Data export'),
                 ],
             },
             {
-                name: 'API personalizada',
+                name: t('API personalizada', 'Custom API'),
                 description:
-                    'Interfaz de programación para integraciones y funcionalidades avanzadas',
+                    t('Interfaz de programación para integraciones y funcionalidades avanzadas', 'Programming interface for integrations and advanced features'),
                 details: [
-                    'Endpoints personalizados',
-                    'Documentación completa',
-                    'Autenticación API',
-                    'Límites de uso configurables',
+                    t('Endpoints personalizados', 'Custom endpoints'),
+                    t('Documentación completa', 'Full documentation'),
+                    t('Autenticación API', 'API authentication'),
+                    t('Límites de uso configurables', 'Configurable rate limits'),
                 ],
             },
         ],
     },
     {
         id: 'saas',
-        name: 'Plataforma SaaS',
+        name: t('Plataforma SaaS', 'SaaS Platform'),
         description:
-            'Plataforma completa de Software como Servicio con suscripciones, múltiples usuarios y funcionalidades avanzadas.',
+            t('Plataforma completa de Software como Servicio con suscripciones, múltiples usuarios y funcionalidades avanzadas.', 'Complete Software-as-a-Service platform with subscriptions, multiple users and advanced features.'),
         basePrice: 3500,
         estimatedDays: 60,
         icon: <Briefcase className="h-4 w-4" />,
         features: [
             {
-                name: 'Sistema de suscripciones',
+                name: t('Sistema de suscripciones', 'Subscription system'),
                 description:
-                    'Gestión completa de planes, pagos recurrentes y facturación automática',
+                    t('Gestión completa de planes, pagos recurrentes y facturación automática', 'Full management of plans, recurring payments and automatic billing'),
                 details: [
-                    'Múltiples planes de precios',
-                    'Facturación automática',
-                    'Gestión de upgrades/downgrades',
-                    'Reportes financieros',
+                    t('Múltiples planes de precios', 'Multiple pricing plans'),
+                    t('Facturación automática', 'Automatic billing'),
+                    t('Gestión de upgrades/downgrades', 'Upgrade/downgrade management'),
+                    t('Reportes financieros', 'Financial reports'),
                 ],
             },
             {
                 name: 'Multi-tenant',
                 description:
-                    'Arquitectura que permite múltiples clientes con datos completamente separados',
+                    t('Arquitectura que permite múltiples clientes con datos completamente separados', 'Architecture that supports multiple clients with fully isolated data'),
                 details: [
-                    'Aislamiento total de datos',
-                    'Personalización por cliente',
-                    'Escalabilidad automática',
-                    'Seguridad empresarial',
+                    t('Aislamiento total de datos', 'Complete data isolation'),
+                    t('Personalización por cliente', 'Per-client customization'),
+                    t('Escalabilidad automática', 'Automatic scaling'),
+                    t('Seguridad empresarial', 'Enterprise-grade security'),
                 ],
             },
             {
-                name: 'Dashboard avanzado',
+                name: t('Dashboard avanzado', 'Advanced dashboard'),
                 description:
-                    'Panel de control empresarial con analytics profundos y reportes detallados',
+                    t('Panel de control empresarial con analytics profundos y reportes detallados', 'Business control panel with in-depth analytics and detailed reports'),
                 details: [
-                    'Analytics en tiempo real',
-                    'Reportes personalizables',
-                    'KPIs empresariales',
-                    'Exportación avanzada',
+                    t('Analytics en tiempo real', 'Real-time analytics'),
+                    t('Reportes personalizables', 'Customizable reports'),
+                    t('KPIs empresariales', 'Business KPIs'),
+                    t('Exportación avanzada', 'Advanced export'),
                 ],
             },
             {
-                name: 'Integraciones API',
-                description: 'Conexiones con servicios externos y herramientas empresariales',
+                name: t('Integraciones API', 'API integrations'),
+                description: t('Conexiones con servicios externos y herramientas empresariales', 'Connections to external services and business tools'),
                 details: [
-                    'APIs de terceros',
-                    'Webhooks configurables',
-                    'Sincronización automática',
-                    'Monitoreo de integraciones',
+                    t('APIs de terceros', 'Third-party APIs'),
+                    t('Webhooks configurables', 'Configurable webhooks'),
+                    t('Sincronización automática', 'Automatic sync'),
+                    t('Monitoreo de integraciones', 'Integration monitoring'),
                 ],
             },
             {
-                name: 'Soporte 24/7',
-                description: 'Soporte técnico especializado disponible las 24 horas del día',
+                name: t('Soporte 24/7', '24/7 support'),
+                description: t('Soporte técnico especializado disponible las 24 horas del día', 'Specialized technical support available around the clock'),
                 details: [
-                    'Chat en vivo',
-                    'Soporte por email',
-                    'Base de conocimientos',
-                    'Tiempo de respuesta garantizado',
+                    t('Chat en vivo', 'Live chat'),
+                    t('Soporte por email', 'Email support'),
+                    t('Base de conocimientos', 'Knowledge base'),
+                    t('Tiempo de respuesta garantizado', 'Guaranteed response time'),
                 ],
             },
         ],
     },
 ];
 
-const additionalFeatures = [
+const getAdditionalFeatures = (t: T) => [
     {
         id: 'seo',
-        name: 'SEO Avanzado',
+        name: t('SEO Avanzado', 'Advanced SEO'),
         price: 100,
         description:
-            'Optimización completa para motores de búsqueda incluyendo meta tags, sitemap XML, robots.txt, optimización de velocidad, análisis de palabras clave y configuración de Google Analytics y Search Console.',
+            t('Optimización completa para motores de búsqueda incluyendo meta tags, sitemap XML, robots.txt, optimización de velocidad, análisis de palabras clave y configuración de Google Analytics y Search Console.', 'Complete search engine optimization including meta tags, XML sitemap, robots.txt, speed optimization, keyword research and Google Analytics and Search Console setup.'),
         benefits: [
-            'Mejor posicionamiento en Google',
-            'Aumento del tráfico orgánico',
-            'Análisis de competencia',
-            'Reportes mensuales de rendimiento',
+            t('Mejor posicionamiento en Google', 'Better Google rankings'),
+            t('Aumento del tráfico orgánico', 'More organic traffic'),
+            t('Análisis de competencia', 'Competitor analysis'),
+            t('Reportes mensuales de rendimiento', 'Monthly performance reports'),
         ],
     },
     {
         id: 'multilang',
-        name: 'Sitio Multiidioma',
+        name: t('Sitio Multiidioma', 'Multilingual Site'),
         price: 500,
         description:
-            'Implementación completa de múltiples idiomas con gestión de contenido traducido, URLs localizadas y detección automática del idioma del usuario.',
+            t('Implementación completa de múltiples idiomas con gestión de contenido traducido, URLs localizadas y detección automática del idioma del usuario.', 'Full multi-language implementation with translated content management, localized URLs and automatic detection of the user’s language.'),
         benefits: [
-            'Alcance internacional',
-            'Mejor experiencia de usuario',
-            'URLs optimizadas por idioma',
-            'Gestión fácil de traducciones',
+            t('Alcance internacional', 'International reach'),
+            t('Mejor experiencia de usuario', 'Better user experience'),
+            t('URLs optimizadas por idioma', 'Language-optimized URLs'),
+            t('Gestión fácil de traducciones', 'Easy translation management'),
         ],
     },
     {
         id: 'cms',
-        name: 'CMS Personalizado',
+        name: t('CMS Personalizado', 'Custom CMS'),
         price: 800,
         description:
-            'Sistema de gestión de contenido a medida que permite editar textos, imágenes y páginas sin conocimientos técnicos, con roles de usuario y flujo de aprobación.',
+            t('Sistema de gestión de contenido a medida que permite editar textos, imágenes y páginas sin conocimientos técnicos, con roles de usuario y flujo de aprobación.', 'Custom content management system to edit text, images and pages with no technical knowledge, with user roles and an approval workflow.'),
         benefits: [
-            'Control total del contenido',
-            'Interfaz intuitiva',
-            'Múltiples usuarios',
-            'Historial de cambios',
-            'Respaldos automáticos',
+            t('Control total del contenido', 'Full content control'),
+            t('Interfaz intuitiva', 'Intuitive interface'),
+            t('Múltiples usuarios', 'Multiple users'),
+            t('Historial de cambios', 'Change history'),
+            t('Respaldos automáticos', 'Automatic backups'),
         ],
     },
     {
         id: 'analytics',
-        name: 'Analytics Avanzado',
+        name: t('Analytics Avanzado', 'Advanced Analytics'),
         price: 100,
         description:
-            'Implementación de herramientas de análisis avanzadas incluyendo Google Analytics 4, heatmaps, seguimiento de conversiones y dashboard personalizado con métricas clave.',
+            t('Implementación de herramientas de análisis avanzadas incluyendo Google Analytics 4, heatmaps, seguimiento de conversiones y dashboard personalizado con métricas clave.', 'Implementation of advanced analytics tools including Google Analytics 4, heatmaps, conversion tracking and a custom dashboard with key metrics.'),
         benefits: [
-            'Métricas detalladas de usuarios',
-            'Análisis de comportamiento',
-            'Seguimiento de objetivos',
-            'Reportes automatizados',
+            t('Métricas detalladas de usuarios', 'Detailed user metrics'),
+            t('Análisis de comportamiento', 'Behavior analysis'),
+            t('Seguimiento de objetivos', 'Goal tracking'),
+            t('Reportes automatizados', 'Automated reports'),
         ],
     },
     {
         id: 'maintenance',
-        name: 'Mantenimiento (6 meses)',
+        name: t('Mantenimiento (6 meses)', 'Maintenance (6 months)'),
         price: 600,
         description:
-            'Servicio completo de mantenimiento que incluye actualizaciones de seguridad, respaldos semanales, monitoreo de rendimiento, corrección de errores menores y soporte técnico prioritario.',
+            t('Servicio completo de mantenimiento que incluye actualizaciones de seguridad, respaldos semanales, monitoreo de rendimiento, corrección de errores menores y soporte técnico prioritario.', 'Complete maintenance service including security updates, weekly backups, performance monitoring, minor bug fixes and priority technical support.'),
         benefits: [
-            'Sitio siempre actualizado',
-            'Respaldos automáticos',
-            'Soporte prioritario',
-            'Monitoreo 24/7',
-            'Corrección de errores incluida',
+            t('Sitio siempre actualizado', 'Always up-to-date site'),
+            t('Respaldos automáticos', 'Automatic backups'),
+            t('Soporte prioritario', 'Priority support'),
+            t('Monitoreo 24/7', '24/7 monitoring'),
+            t('Corrección de errores incluida', 'Bug fixes included'),
         ],
     },
     {
         id: 'hosting',
-        name: 'Hosting Premium (1 año)',
+        name: t('Hosting Premium (1 año)', 'Premium Hosting (1 year)'),
         price: 100,
         description:
-            'Hosting de alta calidad con SSD, CDN global, certificado SSL, copias de seguridad diarias, 99.9% uptime garantizado y soporte técnico especializado.',
+            t('Hosting de alta calidad con SSD, CDN global, certificado SSL, copias de seguridad diarias, 99.9% uptime garantizado y soporte técnico especializado.', 'High-quality hosting with SSD, global CDN, SSL certificate, daily backups, 99.9% guaranteed uptime and specialized technical support.'),
         benefits: [
-            'Velocidad de carga superior',
-            'Seguridad garantizada',
-            'Soporte 24/7',
-            '99.9% tiempo activo',
-            'CDN global incluido',
+            t('Velocidad de carga superior', 'Superior load speed'),
+            t('Seguridad garantizada', 'Guaranteed security'),
+            t('Soporte 24/7', '24/7 support'),
+            t('99.9% tiempo activo', '99.9% uptime'),
+            t('CDN global incluido', 'Global CDN included'),
         ],
     },
 ];
 
-export default function BudgetForm() {
+export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
+    const t: T = (es, en) => (lang === 'en' ? en : lang === 'pt' ? lookup(PT_BUDGET, es, en) : es);
+    const pageTypes = getPageTypes(t);
+    const additionalFeatures = getAdditionalFeatures(t);
     const [selectedPageType, setSelectedPageType] = useState<string>('');
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
     const [timeline, setTimeline] = useState<string>('');
@@ -512,7 +520,7 @@ export default function BudgetForm() {
         const deliveryDate = new Date(today);
         deliveryDate.setDate(today.getDate() + days);
 
-        return deliveryDate.toLocaleDateString('es-ES', {
+        return deliveryDate.toLocaleDateString(LOCALE[lang], {
             weekday: 'long',
             year: 'numeric',
             month: 'long',
@@ -572,7 +580,7 @@ export default function BudgetForm() {
             });
 
             if (!response.ok) {
-                throw new Error(`Error del servidor: ${response.status}`);
+                throw new Error(`${t("Error del servidor", "Server error")}: ${response.status}`);
             }
 
             // Descargar el PDF directamente
@@ -580,20 +588,20 @@ export default function BudgetForm() {
             const url = URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = url;
-            link.download = `presupuesto-${Date.now()}.pdf`;
+            link.download = `${t('presupuesto', 'quote')}-${Date.now()}.pdf`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
             URL.revokeObjectURL(url);
 
             // Mostrar mensaje de éxito
-            alert('¡Presupuesto generado exitosamente! El archivo PDF se ha descargado.');
+            alert(t('¡Presupuesto generado exitosamente! El archivo PDF se ha descargado.', 'Quote generated successfully! The PDF file has been downloaded.'));
         } catch (error) {
             console.error('Error al generar el presupuesto:', error);
             setDownloadError(
                 error instanceof Error
                     ? error.message
-                    : 'Error al generar el PDF. Por favor, inténtalo de nuevo.'
+                    : t('Error al generar el PDF. Por favor, inténtalo de nuevo.', 'Error generating the PDF. Please try again.')
             );
         } finally {
             setIsDownloading(false);
@@ -608,7 +616,7 @@ export default function BudgetForm() {
                     <div className="mb-3 flex items-center gap-3">
                         <span className="inline-block h-px w-8 bg-[var(--primary)]" />
                         <span className="font-mono text-[0.65rem] font-bold tracking-[0.2em] text-[var(--primary)] uppercase">
-                            Presupuesto
+                            {t('Presupuesto', 'Estimate')}
                         </span>
                     </div>
                     <h1
@@ -617,13 +625,12 @@ export default function BudgetForm() {
                             fontFamily: 'var(--font-cocogoose), sans-serif',
                             fontWeight: 500,
                         }}>
-                        Calculadora de
+                        {t('Calculadora de', 'Website')}
                         <br />
-                        <em className="text-[var(--primary)] not-italic">Presupuesto Web</em>
+                        <em className="text-[var(--primary)] not-italic">{t('Presupuesto Web', 'Cost Calculator')}</em>
                     </h1>
                     <p className="max-w-xl text-[1.05rem] leading-relaxed text-[var(--muted-foreground)]">
-                        Configura tu proyecto paso a paso y obtén un presupuesto detallado al
-                        instante. Sin compromiso — transparencia total.
+                        {t('Configura tu proyecto paso a paso y obtén un presupuesto detallado al instante. Sin compromiso — transparencia total.', 'Set up your project step by step and get a detailed estimate instantly. No commitment — full transparency.')}
                     </p>
                 </section>
 
@@ -641,10 +648,10 @@ export default function BudgetForm() {
                                         fontFamily: 'var(--font-cocogoose), sans-serif',
                                         fontWeight: 500,
                                     }}>
-                                    Información del Cliente
+                                    {t('Información del Cliente', 'Client Information')}
                                 </h2>
                                 <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                                    Cuéntanos sobre ti y tu proyecto para personalizar tu cotización
+                                    {t('Cuéntanos sobre ti y tu proyecto para personalizar tu cotización', 'Tell us about yourself and your project to tailor your quote')}
                                 </p>
                             </div>
                         </div>
@@ -655,7 +662,7 @@ export default function BudgetForm() {
                                     <Label
                                         htmlFor="name"
                                         className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                        Nombre completo{' '}
+                                        {t('Nombre completo', 'Full name')}{' '}
                                         <span className="text-[var(--primary)]">*</span>
                                     </Label>
                                     <Input
@@ -667,7 +674,7 @@ export default function BudgetForm() {
                                                 name: e.target.value,
                                             }))
                                         }
-                                        placeholder="Tu nombre completo"
+                                        placeholder={t('Tu nombre completo', 'Your full name')}
                                         required
                                         className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
                                     />
@@ -676,7 +683,7 @@ export default function BudgetForm() {
                                     <Label
                                         htmlFor="email"
                                         className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                        Email de contacto{' '}
+                                        {t('Email de contacto', 'Contact email')}{' '}
                                         <span className="text-[var(--primary)]">*</span>
                                     </Label>
                                     <Input
@@ -689,7 +696,7 @@ export default function BudgetForm() {
                                                 email: e.target.value,
                                             }))
                                         }
-                                        placeholder="tu@email.com"
+                                        placeholder={t('tu@email.com', 'you@email.com')}
                                         required
                                         className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
                                     />
@@ -698,9 +705,9 @@ export default function BudgetForm() {
                                     <Label
                                         htmlFor="company"
                                         className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                        Empresa{' '}
+                                        {t('Empresa', 'Company')}{' '}
                                         <span className="text-[var(--muted-foreground)] opacity-50">
-                                            (opcional)
+                                            {t('(opcional)', '(optional)')}
                                         </span>
                                     </Label>
                                     <Input
@@ -712,7 +719,7 @@ export default function BudgetForm() {
                                                 company: e.target.value,
                                             }))
                                         }
-                                        placeholder="Nombre de tu empresa"
+                                        placeholder={t('Nombre de tu empresa', 'Your company name')}
                                         className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
                                     />
                                 </div>
@@ -720,7 +727,7 @@ export default function BudgetForm() {
                                     <Label
                                         htmlFor="description"
                                         className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                        Descripción del proyecto
+                                        {t('Descripción del proyecto', 'Project description')}
                                     </Label>
                                     <Textarea
                                         id="description"
@@ -731,7 +738,7 @@ export default function BudgetForm() {
                                                 description: e.target.value,
                                             }))
                                         }
-                                        placeholder="Cuéntanos sobre tu proyecto, objetivos, audiencia objetivo, funcionalidades específicas..."
+                                        placeholder={t('Cuéntanos sobre tu proyecto, objetivos, audiencia objetivo, funcionalidades específicas...', 'Tell us about your project, goals, target audience, specific features...')}
                                         rows={4}
                                         className="resize-none border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
                                     />
@@ -753,11 +760,10 @@ export default function BudgetForm() {
                                         fontFamily: 'var(--font-cocogoose), sans-serif',
                                         fontWeight: 500,
                                     }}>
-                                    Tipo de Página Web
+                                    {t('Tipo de Página Web', 'Website Type')}
                                 </h2>
                                 <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                                    Selecciona el tipo de sitio que mejor se adapte a tus
-                                    necesidades
+                                    {t('Selecciona el tipo de sitio que mejor se adapte a tus necesidades', 'Choose the type of site that best fits your needs')}
                                 </p>
                             </div>
                         </div>
@@ -765,7 +771,7 @@ export default function BudgetForm() {
                         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 md:p-8">
                             <Select value={selectedPageType} onValueChange={setSelectedPageType}>
                                 <SelectTrigger className="border-[var(--border)] bg-[var(--background)] transition-colors hover:border-[var(--primary)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] data-[size=default]:h-14">
-                                    <SelectValue placeholder="▸ Selecciona el tipo de página" />
+                                    <SelectValue placeholder={t('▸ Selecciona el tipo de página', '▸ Choose the website type')} />
                                 </SelectTrigger>
                                 <SelectContent className="border-[var(--border)] bg-[var(--card)]">
                                     {pageTypes.map((page) => (
@@ -782,7 +788,7 @@ export default function BudgetForm() {
                                                         {page.name}
                                                     </div>
                                                     <div className="font-mono text-xs text-[var(--muted-foreground)]">
-                                                        Desde ${page.basePrice} USD
+                                                        {t('Desde', 'From')} ${page.basePrice} USD
                                                     </div>
                                                 </div>
                                             </div>
@@ -820,10 +826,10 @@ export default function BudgetForm() {
                                             <Calendar className="h-4 w-4 flex-shrink-0 text-[var(--primary)]" />
                                             <div>
                                                 <span className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                                    Tiempo estimado
+                                                    {t('Tiempo estimado', 'Estimated time')}
                                                 </span>
                                                 <p className="font-mono text-sm font-bold text-[var(--foreground)]">
-                                                    {selectedPage.estimatedDays} días hábiles
+                                                    {selectedPage.estimatedDays} {t('días hábiles', 'business days')}
                                                 </p>
                                             </div>
                                         </div>
@@ -852,7 +858,7 @@ export default function BudgetForm() {
                                                                     variant="ghost"
                                                                     size="sm"
                                                                     className="mt-0.5 h-5 w-full text-[0.65rem] text-[var(--muted-foreground)] hover:text-[var(--primary)]">
-                                                                    Ver detalles →
+                                                                    {t('Ver detalles', 'View details')} →
                                                                 </Button>
                                                             </DialogTrigger>
                                                             <DialogContent className="max-w-md border-[var(--border)]">
@@ -869,7 +875,7 @@ export default function BudgetForm() {
                                                                             </p>
                                                                             <div>
                                                                                 <h4 className="mb-3 text-xs font-bold tracking-wide text-[var(--foreground)] uppercase">
-                                                                                    Incluye:
+                                                                                    {t('Incluye:', 'Includes:')}
                                                                                 </h4>
                                                                                 <ul className="space-y-2">
                                                                                     {feature.details.map(
@@ -904,7 +910,7 @@ export default function BudgetForm() {
                                         {/* Base price */}
                                         <div className="flex items-center justify-between border-t border-[var(--border)] pt-4">
                                             <span className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                                Precio base
+                                                {t('Precio base', 'Base price')}
                                             </span>
                                             <span className="font-mono text-2xl font-bold text-[var(--primary)]">
                                                 ${selectedPage.basePrice}
@@ -933,11 +939,10 @@ export default function BudgetForm() {
                                             fontFamily: 'var(--font-cocogoose), sans-serif',
                                             fontWeight: 500,
                                         }}>
-                                        Características Adicionales
+                                        {t('Características Adicionales', 'Additional Features')}
                                     </h2>
                                     <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                                        Potencia tu sitio web con funcionalidades que marquen la
-                                        diferencia
+                                        {t('Potencia tu sitio web con funcionalidades que marquen la diferencia', 'Power up your website with features that make a difference')}
                                     </p>
                                 </div>
                             </div>
@@ -999,7 +1004,7 @@ export default function BudgetForm() {
                                                                     variant="ghost"
                                                                     size="sm"
                                                                     className="h-6 px-0 text-[0.7rem] font-semibold text-[var(--muted-foreground)] hover:text-[var(--primary)]">
-                                                                    Ver beneficios →
+                                                                    {t('Ver beneficios', 'View benefits')} →
                                                                 </Button>
                                                             </DialogTrigger>
                                                             <DialogContent className="max-w-lg border-[var(--border)]">
@@ -1019,8 +1024,7 @@ export default function BudgetForm() {
                                                                             </p>
                                                                             <div className="rounded-lg border border-[var(--border)] bg-[var(--background)] p-4">
                                                                                 <h4 className="mb-3 text-xs font-bold tracking-wide text-[var(--foreground)] uppercase">
-                                                                                    Beneficios
-                                                                                    incluidos
+                                                                                    {t('Beneficios incluidos', 'Included benefits')}
                                                                                 </h4>
                                                                                 <ul className="space-y-2">
                                                                                     {feature.benefits.map(
@@ -1071,11 +1075,10 @@ export default function BudgetForm() {
                                             fontFamily: 'var(--font-cocogoose), sans-serif',
                                             fontWeight: 500,
                                         }}>
-                                        Tiempo de Entrega
+                                        {t('Tiempo de Entrega', 'Delivery Time')}
                                     </h2>
                                     <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                                        Elige la velocidad de desarrollo que mejor se adapte a tu
-                                        agenda
+                                        {t('Elige la velocidad de desarrollo que mejor se adapte a tu agenda', 'Choose the development pace that best fits your schedule')}
                                     </p>
                                 </div>
                             </div>
@@ -1083,7 +1086,7 @@ export default function BudgetForm() {
                             <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 md:p-8">
                                 <Select value={timeline} onValueChange={setTimeline}>
                                     <SelectTrigger className="border-[var(--border)] bg-[var(--background)] transition-colors hover:border-[var(--primary)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] data-[size=default]:h-14">
-                                        <SelectValue placeholder="▸ Selecciona un plazo de entrega" />
+                                        <SelectValue placeholder={t('▸ Selecciona un plazo de entrega', '▸ Choose a delivery timeline')} />
                                     </SelectTrigger>
                                     <SelectContent className="border-[var(--border)] bg-[var(--card)]">
                                         <SelectItem value="urgent" className="cursor-pointer py-3">
@@ -1091,7 +1094,7 @@ export default function BudgetForm() {
                                                 <Rocket className="h-4 w-4 text-[var(--destructive)]" />
                                                 <div>
                                                     <div className="font-medium text-[var(--foreground)]">
-                                                        Urgente
+                                                        {t('Urgente', 'Urgent')}
                                                     </div>
                                                     <div className="font-mono text-xs text-[var(--muted-foreground)]">
                                                         {Math.max(
@@ -1101,7 +1104,7 @@ export default function BudgetForm() {
                                                             ),
                                                             1
                                                         )}{' '}
-                                                        días · +30% precio
+                                                        {t('días · +30% precio', 'days · +30% price')}
                                                     </div>
                                                 </div>
                                             </div>
@@ -1114,8 +1117,7 @@ export default function BudgetForm() {
                                                         Normal
                                                     </div>
                                                     <div className="font-mono text-xs text-[var(--muted-foreground)]">
-                                                        {selectedPage?.estimatedDays || 0} días ·
-                                                        Precio estándar
+                                                        {selectedPage?.estimatedDays || 0} {t('días · Precio estándar', 'days · Standard price')}
                                                     </div>
                                                 </div>
                                             </div>
@@ -1133,7 +1135,7 @@ export default function BudgetForm() {
                                                         {Math.ceil(
                                                             (selectedPage?.estimatedDays || 0) * 1.2
                                                         )}{' '}
-                                                        días · 10% descuento
+                                                        {t('días · 10% descuento', 'days · 10% discount')}
                                                     </div>
                                                 </div>
                                             </div>
@@ -1146,12 +1148,12 @@ export default function BudgetForm() {
                                         <Calendar className="h-4 w-4 flex-shrink-0 text-[var(--primary)]" />
                                         <div className="flex-1">
                                             <span className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                                Fecha estimada de entrega
+                                                {t('Fecha estimada de entrega', 'Estimated delivery date')}
                                             </span>
                                             <p className="text-sm font-bold text-[var(--foreground)]">
                                                 {getEstimatedDeliveryDate()}
                                                 <span className="ml-2 font-mono text-xs font-normal text-[var(--muted-foreground)]">
-                                                    ({calculateEstimatedDays()} días hábiles)
+                                                    ({calculateEstimatedDays()} {t('días hábiles', 'business days')})
                                                 </span>
                                             </p>
                                         </div>
@@ -1175,10 +1177,10 @@ export default function BudgetForm() {
                                             fontFamily: 'var(--font-cocogoose), sans-serif',
                                             fontWeight: 500,
                                         }}>
-                                        Resumen del Presupuesto
+                                        {t('Resumen del Presupuesto', 'Estimate Summary')}
                                     </h2>
                                     <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                                        Desglose completo de tu inversión
+                                        {t('Desglose completo de tu inversión', 'Full breakdown of your investment')}
                                     </p>
                                 </div>
                             </div>
@@ -1219,7 +1221,7 @@ export default function BudgetForm() {
                                     {timeline === 'urgent' && (
                                         <div className="flex items-center justify-between py-3">
                                             <span className="flex items-center gap-2 text-sm text-[var(--destructive)]">
-                                                <Rocket className="h-3 w-3" /> Recargo urgencia
+                                                <Rocket className="h-3 w-3" /> {t('Recargo urgencia', 'Rush surcharge')}
                                                 (30%)
                                             </span>
                                             <span className="font-mono text-sm text-[var(--destructive)]">
@@ -1243,7 +1245,7 @@ export default function BudgetForm() {
                                     {timeline === 'extended' && (
                                         <div className="flex items-center justify-between py-3">
                                             <span className="flex items-center gap-2 text-sm text-[var(--primary)]">
-                                                <Heart className="h-3 w-3" /> Descuento flexibilidad
+                                                <Heart className="h-3 w-3" /> {t('Descuento flexibilidad', 'Flexibility discount')}
                                                 (10%)
                                             </span>
                                             <span className="font-mono text-sm text-[var(--primary)]">
@@ -1268,7 +1270,7 @@ export default function BudgetForm() {
                                 <div className="border-t-2 border-[var(--primary)] bg-[var(--background)] px-6 py-5 md:px-8">
                                     <div className="flex flex-col items-center justify-between gap-2 md:flex-row">
                                         <span className="text-xs font-bold tracking-[0.15em] text-[var(--muted-foreground)] uppercase">
-                                            Total de inversión
+                                            {t('Total de inversión', 'Total investment')}
                                         </span>
                                         <div className="text-right">
                                             <span
@@ -1284,7 +1286,7 @@ export default function BudgetForm() {
                                     {timeline && (
                                         <div className="mt-3 flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
                                             <Calendar className="h-3 w-3 flex-shrink-0" />
-                                            Entrega estimada:{' '}
+                                            {t('Entrega estimada:', 'Estimated delivery:')}{' '}
                                             <strong className="text-[var(--foreground)]">
                                                 {getEstimatedDeliveryDate()}
                                             </strong>
@@ -1306,11 +1308,11 @@ export default function BudgetForm() {
                                         {isDownloading ? (
                                             <span className="flex items-center gap-3">
                                                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                                                Generando PDF...
+                                                {t('Generando PDF...', 'Generating PDF...')}
                                             </span>
                                         ) : (
                                             <span className="flex items-center gap-2">
-                                                Solicitar Presupuesto
+                                                {t('Solicitar Presupuesto', 'Request Quote')}
                                                 <Printer className="h-4 w-4" />
                                             </span>
                                         )}
@@ -1321,7 +1323,7 @@ export default function BudgetForm() {
                                             <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--destructive)]" />
                                             <div>
                                                 <p className="text-sm font-semibold text-[var(--foreground)]">
-                                                    Error al generar el PDF
+                                                    {t('Error al generar el PDF', 'Error generating the PDF')}
                                                 </p>
                                                 <p className="text-xs text-[var(--muted-foreground)]">
                                                     {downloadError}
@@ -1335,7 +1337,7 @@ export default function BudgetForm() {
                                 <div className="border-t border-[var(--border)] px-6 py-6 md:px-8">
                                     <h4 className="mb-4 flex items-center gap-2 text-xs font-bold tracking-[0.15em] text-[var(--foreground)] uppercase">
                                         <Gavel className="h-3 w-3 text-[var(--muted-foreground)]" />
-                                        Términos y Condiciones
+                                        {t('Términos y Condiciones', 'Terms and Conditions')}
                                     </h4>
                                     <div className="grid grid-cols-1 gap-3 text-[0.8rem] leading-relaxed text-[var(--muted-foreground)] md:grid-cols-2">
                                         <div className="space-y-2.5">
@@ -1343,36 +1345,36 @@ export default function BudgetForm() {
                                                 <AlarmCheck className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[var(--primary)] opacity-60" />
                                                 <span>
                                                     <strong className="text-[var(--foreground)]">
-                                                        Validez:
+                                                        {t('Validez:', 'Validity:')}
                                                     </strong>{' '}
-                                                    10 días calendario desde la emisión.
+                                                    {t('10 días calendario desde la emisión.', '10 calendar days from issue.')}
                                                 </span>
                                             </p>
                                             <p className="flex items-start gap-2">
                                                 <Receipt className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[var(--primary)] opacity-60" />
                                                 <span>
                                                     <strong className="text-[var(--foreground)]">
-                                                        Exclusividad:
+                                                        {t('Exclusividad:', 'Exclusivity:')}
                                                     </strong>{' '}
-                                                    Precios válidos para el proyecto especificado.
+                                                    {t('Precios válidos para el proyecto especificado.', 'Prices valid for the specified project only.')}
                                                 </span>
                                             </p>
                                             <p className="flex items-start gap-2">
                                                 <CreditCard className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[var(--primary)] opacity-60" />
                                                 <span>
                                                     <strong className="text-[var(--foreground)]">
-                                                        Pago:
+                                                        {t('Pago:', 'Payment:')}
                                                     </strong>{' '}
-                                                    50% anticipo · 50% al finalizar.
+                                                    {t('50% anticipo · 50% al finalizar.', '50% upfront · 50% on completion.')}
                                                 </span>
                                             </p>
                                             <p className="flex items-start gap-2">
                                                 <Pencil className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[var(--primary)] opacity-60" />
                                                 <span>
                                                     <strong className="text-[var(--foreground)]">
-                                                        Revisiones:
+                                                        {t('Revisiones:', 'Revisions:')}
                                                     </strong>{' '}
-                                                    5 incluidas. Extra: $5 USD c/u.
+                                                    {t('5 incluidas. Extra: $5 USD c/u.', '5 included. Extra: $5 USD each.')}
                                                 </span>
                                             </p>
                                         </div>
@@ -1381,34 +1383,33 @@ export default function BudgetForm() {
                                                 <Folder className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[var(--primary)] opacity-60" />
                                                 <span>
                                                     <strong className="text-[var(--foreground)]">
-                                                        Contenido:
+                                                        {t('Contenido:', 'Content:')}
                                                     </strong>{' '}
-                                                    El cliente provee textos, imágenes y logos.
+                                                    {t('El cliente provee textos, imágenes y logos.', 'The client provides copy, images and logos.')}
                                                 </span>
                                             </p>
                                             <p className="flex items-start gap-2">
                                                 <Globe className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[var(--primary)] opacity-60" />
                                                 <span>
                                                     <strong className="text-[var(--foreground)]">
-                                                        Hosting y dominio:
+                                                        {t('Hosting y dominio:', 'Hosting and domain:')}
                                                     </strong>{' '}
-                                                    No incluidos. Se cotizan aparte.
+                                                    {t('No incluidos. Se cotizan aparte.', 'Not included. Quoted separately.')}
                                                 </span>
                                             </p>
                                             <p className="flex items-start gap-2">
                                                 <Shield className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-[var(--primary)] opacity-60" />
                                                 <span>
                                                     <strong className="text-[var(--foreground)]">
-                                                        Garantía:
+                                                        {t('Garantía:', 'Warranty:')}
                                                     </strong>{' '}
-                                                    30 días de soporte técnico gratuito.
+                                                    {t('30 días de soporte técnico gratuito.', '30 days of free technical support.')}
                                                 </span>
                                             </p>
                                         </div>
                                     </div>
                                     <p className="mt-4 border-t border-[var(--border)] pt-3 text-center text-[0.7rem] text-[var(--muted-foreground)] opacity-70">
-                                        Al solicitar la cotización, acepta estos términos. Para
-                                        dudas, contáctenos directamente.
+                                        {t('Al solicitar la cotización, acepta estos términos. Para dudas, contáctenos directamente.', 'By requesting the quote, you accept these terms. For questions, contact us directly.')}
                                     </p>
                                 </div>
                             </div>

@@ -1,0 +1,259 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import Btn from '@/components/site/Btn.astro';
+import Icon from '@/components/site/Icon.astro';
+import Win from '@/components/site/Win.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import CapsGrid from '@/components/site/CapsGrid.astro';
+import UsesGrid from '@/components/site/UsesGrid.astro';
+import Principles from '@/components/site/Principles.astro';
+import AppPhones from '@/components/site/AppPhones.astro';
+import Process from '@/components/site/Process.astro';
+import Faq from '@/components/site/Faq.astro';
+import Cta from '@/components/site/Cta.astro';
+import { FAQ_HOME } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t, l } = i18n(Astro.currentLocale);
+const faq = FAQ_HOME[lang];
+
+// admin panel mockup data (illustrative)
+const NAV = [
+    ['layout', t('Resumen', 'Overview')],
+    ['cart', t('Pedidos', 'Orders')],
+    ['users', t('Clientes', 'Customers')],
+    ['layers', t('Productos', 'Products')],
+    ['db', t('Inventario', 'Inventory')],
+    ['chart', t('Reportes', 'Reports')],
+] as const;
+const KPIS = [
+    [t('Ventas del mes', 'Monthly sales'), t('$4.820.000', '$48,200'), t('+12% vs. noviembre', '+12% vs. November'), true],
+    [t('Pedidos', 'Orders'), '186', t('8 por preparar', '8 to prepare'), false],
+    [t('Clientes nuevos', 'New customers'), '42', t('+5 esta semana', '+5 this week'), true],
+    [t('Ticket promedio', 'Average order'), t('$25.900', '$259'), t('Últimos 30 días', 'Last 30 days'), false],
+] as const;
+const DAYS: [string, number][] = t(['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'], ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']).map((d, i) => [d, [48, 62, 55, 80, 92, 70, 34][i]]);
+const STOCK: [string, number][] = [
+    [t('Cartera de cuero tabaco', 'Tan leather handbag'), 3],
+    [t('Billetera clásica negra', 'Classic black wallet'), 5],
+    [t('Cinturón trenzado', 'Braided belt'), 6],
+];
+const ORDERS = [
+    ['#1048', 'Valentina Soto', t('$58.900', '$589'), t('Pagado', 'Paid'), 'st-ok'],
+    ['#1047', 'Martín Rojas', t('$23.500', '$235'), t('Preparando', 'Preparing'), ''],
+    ['#1046', 'Fernanda Díaz', t('$112.000', '$1,120'), t('Enviado', 'Shipped'), 'bg-[#eef2ff] text-[#4f46e5]'],
+    ['#1045', 'Ignacio Pérez', t('$19.900', '$199'), t('Pagado', 'Paid'), 'st-ok'],
+];
+// 3 horizontal gridlines above a 16px label row
+const gridlines =
+    'background:repeating-linear-gradient(to bottom,transparent 0 calc((100% - 16px) / 3 - 1px),var(--color-line) calc((100% - 16px) / 3 - 1px) calc((100% - 16px) / 3)) top / 100% calc(100% - 16px) no-repeat';
+const card = 'grid content-start gap-2 rounded-lg border border-line px-3 py-2.5';
+const cardH = 'flex items-center justify-between [&>b]:text-[11.5px] [&>b]:font-semibold [&>b]:text-ink';
+const tr = 'grid grid-cols-[0.8fr_1.6fr_1fr] items-center border-t border-line py-1.5 md:grid-cols-[0.7fr_1.6fr_1fr_0.9fr] [&>span:nth-child(3)]:max-md:hidden';
+// code window token colors
+const k = 'text-[#93a5f0]';
+const fn = 'text-[#e7c38b]';
+const s = 'text-[#9fd8b8]';
+---
+
+<SiteLayout
+    title={t('Desarrollo web y software · Devanthos', 'Web & software development · Devanthos')}
+    description={t('Diseñamos y desarrollamos sitios, tiendas online, aplicaciones web y móviles, y sistemas a medida. Rápidos, seguros y fáciles de mantener.', 'We design and build websites, online stores, web and mobile apps, and custom systems. Fast, secure and easy to maintain.')}>
+    <PageHero
+        grid
+        crumbs={[t('Servicios', 'Services'), t('Desarrollo web y software', 'Web & software development')]}
+        label={t('Servicio · Desarrollo', 'Service · Development')}
+        title={t('Software que crece con tu negocio.', 'Software that grows with your business.')}
+        lead={t('Diseñamos y desarrollamos sitios, tiendas online, aplicaciones web y móviles, y sistemas a medida. Rápidos, seguros y fáciles de mantener.', 'We design and build websites, online stores, web and mobile apps, and custom systems. Fast, secure and easy to maintain.')}>
+        <div slot="side" class="rv flex flex-wrap gap-3" style="--i:4">
+            <Btn href={l('/contacto')} variant="primary" arrow class="max-md:flex-1 max-md:justify-center">{t('Empezar un proyecto', 'Start a project')}</Btn>
+            <Btn href={l('/proyectos')} variant="ghost" class="max-md:flex-1 max-md:justify-center">{t('Ver proyectos', 'View projects')}</Btn>
+        </div>
+        <div class="rv col-span-full mt-8 grid items-stretch gap-4 lg:grid-cols-[1.6fr_1fr]" aria-hidden="true">
+            <Win url={t('panel.tuempresa.com/resumen', 'admin.yourcompany.com/overview')}>
+                <div
+                    class="grid grid-cols-1 text-left text-[11.5px] text-ink-2 md:grid-cols-[172px_1fr] [&_small]:block [&_small]:text-[10px] [&_small]:leading-[1.3] [&_small]:text-muted [&_svg]:size-3.5 [&_svg]:flex-none">
+                    <aside class="hidden flex-col gap-0.5 border-r border-line bg-surface-2 px-2.5 py-3.5 md:flex">
+                        <div class="flex items-center gap-2 px-1.5 pt-0.5 pb-3.5">
+                            <i class="grid size-[26px] place-items-center rounded-[7px] bg-ink font-display text-xs text-on-ink not-italic">A</i>
+                            <div><b class="text-xs font-semibold text-ink">Atelier</b><small>{t('Panel de gestión', 'Management panel')}</small></div>
+                        </div>
+                        {
+                            NAV.map(([icn, label], i) => (
+                                <span
+                                    class:list={[
+                                        'flex items-center gap-[9px] rounded-md px-2 py-[7px]',
+                                        i === 0 ? 'bg-surface font-medium text-ink shadow-[0_0_0_1px_var(--color-line)] [&_svg]:text-brand' : 'text-ink-2',
+                                    ]}>
+                                    <Icon name={icn} /> {label}
+                                    {i === 1 && (
+                                        <em class="ml-auto rounded bg-brand px-1.5 py-px font-mono text-[9.5px] font-medium text-white not-italic">8</em>
+                                    )}
+                                </span>
+                            ))
+                        }
+                        <span class="mt-auto flex items-center gap-[9px] rounded-md px-2 py-[7px] text-ink-2"><Icon name="sliders" /> {t('Configuración', 'Settings')}</span>
+                        <div class="mt-2 flex items-center gap-2 border-t border-line px-1.5 pt-2.5">
+                            <span class="grid size-[26px] place-items-center rounded-full bg-brand-tint text-[10px] font-semibold text-brand">CR</span>
+                            <div><b class="text-[11px] font-medium text-ink">Camila Reyes</b><small>{t('Administradora', 'Administrator')}</small></div>
+                        </div>
+                    </aside>
+
+                    <div class="grid min-w-0 content-start gap-3 bg-surface px-4 py-3.5">
+                        <div class="flex items-center gap-3">
+                            <div class="mr-auto">
+                                <b class="font-display text-base font-normal tracking-[-0.01em] text-ink">{t('Resumen', 'Overview')}</b><small>{t('Actualizado hace 2 min', 'Updated 2 min ago')}</small>
+                            </div>
+                            <div
+                                class="hidden w-[190px] items-center gap-[7px] rounded-[7px] border border-line bg-paper px-[9px] py-1.5 text-[10.5px] text-[#9aa0ad] md:flex [&_svg]:size-3!">
+                                <Icon name="search" /> {t('Buscar pedidos, clientes…', 'Search orders, customers…')}
+                            </div>
+                            <span class="rounded-[7px] bg-brand px-2.5 py-[7px] text-[10.5px] font-medium whitespace-nowrap text-white">+ {t('Nuevo pedido', 'New order')}</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
+                            {
+                                KPIS.map(([l, v, d, up]) => (
+                                    <div class="grid gap-[3px] rounded-lg border border-line px-2.5 py-[9px]">
+                                        <small>{l}</small>
+                                        <b class="text-base font-semibold tracking-[-0.01em] text-ink">{v}</b>
+                                        <span class:list={['text-[9.5px]', up ? 'text-ok' : 'text-muted']}>{d}</span>
+                                    </div>
+                                ))
+                            }
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2 md:grid-cols-[1.5fr_1fr]">
+                            <div class={card}>
+                                <div class={cardH}>
+                                    <b>{t('Ventas por día', 'Sales by day')}</b>
+                                    <span class="flex rounded-md bg-paper p-0.5">
+                                        <i class="rounded bg-surface px-[7px] py-0.5 text-[9.5px] text-ink not-italic shadow-[0_1px_2px_rgba(16,22,43,0.08)]">{t('Semana', 'Week')}</i>
+                                        <i class="rounded px-[7px] py-0.5 text-[9.5px] text-muted not-italic">{t('Mes', 'Month')}</i>
+                                    </span>
+                                </div>
+                                <div class="grid h-[118px] grid-cols-[auto_1fr] gap-2">
+                                    <div class="flex flex-col justify-between pb-4 font-mono text-[8.5px] text-[#a0a6b4]">
+                                        {t(['$900k', '$600k', '$300k', '0'], ['$9k', '$6k', '$3k', '0']).map((v) => <span>{v}</span>)}
+                                    </div>
+                                    <div class="grid grid-cols-7 items-end gap-2" style={gridlines}>
+                                        {
+                                            DAYS.map(([d, h], i) => (
+                                                <div class="grid h-full grid-rows-[1fr_16px] items-end justify-items-center">
+                                                    <i
+                                                        class:list={['block w-[70%] max-w-[22px] rounded-t-[3px]', i === 3 ? 'bg-brand' : 'bg-brand-tint']}
+                                                        style={`height:${h}%`}
+                                                    />
+                                                    <span class="self-end font-mono text-[8.5px] text-[#8a90a0]">{d}</span>
+                                                </div>
+                                            ))
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                            <div class:list={[card, 'max-md:hidden']}>
+                                <div class={cardH}><b>{t('Stock bajo', 'Low stock')}</b><span class="text-[10px] text-brand">{t('Ver todo', 'View all')}</span></div>
+                                {
+                                    STOCK.map(([n, q]) => (
+                                        <div class="flex justify-between gap-2 border-t border-line py-1.5">
+                                            <span>{n}</span>
+                                            <em class="font-mono text-[10px] font-medium text-[#b45309] not-italic">{q} {t('u.', 'pcs')}</em>
+                                        </div>
+                                    ))
+                                }
+                            </div>
+                        </div>
+
+                        <div class="grid content-start rounded-lg border border-line px-3 py-2.5">
+                            <div class:list={[cardH, 'mb-1.5']}><b>{t('Pedidos recientes', 'Recent orders')}</b><span class="text-[10px] text-brand">{t('Ver pedidos', 'View orders')}</span></div>
+                            <div class:list={[tr, 'font-mono text-[8.5px] font-medium tracking-[0.06em] text-muted uppercase']}>
+                                <span>{t('Pedido', 'Order')}</span><span>{t('Cliente', 'Customer')}</span><span>Total</span><span>{t('Estado', 'Status')}</span>
+                            </div>
+                            {
+                                ORDERS.map(([n, c, total, st, cls]) => (
+                                    <div class={tr}>
+                                        <span class="font-mono">{n}</span>
+                                        <span>{c}</span>
+                                        <span>{total}</span>
+                                        <span>
+                                            <i class:list={['st not-italic', cls]}>{st}</i>
+                                        </span>
+                                    </div>
+                                ))
+                            }
+                        </div>
+                    </div>
+                </div>
+            </Win>
+            <Win url="api/orders.ts" class="inv max-lg:hidden">
+                <pre
+                    class="overflow-hidden px-5 py-[18px] font-mono text-[12.5px] leading-[1.75] text-[#b8c1e3]"><span class="text-[#5d6890]">// {t('Endpoint tipado, validado y documentado', 'Typed, validated and documented endpoint')}</span>
+<span class={k}>export async function</span> <span class={fn}>POST</span>(req) {'{'}
+  <span class={k}>const</span> order = OrderSchema.<span class={fn}>parse</span>(
+    <span class={k}>await</span> req.<span class={fn}>json</span>()
+  );
+  <span class={k}>const</span> saved = <span class={k}>await</span> db.orders
+    .<span class={fn}>insert</span>(order);
+  <span class={k}>await</span> notify.<span class={fn}>team</span>(<span class={s}>'{t('Nuevo pedido', 'New order')}'</span>);
+  <span class={k}>return</span> Response.<span class={fn}>json</span>(saved);
+{'}'}</pre>
+            </Win>
+        </div>
+    </PageHero>
+
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead label={t('Capacidades', 'Capabilities')} title={t('Lo que construimos.', 'What we build.')} lead={t('Desde tu primer sitio hasta la plataforma que ordena toda tu operación.', 'From your first website to the platform that runs your entire operation.')} />
+            <CapsGrid
+                items={[
+                    ['globe', t('Sitios web corporativos', 'Corporate websites'), t('Sitios rápidos, accesibles y optimizados para buscadores, que presentan tu negocio con claridad.', 'Fast, accessible, search-optimized websites that present your business clearly.')],
+                    ['cart', t('Tiendas online', 'Online stores'), t('Catálogo, carrito, pagos y gestión de pedidos integrados con tu operación.', 'Catalog, cart, payments and order management integrated with your operation.')],
+                    ['phone', t('Aplicaciones móviles', 'Mobile apps'), t('Apps para iOS y Android con notificaciones, pagos y acceso a tus clientes desde el bolsillo.', 'iOS and Android apps with notifications, payments and a direct line to your customers’ pockets.')],
+                    ['layout', t('Aplicaciones web y SaaS', 'Web apps & SaaS'), t('Herramientas y productos digitales con usuarios, planes y paneles de administración.', 'Digital tools and products with users, plans and admin dashboards.')],
+                    ['code', t('Software a medida', 'Custom software'), t('Sistemas de gestión pensados para cómo trabaja tu empresa, no al revés.', 'Management systems built around how your company works, not the other way around.')],
+                    ['plug', t('Integraciones y APIs', 'Integrations & APIs'), t('Conectamos tus sistemas, pasarelas de pago, CRMs y servicios externos.', 'We connect your systems, payment gateways, CRMs and external services.')],
+                ]}
+            />
+        </div>
+    </section>
+
+    <section class="py-section">
+        <div class="wrap grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
+            <div>
+                <SectionHead
+                    stacked
+                    label={t('Aplicaciones móviles', 'Mobile apps')}
+                    title={t('Tu negocio, en el bolsillo de tus clientes.', 'Your business, in your customers’ pockets.')}
+                    lead={t('Diseñamos y desarrollamos apps para iOS y Android, conectadas a tu sitio, tu tienda o tu sistema de gestión.', 'We design and build iOS and Android apps, connected to your website, your store or your management system.')}
+                />
+                <Principles
+                    items={[
+                        [t('Una sola base de código', 'A single codebase'), t('Una app para iOS y Android, más rápida de construir y de mantener.', 'One app for iOS and Android, faster to build and maintain.')],
+                        [t('Notificaciones push', 'Push notifications'), t('Avisos de pedidos, turnos y novedades que llegan al instante.', 'Order, appointment and news alerts delivered instantly.')],
+                        [t('Pagos y cuentas de usuario', 'Payments and user accounts'), t('Registro, inicio de sesión y cobros dentro de la app.', 'Sign-up, login and in-app payments.')],
+                        [t('Publicación en las tiendas', 'Store publishing'), t('Nos encargamos de subirla a App Store y Google Play.', 'We handle publishing to the App Store and Google Play.')],
+                    ]}
+                />
+            </div>
+            <div class="group rv"><AppPhones stage /></div>
+        </div>
+    </section>
+
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead label={t('Casos de uso', 'Use cases')} title={t('Problemas concretos, soluciones a medida.', 'Concrete problems, tailored solutions.')} />
+            <UsesGrid
+                items={[
+                    [t('Para comercios', 'For retailers'), t('Vender online sin depender de terceros', 'Sell online without relying on third parties'), t('Una tienda propia con tu marca, conectada a tu stock y a tus medios de pago.', 'Your own branded store, connected to your inventory and payment methods.')],
+                    [t('Para empresas de servicios', 'For service companies'), t('Recibir y ordenar consultas', 'Receive and organize inquiries'), t('Formularios inteligentes, agenda online y un panel para seguir cada oportunidad.', 'Smart forms, online booking and a dashboard to track every opportunity.')],
+                    [t('Para equipos en crecimiento', 'For growing teams'), t('Dejar atrás las planillas', 'Leave spreadsheets behind'), t('Un sistema propio que centraliza clientes, pedidos y reportes en un solo lugar.', 'Your own system that centralizes customers, orders and reports in one place.')],
+                ]}
+            />
+        </div>
+    </section>
+
+    <Process label={t('Proceso', 'Process')} white />
+    <Faq items={[faq[0], faq[1], faq[4], faq[5]]} />
+    <Cta />
+</SiteLayout>

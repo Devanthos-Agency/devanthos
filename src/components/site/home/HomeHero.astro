@@ -1,0 +1,135 @@
+---
+import Btn from '../Btn.astro';
+import ChatHead from '../ChatHead.astro';
+import ChatInput from '../ChatInput.astro';
+import Node from '../Node.astro';
+import Split from '../Split.astro';
+import Win from '../Win.astro';
+import MiniSite from './MiniSite.astro';
+import DotGrid from '@/components/motion/DotGrid';
+import { i18n } from '@/i18n';
+
+const { t, l } = i18n(Astro.currentLocale);
+
+// scripted hero chat, played by the client script below (read from data-lines)
+const LINES: ['user' | 'bot', string][] = t(
+    [
+        ['user', 'Hola, ¿puedo agendar una visita al estudio?'],
+        ['bot', '¡Claro! Tengo disponibilidad el martes a las 10:00 o el jueves a las 17:30.'],
+        ['user', 'El jueves me sirve.'],
+        ['bot', 'Listo, quedó agendada para el jueves 17:30. Te envié la confirmación por correo.'],
+    ],
+    [
+        ['user', 'Hi, can I book a visit to the studio?'],
+        ['bot', 'Of course! I have availability Tuesday at 10:00 or Thursday at 17:30.'],
+        ['user', 'Thursday works for me.'],
+        ['bot', 'Done, you’re booked for Thursday at 17:30. I emailed you the confirmation.'],
+    ]
+);
+
+const layer = 'absolute transition-transform duration-900 ease-d will-change-transform';
+---
+
+<section class="relative overflow-hidden pt-[clamp(40px,5vw,72px)] pb-section">
+    <div class="pointer-events-none absolute inset-0 mask-[radial-gradient(ellipse_85%_80%_at_65%_35%,#000_20%,transparent_78%)] dark:opacity-40" aria-hidden="true">
+        <DotGrid client:idle dotSize={4} gap={28} baseColor="#C9CFDF" activeColor="#384D9C" proximity={140} clickShock={false} />
+    </div>
+    <div class="wrap relative grid grid-cols-1 items-center gap-y-16 lg:grid-cols-12 lg:gap-x-6">
+        <div class="max-w-[720px] lg:col-span-6 lg:max-w-none">
+            <span class="label-tag rv">{t('Estudio de desarrollo e inteligencia artificial', 'Development and artificial intelligence studio')}</span>
+            <Split
+                as="h1"
+                text={t('Desarrollamos tecnología que impulsa tu negocio.', 'We build technology that drives your business.')}
+                class="display my-6 text-[clamp(2.6rem,1.3rem+3.9vw,4.9rem)]"
+            />
+            <p class="lead rv mb-8" style="--i:4">
+                {t('Creamos experiencias web, software a medida y agentes de inteligencia artificial que conectan tu negocio con nuevas posibilidades.', 'We create web experiences, custom software and artificial intelligence agents that connect your business with new possibilities.')}
+            </p>
+            <div class="rv flex flex-wrap gap-3" style="--i:5">
+                <Btn href={l('/contacto')} variant="primary" arrow class="max-md:flex-1 max-md:justify-center"
+                    >{t('Empezar un proyecto', 'Start a project')}</Btn
+                >
+                <Btn href={l('/#soluciones')} variant="ghost" class="max-md:flex-1 max-md:justify-center"
+                    >{t('Explorar soluciones', 'Explore solutions')}</Btn
+                >
+            </div>
+            <div class="rv mt-16 flex flex-wrap gap-6 border-t border-line pt-6 md:gap-8" style="--i:6">
+                <div class="grid gap-1">
+                    <b class="text-sm font-medium">{t('Desarrollo web y software', 'Web & software development')}</b><span class="text-xs text-muted"
+                        >{t('Sitios, e‑commerce, apps y sistemas', 'Websites, e‑commerce, apps and systems')}</span
+                    >
+                </div>
+                <div class="grid gap-1">
+                    <b class="text-sm font-medium">{t('IA y automatización', 'AI & automation')}</b><span class="text-xs text-muted"
+                        >{t('Chatbots, agentes e integraciones', 'Chatbots, agents and integrations')}</span
+                    >
+                </div>
+            </div>
+        </div>
+
+        <div
+            class="relative h-[590px] w-full max-w-[760px] justify-self-center md:h-[560px] lg:col-[7/-1] lg:h-[600px] lg:max-w-none"
+            data-parallax
+            aria-hidden="true">
+            <svg class:list={[layer, 'top-[30px] -right-[60px] -bottom-5 left-[60px]']} data-depth="4" viewBox="0 0 600 600" fill="none">
+                <circle cx="420" cy="250" r="220" stroke="#E2E6EF"></circle>
+                <circle cx="420" cy="250" r="150" stroke="#E2E6EF" stroke-dasharray="2 6"></circle>
+                <path d="M90 520 L420 250" stroke="#E2E6EF"></path>
+                <rect x="380" y="210" width="80" height="80" stroke="#6378CE" stroke-opacity=".5"></rect>
+                <path d="M420 30v40M420 430v40M200 250h40M600 250h-40" stroke="#384D9C" stroke-opacity=".5"></path>
+            </svg>
+            <div class:list={[layer, 'top-0 left-0 w-full md:top-[34px] md:w-[82%]']} data-depth="10">
+                <Win url={t('tuempresa.com', 'yourcompany.com')}>
+                    <MiniSite
+                        name="Norte Estudio"
+                        title={t('Espacios que cuentan historias.', 'Spaces that tell stories.')}
+                        text={t('Arquitectura e interiores para proyectos residenciales y comerciales.', 'Architecture and interiors for residential and commercial projects.')}
+                        cta={t('Agendar visita', 'Book a visit')}
+                    />
+                </Win>
+            </div>
+            <svg
+                class="pointer-events-none absolute inset-0 size-full overflow-visible"
+                viewBox="0 0 600 600"
+                preserveAspectRatio="none">
+                <path class="flow" d="M110 400 C 110 470, 200 500, 300 500" stroke="#384D9C" stroke-width="1.2" vector-effect="non-scaling-stroke" fill="none"></path>
+                <path class="flow" d="M520 120 C 560 160, 560 230, 540 300" stroke="#6378CE" stroke-width="1.2" vector-effect="non-scaling-stroke" fill="none"></path>
+            </svg>
+            <div class:list={[layer, '-right-1 bottom-0 w-[84%] md:-right-2 md:bottom-[34px] md:w-[270px] xl:w-[300px]']} data-depth="18">
+                <Win>
+                    <ChatHead name={t('Asistente de Norte Estudio', 'Norte Estudio assistant')} />
+                    <div class="flex min-h-[210px] flex-col gap-2 p-3.5" id="hero-chat" data-lines={JSON.stringify(LINES)}></div>
+                    <ChatInput />
+                </Win>
+            </div>
+            <div class:list={[layer, '-left-1.5 bottom-[116px] max-md:hidden']} data-depth="22">
+                <Node icon="cal" title={t('Visita agendada', 'Visit booked')} sub="calendar.sync()" />
+            </div>
+            <div class:list={[layer, 'top-0 right-10 max-md:hidden']} data-depth="14">
+                <Node icon="db" title={t('Contacto registrado', 'Contact saved')} sub="crm.create()" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+    const TYPING = '<div class="bubble bubble-bot typing animate-msg-in" data-typing><i></i><i></i><i></i></div>';
+    const box = document.getElementById('hero-chat');
+    if (box) {
+        const LINES: ['user' | 'bot', string][] = JSON.parse(box.dataset.lines!);
+        (async () => {
+            await wait(900);
+            for (const [f, t] of LINES) {
+                if (f === 'bot') {
+                    box.insertAdjacentHTML('beforeend', TYPING);
+                    await wait(1000);
+                    box.querySelector('[data-typing]')?.remove();
+                }
+                box.insertAdjacentHTML('beforeend', `<div class="bubble bubble-${f} animate-msg-in">${t}</div>`);
+                await wait(f === 'user' ? 500 : 1100);
+            }
+        })();
+    }
+</script>

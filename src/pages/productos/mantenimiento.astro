@@ -1,426 +1,193 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Settings, Shield, Clock, Zap, CheckCircle, Phone, AlertTriangle } from 'lucide-react';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import CapsGrid from '@/components/site/CapsGrid.astro';
+import UsesGrid from '@/components/site/UsesGrid.astro';
+import Packages, { type Pkg } from '@/components/site/Packages.astro';
+import Process from '@/components/site/Process.astro';
+import Stats from '@/components/site/Stats.astro';
+import Btn from '@/components/site/Btn.astro';
+import Icon from '@/components/site/Icon.astro';
+import Cta from '@/components/site/Cta.astro';
+import { WA, type IconName } from '@/data/site';
+import { i18n } from '@/i18n';
 
-const services = [
-    {
-        icon: Shield,
-        title: 'Actualizaciones de Seguridad',
-        description: 'Mantén tu sitio web protegido con las últimas actualizaciones de seguridad',
-        features: [
-            'Parches de seguridad críticos',
-            'Monitoreo de vulnerabilidades',
-            'Backup automático antes de actualizaciones',
-            'Restauración en caso de problemas',
-        ],
-    },
-    {
-        icon: Zap,
-        title: 'Optimización de Rendimiento',
-        description: 'Mejora continua del rendimiento y velocidad de carga',
-        features: [
-            'Optimización de imágenes',
-            'Minificación de código',
-            'Configuración de caché',
-            'Monitoreo de velocidad',
-        ],
-    },
-    {
-        icon: Settings,
-        title: 'Actualizaciones de Contenido',
-        description: 'Modificaciones y actualizaciones de contenido regulares',
-        features: [
-            'Cambios de texto e imágenes',
-            'Nuevas secciones y páginas',
-            'Actualizaciones de productos/servicios',
-            'Mantenimiento de formularios',
-        ],
-    },
+const { lang, t, l } = i18n(Astro.currentLocale);
+
+const SERVICES: [IconName, string, string, string[]][] = [
+    [
+        'shield',
+        t('Actualizaciones de seguridad', 'Security updates'),
+        t('Tu sitio protegido con las últimas actualizaciones.', 'Your site protected with the latest updates.'),
+        t(
+            ['Parches de seguridad críticos', 'Monitoreo de vulnerabilidades', 'Backup antes de cada actualización', 'Restauración ante problemas'],
+            ['Critical security patches', 'Vulnerability monitoring', 'Backup before every update', 'Restore when issues arise']
+        ),
+    ],
+    [
+        'gauge',
+        t('Optimización de rendimiento', 'Performance optimization'),
+        t('Mejora continua de la velocidad de carga.', 'Continuous load-speed improvements.'),
+        t(
+            ['Optimización de imágenes', 'Minificación de código', 'Configuración de caché', 'Monitoreo de velocidad'],
+            ['Image optimization', 'Code minification', 'Cache configuration', 'Speed monitoring']
+        ),
+    ],
+    [
+        'refresh',
+        t('Actualizaciones de contenido', 'Content updates'),
+        t('Cambios y actualizaciones regulares.', 'Regular changes and updates.'),
+        t(
+            ['Cambios de texto e imágenes', 'Nuevas secciones y páginas', 'Actualización de productos y servicios', 'Mantenimiento de formularios'],
+            ['Text and image changes', 'New sections and pages', 'Product and service updates', 'Form maintenance']
+        ),
+    ],
 ];
 
-const plans = [
+const URGENCY: [string, string, string][] = [
+    [t('< 2 horas', '< 2 hours'), t('Crítico', 'Critical'), t('Sitio caído o problema de seguridad crítico.', 'Site down or critical security issue.')],
+    [t('< 24 horas', '< 24 hours'), t('Alto', 'High'), t('Funcionalidad importante no disponible.', 'Important feature unavailable.')],
+    [t('< 72 horas', '< 72 hours'), t('Medio', 'Medium'), t('Problemas menores que afectan la experiencia.', 'Minor issues affecting the experience.')],
+    [t('< 1 semana', '< 1 week'), t('Bajo', 'Low'), t('Mejoras y optimizaciones generales.', 'General improvements and optimizations.')],
+];
+
+const PER = t('USD/mes', 'USD/mo');
+const START = t('Comenzar', 'Get started');
+const PLANS: Pkg[] = [
     {
-        name: 'Básico',
+        name: t('Básico', 'Basic'),
         price: '$99',
-        period: '/mes',
-        description: 'Ideal para sitios web pequeños',
-        features: [
-            'Actualizaciones de seguridad',
-            'Backup semanal',
-            'Monitoreo básico',
-            'Soporte por email',
-            '1 hora de cambios menores',
-        ],
-        popular: false,
+        per: PER,
+        desc: t('Ideal para sitios pequeños.', 'Ideal for small sites.'),
+        features: t(
+            ['Actualizaciones de seguridad', 'Backup semanal', 'Monitoreo básico', 'Soporte por email', '1 hora de cambios menores'],
+            ['Security updates', 'Weekly backup', 'Basic monitoring', 'Email support', '1 hour of minor changes']
+        ),
+        href: l('/contacto'),
+        cta: START,
     },
     {
-        name: 'Profesional',
+        name: t('Profesional', 'Professional'),
         price: '$199',
-        period: '/mes',
-        description: 'Perfecto para sitios comerciales',
-        features: [
-            'Todo lo del plan Básico',
-            'Backup diario',
-            'Monitoreo avanzado 24/7',
-            'Optimización de rendimiento',
-            '3 horas de cambios mensuales',
-            'Soporte prioritario',
-        ],
+        per: PER,
+        desc: t('Para sitios comerciales.', 'For business websites.'),
+        features: t(
+            ['Todo lo del plan Básico', 'Backup diario', 'Monitoreo avanzado 24/7', 'Optimización de rendimiento', '3 horas de cambios mensuales', 'Soporte prioritario'],
+            ['Everything in Basic', 'Daily backup', 'Advanced 24/7 monitoring', 'Performance optimization', '3 hours of changes per month', 'Priority support']
+        ),
         popular: true,
+        href: l('/contacto'),
+        cta: START,
     },
     {
         name: 'Enterprise',
         price: '$399',
-        period: '/mes',
-        description: 'Para sitios de alta demanda',
-        features: [
-            'Todo lo del plan Profesional',
-            'Backup en tiempo real',
-            'CDN y optimización global',
-            'Desarrollo de nuevas funcionalidades',
-            '8 horas de desarrollo mensual',
-            'Soporte 24/7 con SLA',
-        ],
-        popular: false,
+        per: PER,
+        desc: t('Para sitios de alta demanda.', 'For high-traffic sites.'),
+        features: t(
+            ['Todo lo del plan Profesional', 'Backup en tiempo real', 'CDN y optimización global', 'Desarrollo de nuevas funcionalidades', '8 horas de desarrollo mensual', 'Soporte 24/7 con SLA'],
+            ['Everything in Professional', 'Real-time backup', 'CDN and global optimization', 'New feature development', '8 hours of development per month', '24/7 support with SLA']
+        ),
+        href: l('/contacto'),
+        cta: START,
     },
 ];
 
-const urgencyLevels = [
-    {
-        level: 'Crítico',
-        time: '< 2 horas',
-        description: 'Sitio web caído o problema de seguridad crítico',
-        color: 'text-red-600 bg-red-50 dark:bg-red-950/20',
-    },
-    {
-        level: 'Alto',
-        time: '< 24 horas',
-        description: 'Funcionalidad importante no disponible',
-        color: 'text-orange-600 bg-orange-50 dark:bg-orange-950/20',
-    },
-    {
-        level: 'Medio',
-        time: '< 72 horas',
-        description: 'Problemas menores que afectan la experiencia',
-        color: 'text-yellow-600 bg-yellow-50 dark:bg-yellow-950/20',
-    },
-    {
-        level: 'Bajo',
-        time: '< 1 semana',
-        description: 'Mejoras y optimizaciones generales',
-        color: 'text-green-600 bg-green-50 dark:bg-green-950/20',
-    },
+const STEPS: [string, string, string[]][] = [
+    [t('Auditoría inicial', 'Initial audit'), t('Evaluamos el estado actual de tu sitio e identificamos mejoras.', 'We assess the current state of your site and identify improvements.'), []],
+    [t('Monitoreo continuo', 'Continuous monitoring'), t('Supervisamos tu sitio 24/7 para detectar problemas antes que tus usuarios.', 'We watch your site 24/7 to catch issues before your users do.'), []],
+    [t('Mantenimiento proactivo', 'Proactive maintenance'), t('Actualizaciones y optimizaciones regulares.', 'Regular updates and optimizations.'), []],
+    [t('Reportes mensuales', 'Monthly reports'), t('Reportes con todas las actividades y métricas de rendimiento.', 'Reports covering every activity and performance metric.'), []],
 ];
 ---
 
-<Layout
-    title="Mantenimiento Web Profesional y Soporte Técnico | Devanthos"
-    description="Mantenimiento web integral: actualizaciones, seguridad, backups, soporte técnico y optimización de rendimiento para tu sitio.">
-    <main class="min-h-screen">
-        <!-- Hero Section -->
-        <section class="relative h-dvh overflow-hidden md:h-fit md:py-40">
-            <div
-                class="from-primary/50 to-accent/50 absolute inset-0 bg-gradient-to-br via-transparent">
-            </div>
-            <div class="bg-primary/60 absolute -top-40 -right-40 h-80 w-80 rounded-full blur-3xl">
-            </div>
-            <div class="bg-accent/80 absolute -bottom-40 -left-40 h-80 w-80 rounded-full blur-3xl">
-            </div>
-            <div class="container mx-auto flex h-full items-center justify-center px-4">
-                <div class="mx-auto max-w-4xl text-center">
-                    <Badge className="mb-4">Mantenimiento Web</Badge>
-                    <h1 class="mb-6 text-4xl font-bold md:text-6xl">
-                        <span class="text-primary">Mantén</span> Tu Sitio Web Seguro
-                    </h1>
-                    <p class="text-muted-foreground mb-8 text-xl">
-                        Servicios de mantenimiento web profesional para garantizar que tu sitio esté
-                        siempre actualizado, seguro y funcionando perfectamente.
-                    </p>
-                    <div class="flex flex-col justify-center gap-4 sm:flex-row">
-                        <a
-                            href="#planes"
-                            class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center rounded-lg px-8 py-3 font-medium transition-colors">
-                            <Settings className="mr-2 h-4 w-4" />
-                            Ver Planes
-                        </a>
-                        <a
-                            href="/contacto"
-                            class="border-input hover:bg-accent hover:text-accent-foreground inline-flex items-center justify-center rounded-lg border px-8 py-3 font-medium transition-colors">
-                            Consulta Gratuita
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
+<SiteLayout
+    title={t('Mantenimiento Web Profesional | Devanthos', 'Professional Website Maintenance | Devanthos')}
+    description={t(
+        'Mantenimiento web profesional: actualizaciones de seguridad, backups, optimización de rendimiento y soporte para que tu sitio funcione siempre.',
+        'Professional website maintenance: security updates, backups, performance optimization and support to keep your site always running.'
+    )}>
+    <PageHero
+        crumbs={[t('Productos', 'Products'), t('Mantenimiento', 'Maintenance')]}
+        label={t('Mantenimiento web', 'Website maintenance')}
+        title={t('Tu sitio, seguro y al día.', 'Your site, secure and up to date.')}
+        lead={t(
+            'Mantenimiento profesional para que tu sitio esté siempre actualizado, seguro y funcionando. Vos te enfocás en hacer crecer tu negocio.',
+            'Professional maintenance so your site is always updated, secure and running. You focus on growing your business.'
+        )}
+        grid>
+        <div slot="side" class="rv flex flex-wrap gap-3" style="--i:4">
+            <Btn href="#planes" arrow>{t('Ver planes', 'View plans')}</Btn>
+            <Btn href={l('/contacto')} variant="ghost">{t('Consulta gratuita', 'Free consultation')}</Btn>
+        </div>
+    </PageHero>
 
-        <!-- Services Section -->
-        <section class="py-20">
-            <div class="container mx-auto px-4">
-                <div class="mb-16 text-center">
-                    <h2 class="mb-4 text-3xl font-bold md:text-4xl">Servicios de Mantenimiento</h2>
-                    <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                        Cubrimos todos los aspectos del mantenimiento web para que puedas enfocarte
-                        en hacer crecer tu negocio.
-                    </p>
-                </div>
+    <section class="pb-section">
+        <div class="wrap">
+            <SectionHead
+                label={t('01 — Servicios', '01 — Services')}
+                title={t('Todo lo que tu sitio necesita.', 'Everything your site needs.')}
+                lead={t('Cubrimos todos los aspectos del mantenimiento web.', 'We cover every aspect of website maintenance.')}
+            />
+            <CapsGrid items={SERVICES} />
+        </div>
+    </section>
 
-                <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                    {
-                        services.map((service) => (
-                            <Card className="border-0 shadow-md">
-                                <CardHeader>
-                                    <div class="bg-primary/10 mb-4 w-fit rounded-lg p-3">
-                                        <service.icon className="w-8 h-8 text-primary" />
-                                    </div>
-                                    <CardTitle className="text-xl mb-2">{service.title}</CardTitle>
-                                    <p class="text-muted-foreground text-sm">
-                                        {service.description}
-                                    </p>
-                                </CardHeader>
-                                <CardContent>
-                                    <ul class="space-y-3">
-                                        {service.features.map((feature) => (
-                                            <li class="flex items-center gap-3">
-                                                <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
-                                                <span class="text-sm">{feature}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </CardContent>
-                            </Card>
-                        ))
-                    }
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead
+                label={t('02 — Respuesta', '02 — Response')}
+                title={t('Tiempos de respuesta garantizados.', 'Guaranteed response times.')}
+                lead={t('Clasificamos cada problema por urgencia para responder a tiempo.', 'We rank every issue by urgency so we respond in time.')}
+            />
+            <UsesGrid items={URGENCY} four />
+        </div>
+    </section>
+
+    <section class="py-section" id="planes">
+        <div class="wrap">
+            <SectionHead
+                label={t('03 — Planes', '03 — Plans')}
+                title={t('Planes de mantenimiento.', 'Maintenance plans.')}
+                lead={t('Elegí el plan que mejor se adapte a tu sitio.', 'Choose the plan that best fits your site.')}
+            />
+            <Packages items={PLANS} />
+        </div>
+    </section>
+
+    <Process
+        label={t('04 — Proceso', '04 — Process')}
+        title={t('Cuidado continuo, no reactivo.', 'Continuous care, not reactive.')}
+        lead={t('Un proceso estructurado para que tu sitio reciba el mejor cuidado.', 'A structured process so your site gets the best care.')}
+        steps={STEPS}
+        white
+    />
+
+    <section class="inv bg-navy py-section text-[#e8ebf6]">
+        <div class="wrap grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-6">
+            <div class="grid content-start gap-6 lg:col-span-5">
+                <span class="label-tag rv">{t('05 — Emergencias', '05 — Emergencies')}</span>
+                <h2 class="rv display text-h2 leading-[1.05] text-white">{t('¿Problema crítico?', 'Critical issue?')}</h2>
+                <p class="lead rv" style="--i:2">
+                    {t('Nuestro equipo de emergencia está disponible para resolver problemas urgentes.', 'Our emergency team is available to fix urgent issues.')}
+                </p>
+                <div class="rv" style="--i:3">
+                    <Btn href={WA[lang]} target="_blank" rel="noopener" variant="white" arrow><Icon name="wa" /> {t('Contactar emergencia', 'Emergency contact')}</Btn>
                 </div>
             </div>
-        </section>
-
-        <!-- Response Times -->
-        <section class="bg-muted/30 py-20">
-            <div class="container mx-auto px-4">
-                <div class="mb-16 text-center">
-                    <h2 class="mb-4 text-3xl font-bold md:text-4xl">
-                        Tiempos de Respuesta Garantizados
-                    </h2>
-                    <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                        Clasificamos los problemas por nivel de urgencia para garantizar tiempos de
-                        respuesta apropiados.
-                    </p>
-                </div>
-
-                <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-                    {
-                        urgencyLevels.map((level) => (
-                            <Card className={`border-0 shadow-md ${level.color}`}>
-                                <CardHeader className="text-center">
-                                    <div class="mb-2 flex items-center justify-center gap-2">
-                                        <AlertTriangle className="w-5 h-5" />
-                                        <Badge variant="outline" className="border-current">
-                                            {level.level}
-                                        </Badge>
-                                    </div>
-                                    <CardTitle className="text-2xl font-bold">
-                                        {level.time}
-                                    </CardTitle>
-                                </CardHeader>
-                                <CardContent className="text-center">
-                                    <p class="text-sm opacity-80">{level.description}</p>
-                                </CardContent>
-                            </Card>
-                        ))
-                    }
-                </div>
+            <div class="lg:col-[7/-1]">
+                <Stats
+                    items={[
+                        ['24/7', t('Línea de emergencia', 'Emergency line')],
+                        ['2 h', t('Tiempo de respuesta', 'Response time')],
+                        ['99.9%', t('Disponibilidad', 'Uptime')],
+                    ]}
+                    class="md:grid-cols-3!"
+                />
             </div>
-        </section>
+        </div>
+    </section>
 
-        <!-- Pricing Plans -->
-        <section id="planes" class="py-20">
-            <div class="container mx-auto px-4">
-                <div class="mb-16 text-center">
-                    <h2 class="mb-4 text-3xl font-bold md:text-4xl">Planes de Mantenimiento</h2>
-                    <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                        Elige el plan que mejor se adapte a las necesidades de tu sitio web.
-                    </p>
-                </div>
-
-                <div class="mx-auto grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-3">
-                    {
-                        plans.map((plan) => (
-                            <Card
-                                className={`relative border-0 shadow-md ${
-                                    plan.popular ? 'ring-primary scale-105 ring-2' : ''
-                                }`}>
-                                {plan.popular && (
-                                    <Badge className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                                        Más Popular
-                                    </Badge>
-                                )}
-                                <CardHeader className="text-center">
-                                    <CardTitle className="text-2xl mb-2">{plan.name}</CardTitle>
-                                    <div class="mb-4">
-                                        <span class="text-primary text-4xl font-bold">
-                                            {plan.price}
-                                        </span>
-                                        <span class="text-muted-foreground">{plan.period}</span>
-                                    </div>
-                                    <p class="text-muted-foreground text-sm">{plan.description}</p>
-                                </CardHeader>
-                                <CardContent>
-                                    <ul class="mb-6 space-y-3">
-                                        {plan.features.map((feature) => (
-                                            <li class="flex items-center gap-3">
-                                                <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
-                                                <span class="text-sm">{feature}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                    <a
-                                        href="/contacto"
-                                        class={`block w-full rounded-lg px-6 py-3 text-center font-medium transition-colors ${
-                                            plan.popular
-                                                ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                                                : 'border-input hover:bg-accent hover:text-accent-foreground border'
-                                        }`}>
-                                        Comenzar
-                                    </a>
-                                </CardContent>
-                            </Card>
-                        ))
-                    }
-                </div>
-            </div>
-        </section>
-
-        <!-- Process Section -->
-        <section class="bg-muted/30 py-20">
-            <div class="container mx-auto px-4">
-                <div class="mx-auto max-w-6xl">
-                    <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-                        <div>
-                            <h2 class="mb-6 text-3xl font-bold md:text-4xl">
-                                Nuestro Proceso de Mantenimiento
-                            </h2>
-                            <p class="text-muted-foreground mb-8 text-lg">
-                                Seguimos un proceso estructurado para garantizar que tu sitio web
-                                reciba el mejor cuidado posible.
-                            </p>
-                            <div class="space-y-6">
-                                <div class="flex items-start gap-4">
-                                    <div
-                                        class="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
-                                        <span class="text-primary text-sm font-bold">1</span>
-                                    </div>
-                                    <div>
-                                        <h3 class="mb-2 font-semibold">Auditoría Inicial</h3>
-                                        <p class="text-muted-foreground text-sm">
-                                            Evaluamos el estado actual de tu sitio web y
-                                            identificamos áreas de mejora.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="flex items-start gap-4">
-                                    <div
-                                        class="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
-                                        <span class="text-primary text-sm font-bold">2</span>
-                                    </div>
-                                    <div>
-                                        <h3 class="mb-2 font-semibold">Monitoreo Continuo</h3>
-                                        <p class="text-muted-foreground text-sm">
-                                            Supervisamos tu sitio 24/7 para detectar problemas antes
-                                            de que afecten a los usuarios.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="flex items-start gap-4">
-                                    <div
-                                        class="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
-                                        <span class="text-primary text-sm font-bold">3</span>
-                                    </div>
-                                    <div>
-                                        <h3 class="mb-2 font-semibold">Mantenimiento Proactivo</h3>
-                                        <p class="text-muted-foreground text-sm">
-                                            Realizamos actualizaciones y optimizaciones regulares
-                                            para mantener el rendimiento óptimo.
-                                        </p>
-                                    </div>
-                                </div>
-                                <div class="flex items-start gap-4">
-                                    <div
-                                        class="bg-primary/10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full">
-                                        <span class="text-primary text-sm font-bold">4</span>
-                                    </div>
-                                    <div>
-                                        <h3 class="mb-2 font-semibold">Reportes Mensuales</h3>
-                                        <p class="text-muted-foreground text-sm">
-                                            Te enviamos reportes detallados de todas las actividades
-                                            y métricas de rendimiento.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div
-                            class="rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 p-8 dark:from-blue-950/20 dark:to-indigo-950/20">
-                            <div class="text-center">
-                                <Clock className="text-primary mx-auto mb-6 h-16 w-16" />
-                                <h3 class="mb-4 text-2xl font-bold">Soporte de Emergencia</h3>
-                                <p class="text-muted-foreground mb-6">
-                                    ¿Tu sitio web tiene un problema crítico? Nuestro equipo de
-                                    emergencia está disponible para resolver problemas urgentes.
-                                </p>
-                                <div class="mb-6 space-y-3 text-sm">
-                                    <div class="flex items-center justify-between">
-                                        <span>Línea de emergencia:</span>
-                                        <strong>24/7</strong>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <span>Tiempo de respuesta:</span>
-                                        <strong> 2 horas</strong>
-                                    </div>
-                                    <div class="flex items-center justify-between">
-                                        <span>Disponibilidad:</span>
-                                        <strong>99.9%</strong>
-                                    </div>
-                                </div>
-                                <a
-                                    href="/contacto"
-                                    class="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex items-center justify-center rounded-lg px-6 py-3 font-medium transition-colors">
-                                    <Phone className="mr-2 h-4 w-4" />
-                                    Contactar Emergencia
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- CTA Section -->
-        <section class="bg-primary text-primary-foreground py-20">
-            <div class="container mx-auto px-4 text-center">
-                <div class="mx-auto max-w-3xl">
-                    <h2 class="mb-6 text-3xl font-bold md:text-4xl">
-                        No dejes que tu sitio web se quede obsoleto
-                    </h2>
-                    <p class="mb-8 text-lg opacity-90">
-                        Un sitio web mal mantenido puede costar más que su mantenimiento regular.
-                        Protege tu inversión con nuestros servicios profesionales.
-                    </p>
-                    <div class="flex flex-col justify-center gap-4 sm:flex-row">
-                        <a
-                            href="/contacto"
-                            class="text-primary inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-medium transition-colors hover:bg-gray-100">
-                            Comenzar Mantenimiento
-                        </a>
-                        <a
-                            href="/productos"
-                            class="inline-flex items-center justify-center rounded-lg border border-white/20 px-8 py-3 font-medium transition-colors hover:bg-white/10">
-                            Ver Otros Servicios
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
-</Layout>
+    <Cta />
+</SiteLayout>

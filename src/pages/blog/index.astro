@@ -1,10 +1,39 @@
 ---
-import BlogsPost from '@/components/interfaces/BlogsPost.astro';
-import Layout from '@/layouts/Layout.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import PostCard from '@/components/site/PostCard.astro';
+import Cta from '@/components/site/Cta.astro';
+import { getPosts } from '@/lib/blog';
+import { i18n } from '@/i18n';
+
+const { t, lang } = i18n(Astro.currentLocale);
+const [featured, ...rest] = await getPosts(lang);
 ---
 
-<Layout
-    title="Blog de Desarrollo Web y Marketing Digital - Devanthos"
-    description="En Devanthos encontrarás artículos y recursos sobre desarrollo web, marketing digital y más. Aprende de nuestros expertos y mantente al día con las últimas tendencias del sector.">
-    <BlogsPost />
-</Layout>
+<SiteLayout
+    title={t('Blog de Desarrollo Web y Marketing Digital - Devanthos', 'Web Development & Digital Marketing Blog - Devanthos')}
+    description={t(
+        'En Devanthos encontrarás artículos y recursos sobre desarrollo web, marketing digital y más. Aprende de nuestros expertos y mantente al día con las últimas tendencias del sector.',
+        'Articles and resources on web development, digital marketing and more. Learn from our experts and stay on top of the latest industry trends.'
+    )}>
+    <PageHero
+        crumbs={['Blog']}
+        label="Blog"
+        title={t('Ideas para hacer crecer tu negocio digital.', 'Ideas to grow your digital business.')}
+        lead={t(
+            'Artículos sobre desarrollo web, inteligencia artificial y marketing digital, escritos desde la experiencia de proyectos reales.',
+            'Articles on web development, artificial intelligence and digital marketing, written from the experience of real projects.'
+        )}
+    />
+
+    <section class="pb-section">
+        <div class="wrap grid gap-section">
+            {featured && <PostCard post={featured} featured />}
+            <div class="grid grid-cols-1 gap-x-6 gap-y-14 border-t border-line pt-14 md:grid-cols-2 lg:grid-cols-3">
+                {rest.map((p, i) => <PostCard post={p} i={i} />)}
+            </div>
+        </div>
+    </section>
+
+    <Cta />
+</SiteLayout>

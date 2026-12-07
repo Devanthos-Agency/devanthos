@@ -1,0 +1,11 @@
+---
+import { ic, type IconName } from '@/data/site';
+
+interface Props {
+    name: IconName;
+    class?: string;
+}
+const { name, class: cls = '' } = Astro.props;
+---
+
+<Fragment set:html={ic(name, cls)} />

@@ -1,0 +1,27 @@
+---
+import Logo from './Logo.astro';
+import { i18n } from '@/i18n';
+
+interface Props {
+    light?: boolean;
+}
+const { light } = Astro.props;
+const { t, l } = i18n(Astro.currentLocale);
+---
+
+<!-- ponytail: the mark stands in for the "D"; sized to Cocogoose cap height (1.04em), retune if the font changes -->
+<a
+    href={l('/')}
+    class:list={[
+        'font-display inline-flex items-baseline text-[1.35rem] leading-none font-medium tracking-[-0.015em]',
+        light && 'text-white',
+    ]}
+    aria-label={t('Devanthos — inicio', 'Devanthos — home')}>
+    <span
+        class:list={[
+            'mr-[-0.00em] inline-flex size-[1.04em] translate-y-[0.1em] self-baseline [&_svg]:size-full',
+            light ? 'text-white' : 'text-brand',
+        ]}
+        aria-hidden="true"><Logo /></span
+    ><span aria-hidden="true" class="font-normal">evanthos</span>
+</a>

@@ -1,0 +1,55 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { postSlug } from '@/lib/blog';
+import Icon from './Icon.astro';
+import { i18n, LOCALE } from '@/i18n';
+
+interface Props {
+    post: CollectionEntry<'blog'>;
+    /** large horizontal card for the featured post */
+    featured?: boolean;
+    i?: number;
+}
+const { post, featured, i = 0 } = Astro.props;
+const { title, summary, label, published, heroImage } = post.data;
+const { lang, t, l } = i18n(Astro.currentLocale);
+const date = published.toLocaleDateString(LOCALE[lang], { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<a
+    href={l(`/blog/${postSlug(post)}`)}
+    class:list={['group rv grid content-start gap-5', featured && 'items-center gap-8 lg:grid-cols-12 lg:gap-x-6']}
+    style={`--i:${i % 3}`}>
+    <div class:list={['overflow-hidden rounded-xl border border-line bg-surface', featured && 'lg:col-span-7']}>
+        {
+            heroImage && (
+                <img
+                    src={heroImage}
+                    alt=""
+                    width="1280"
+                    height="720"
+                    loading={featured ? 'eager' : 'lazy'}
+                    decoding="async"
+                    class="aspect-video w-full object-cover transition-[scale] duration-640 ease-d group-hover:scale-[1.03]"
+                />
+            )
+        }
+    </div>
+    <div class:list={['grid content-start gap-3', featured && 'lg:col-[9/-1]']}>
+        <div class="flex items-center gap-3 font-mono text-xs text-muted">
+            <span class="st">{label}</span>
+            <time datetime={published.toISOString()}>{date}</time>
+        </div>
+        <h3 class:list={['font-display tracking-[-0.01em] transition-colors duration-300 group-hover:text-brand', featured ? 'text-h2 leading-[1.05]' : 'text-xl leading-[1.2]']}>
+            {title}
+        </h3>
+        <p class:list={['text-muted', featured ? 'lead' : 'line-clamp-3 text-sm']}>{summary}</p>
+        {
+            featured && (
+                <span class="ulink mt-2 w-fit text-brand">
+                    {t('Leer artículo', 'Read article')} <Icon name="arrow" />
+                </span>
+            )
+        }
+    </div>
+</a>

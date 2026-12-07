@@ -1,0 +1,96 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import Btn from '@/components/site/Btn.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import CapsGrid from '@/components/site/CapsGrid.astro';
+import UsesGrid from '@/components/site/UsesGrid.astro';
+import Demo from '@/components/site/Demo.astro';
+import Process from '@/components/site/Process.astro';
+import Faq from '@/components/site/Faq.astro';
+import Cta from '@/components/site/Cta.astro';
+import { FAQ_HOME } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { lang, t, l } = i18n(Astro.currentLocale);
+const faq = FAQ_HOME[lang];
+
+const FLOW: [string, string, number][] = [
+    [t('Mensaje', 'Message'), 'WhatsApp · Web', 40],
+    [t('Entiende', 'Understands'), t('Intención y contexto', 'Intent and context'), 330],
+    [t('Consulta', 'Looks up'), t('Tu información', 'Your information'), 620],
+    [t('Resuelve', 'Resolves'), t('Responde o actúa', 'Replies or acts'), 910],
+];
+---
+
+<SiteLayout
+    title={t('Chatbots e IA · Devanthos', 'Chatbots & AI · Devanthos')}
+    description={t('Diseñamos chatbots y agentes de IA que responden consultas, ejecutan tareas y se conectan con tus sistemas, en los canales donde ya están tus clientes.', 'We design chatbots and AI agents that answer questions, carry out tasks and connect to your systems, on the channels where your customers already are.')}>
+    <PageHero
+        dark
+        crumbs={[t('Servicios', 'Services'), t('Chatbots e inteligencia artificial', 'Chatbots & artificial intelligence')]}
+        label={t('Servicio · Inteligencia artificial', 'Service · Artificial intelligence')}
+        title={t('Asistentes que conocen tu negocio.', 'Assistants that know your business.')}
+        lead={t('Diseñamos chatbots y agentes de IA que responden consultas, ejecutan tareas y se conectan con tus sistemas, en los canales donde ya están tus clientes.', 'We design chatbots and AI agents that answer questions, carry out tasks and connect to your systems, on the channels where your customers already are.')}>
+        <div slot="side" class="rv flex flex-wrap gap-3" style="--i:4">
+            <Btn href={l('/contacto')} variant="primary" arrow class="max-md:flex-1 max-md:justify-center">{t('Quiero un asistente', 'I want an assistant')}</Btn>
+            <Btn href="#demo" variant="ghost" class="max-md:flex-1 max-md:justify-center">{t('Ver demostración', 'See the demo')}</Btn>
+        </div>
+        <div class="rv col-span-full mt-8" aria-hidden="true">
+            <svg viewBox="0 0 1200 220" width="100%" fill="none" class="block">
+                {
+                    FLOW.map(([title, sub, x], i) => (
+                        <>
+                            <g transform={`translate(${x} 60)`}>
+                                <rect width="250" height="100" rx="12" fill="#141b33" stroke="rgba(255,255,255,.1)" />
+                                <text x="22" y="42" fill="#fff" font-family="Cocogoose" font-size="20">{title}</text>
+                                <text x="22" y="70" fill="#8a93b4" font-family="IBM Plex Mono" font-size="12">{sub}</text>
+                                <text x="214" y="34" fill="#6378CE" font-family="IBM Plex Mono" font-size="12">0{i + 1}</text>
+                            </g>
+                            {i < 3 && <path class="flow" d={`M${x + 250} 110 H ${x + 290}`} stroke="#6378CE" stroke-width="1.5" />}
+                        </>
+                    ))
+                }
+            </svg>
+        </div>
+    </PageHero>
+
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead
+                label={t('Capacidades', 'Capabilities')}
+                title={t('Lo que puede hacer tu asistente.', 'What your assistant can do.')}
+                lead={t('Cada asistente se diseña a partir de tus procesos y tu información, con reglas claras sobre qué resuelve y cuándo deriva.', 'Each assistant is designed around your processes and information, with clear rules on what it resolves and when it hands off.')}
+            />
+            <CapsGrid
+                items={[
+                    ['spark', t('Chatbots con IA', 'AI chatbots'), t('Respuestas en lenguaje natural basadas en la información de tu negocio.', 'Natural-language answers based on your business information.')],
+                    ['msg', t('Agentes conversacionales', 'Conversational agents'), t('Asistentes que guían, consultan datos y completan tareas en una conversación.', 'Assistants that guide, look up data and complete tasks within a conversation.')],
+                    ['users', t('Atención automatizada', 'Automated support'), t('Disponibilidad todo el día y derivación a tu equipo con todo el contexto.', 'Available around the clock, with handoff to your team with full context.')],
+                    ['wa', t('Integración con WhatsApp', 'WhatsApp integration'), t('Conexión con WhatsApp Business mediante la API oficial, además de tu sitio web.', 'Connection to WhatsApp Business through the official API, plus your website.')],
+                    ['flow', t('Automatización de procesos', 'Process automation'), t('Flujos que registran, notifican y generan documentos sin intervención manual.', 'Workflows that log, notify and generate documents without manual work.')],
+                    ['db', t('Integración empresarial', 'Business integration'), t('Conexión con CRMs, agendas, catálogos y sistemas propios.', 'Connection to CRMs, calendars, catalogs and in-house systems.')],
+                ]}
+            />
+        </div>
+    </section>
+
+    <Demo />
+
+    <section class="py-section">
+        <div class="wrap">
+            <SectionHead label={t('Casos de uso', 'Use cases')} title={t('Dónde un asistente marca la diferencia.', 'Where an assistant makes the difference.')} />
+            <UsesGrid
+                items={[
+                    [t('Atención al cliente', 'Customer support'), t('Responder lo frecuente, al instante', 'Answer common questions instantly'), t('Horarios, envíos, pagos, estado de pedidos: el asistente resuelve y tu equipo se enfoca en lo importante.', 'Opening hours, shipping, payments, order status: the assistant handles it and your team focuses on what matters.')],
+                    [t('Ventas', 'Sales'), t('No perder oportunidades', 'Never miss an opportunity'), t('Califica consultas, recomienda productos y registra a cada potencial cliente en tu CRM.', 'Qualifies inquiries, recommends products and logs every lead in your CRM.')],
+                    [t('Operaciones', 'Operations'), t('Menos tareas repetitivas', 'Fewer repetitive tasks'), t('Turnos, reservas y seguimientos que se gestionan solos y quedan registrados.', 'Appointments, bookings and follow-ups that manage themselves and stay on record.')],
+                ]}
+            />
+        </div>
+    </section>
+
+    <Process label={t('Proceso', 'Process')} white />
+    <Faq items={[faq[2], faq[3], faq[4], faq[5]]} />
+    <Cta />
+</SiteLayout>

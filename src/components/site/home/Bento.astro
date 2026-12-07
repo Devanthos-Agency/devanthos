@@ -1,0 +1,273 @@
+---
+import AppPhones from '../AppPhones.astro';
+import CardGrain from '../CardGrain.astro';
+import Icon from '../Icon.astro';
+import Logo from '../Logo.astro';
+import SectionHead from '../SectionHead.astro';
+import { i18n } from '@/i18n';
+
+const { t } = i18n(Astro.currentLocale);
+
+const bx =
+    'group rv relative isolate flex flex-col gap-3 overflow-hidden rounded-xl border border-line p-6 transition-[opacity,translate,box-shadow] duration-640 ease-d hover:-translate-y-[3px] hover:shadow-1 md:p-8';
+const h3 = 'font-display text-[1.35rem] leading-[1.15] tracking-[-0.01em]';
+const p = 'max-w-[42ch] text-sm';
+const dv =
+    'mock absolute flex flex-col gap-1.5 overflow-hidden rounded-[10px] border border-line bg-surface p-3 text-ink [&_svg]:size-2.5 [&_svg]:flex-none';
+const dvNav = 'flex items-center gap-3 border-b border-line pb-2 text-[8.5px] text-muted';
+const dvBtn = 'inline-flex items-center gap-[5px] rounded-[5px] bg-ink px-2.5 py-1.5 text-[9px] font-medium text-on-ink';
+const dvImg =
+    "relative overflow-hidden rounded-[7px] bg-linear-160 from-[#cfd6ef] to-[#eef0f8] before:absolute before:top-[10%] before:right-[14%] before:aspect-square before:w-[22%] before:rounded-full before:bg-surface before:content-[''] after:absolute after:inset-x-[12%] after:bottom-0 after:h-[62%] after:bg-brand after:opacity-90 after:[clip-path:polygon(0_35%,50%_0,100%_35%,100%_100%,0_100%)] after:content-['']";
+const floatShadow = 'shadow-[0_24px_40px_-18px_rgba(16,22,43,0.22)] transition-[translate] duration-640 ease-d';
+const tiny = 'text-[8.5px] leading-[1.4] text-muted';
+
+const TABLE = [
+    [t('Cliente', 'Client'), t('Etapa', 'Stage'), t('Estado', 'Status')],
+    [t('Ferretería Sur', 'Southside Hardware'), t('Propuesta', 'Proposal'), t('Abierto', 'Open')],
+    [t('Clínica Andes', 'Andes Clinic'), t('Instalación', 'Setup'), t('Activo', 'Active')],
+    [t('Café Molino', 'Mill Café'), t('Soporte', 'Support'), t('Activo', 'Active')],
+];
+const AUTO = [
+    [t('Nuevo formulario recibido', 'New form received'), t('trigger · sitio web', 'trigger · website'), true],
+    [t('Datos validados y clasificados', 'Data validated and classified'), t('agente IA', 'AI agent'), true],
+    [t('Presupuesto generado en PDF', 'Quote generated as PDF'), t('documento', 'document'), true],
+    [t('Enviado al cliente por correo', 'Emailed to the client'), t('pendiente · 1 s', 'pending · 1 s'), false],
+] as const;
+const SATS: [string, number, number][] = [
+    ['WhatsApp', 14, 22],
+    ['CRM', 86, 22],
+    [t('Planillas', 'Sheets'), 8, 78],
+    [t('Pagos', 'Payments'), 92, 78],
+    [t('Correo', 'Email'), 50, 6],
+    ['ERP', 50, 96],
+];
+---
+
+<section class="py-section" id="soluciones">
+    <div class="wrap">
+        <SectionHead
+            label={t('03 — Soluciones', '03 — Solutions')}
+            title={t('Tecnología diseñada para resolver problemas reales.', 'Technology designed to solve real problems.')}
+            lead={t('Seis formas concretas en las que acompañamos a negocios a vender más, atender mejor y trabajar con menos fricción.', 'Six concrete ways we help businesses sell more, serve better and work with less friction.')}
+        />
+        <div class="grid grid-cols-1 gap-4 md:auto-rows-[minmax(150px,auto)] md:grid-cols-12">
+            <!-- 01 presence: website + Google Business profile + mobile site -->
+            <article class:list={[bx, 'grid! items-center gap-8! bg-surface md:col-span-12 lg:grid-cols-[5fr_7fr] lg:gap-12! lg:px-16 lg:py-12']}>
+                <div class="grid gap-3">
+                    <span class="idx">{t('01 — PRESENCIA', '01 — PRESENCE')}</span>
+                    <h3 class="font-display text-[clamp(1.6rem,1.2rem+1vw,2.1rem)] leading-[1.05] tracking-[-0.01em]">
+                        {t('Presencia digital profesional', 'Professional digital presence')}
+                    </h3>
+                    <p class="max-w-[44ch] text-base text-muted">
+                        {t('Un sitio que explica qué hacés, genera confianza y lleva a tus clientes a contactarte, desde cualquier dispositivo.', 'A website that explains what you do, builds trust and gets your customers to contact you, from any device.')}
+                    </p>
+                </div>
+                <div class="relative h-[340px] md:h-[290px]" aria-hidden="true">
+                    <div class:list={[dv, 'top-0 left-0 h-1/2 w-full md:h-[80%] md:w-[70%] md:px-4 md:py-3.5']}>
+                        <div class={dvNav}>
+                            <b class="mr-auto font-display text-[10px] font-normal text-ink">Norte Estudio</b><span>{t('Proyectos', 'Projects')}</span
+                            ><span>{t('Servicios', 'Services')}</span><span>{t('Contacto', 'Contact')}</span>
+                        </div>
+                        <div class="grid grid-cols-[1.15fr_1fr] items-center gap-3.5 pt-2 md:pt-2.5">
+                            <div class="grid justify-items-start gap-1.5">
+                                <small class="font-mono text-[7.5px] font-medium tracking-[0.08em] text-brand">{t('ARQUITECTURA E INTERIORES', 'ARCHITECTURE & INTERIORS')}</small>
+                                <h4 class="font-display text-[14px] leading-[1.08] tracking-[-0.02em] md:text-[19px]">
+                                    {t('Espacios pensados para vivir mejor.', 'Spaces designed for better living.')}
+                                </h4>
+                                <p class="text-[9.5px] leading-normal text-muted max-md:hidden">
+                                    {t('Diseñamos casas, locales y oficinas en La Serena y alrededores.', 'We design homes, shops and offices in La Serena and nearby.')}
+                                </p>
+                                <span class:list={[dvBtn, 'mt-0.5']}>{t('Pedir una visita', 'Book a visit')}</span>
+                            </div>
+                            <div class:list={[dvImg, 'aspect-[4/3.4]']}></div>
+                        </div>
+                    </div>
+                    <div
+                        class:list={[
+                            dv,
+                            floatShadow,
+                            'bottom-0 left-0 h-[54%] w-[60%] gap-[5px] group-hover:-translate-y-1.5 md:right-[17%] md:left-auto md:h-[72%] md:w-[31%]',
+                        ]}>
+                        <div class="mb-1 flex items-center gap-1.5 overflow-hidden rounded-[20px] border border-line px-2 py-[5px] text-[8.5px] whitespace-nowrap text-muted">
+                            <Icon name="search" /> {t('norte estudio arquitectura', 'norte estudio architecture')}
+                        </div>
+                        <b class="text-xs font-semibold">Norte Estudio</b>
+                        <span class="text-[9px] text-ink-2">4,9 <i class="tracking-[0.5px] text-[#e3a008] not-italic">★★★★★</i> (38)</span>
+                        <small class={tiny}>{t('Estudio de arquitectura · La Serena', 'Architecture studio · La Serena')}</small>
+                        <small class={tiny}><em class="font-medium text-ok not-italic">{t('Abierto', 'Open')}</em> · {t('Cierra a las 19:00', 'Closes at 7 pm')}</small>
+                        <div class="mt-auto grid grid-cols-3 gap-1 border-t border-line pt-1.5">
+                            {
+                                [
+                                    ['globe', t('Sitio web', 'Website')],
+                                    ['pin', t('Cómo llegar', 'Directions')],
+                                    ['phone', t('Llamar', 'Call')],
+                                ].map(([icn, t]) => (
+                                    <span class="grid justify-items-center gap-[3px] text-center text-[7.5px] text-brand [&_svg]:size-3!">
+                                        <Icon name={icn as 'globe'} />
+                                        {t}
+                                    </span>
+                                ))
+                            }
+                        </div>
+                    </div>
+                    <div
+                        class:list={[
+                            dv,
+                            floatShadow,
+                            'right-0 bottom-0 h-[60%] w-[36%] gap-[7px] rounded-[14px] px-2 py-[9px] group-hover:-translate-y-2.5 md:h-[62%] md:w-[15.5%]',
+                        ]}>
+                        <div class:list={[dvNav, 'gap-1.5 pb-1.5']}>
+                            <b class="mr-auto font-display text-[10px] font-normal text-ink">Norte</b><span
+                                class="h-[7px] w-3 border-y-[1.5px] border-ink"></span>
+                        </div>
+                        <div class:list={[dvImg, 'aspect-[16/10]']}></div>
+                        <h4 class="font-display text-[11px] leading-[1.08] tracking-[-0.02em]">{t('Espacios pensados para vivir mejor.', 'Spaces designed for better living.')}</h4>
+                        <span class:list={[dvBtn, 'mt-auto justify-center bg-brand px-1.5 py-[5px] text-[8px]']}><Icon name="wa" />WhatsApp</span>
+                    </div>
+                </div>
+                <CardGrain />
+            </article>
+
+            <!-- 02 e-commerce -->
+            <article class:list={[bx, 'bg-paper md:col-span-6 lg:col-span-5 lg:row-span-2']} style="--i:1">
+                <span class="idx">02</span>
+                <h3 class={h3}>{t('Comercio electrónico', 'E-commerce')}</h3>
+                <p class:list={[p, 'text-muted']}>{t('Tiendas online con catálogo, pagos y gestión de pedidos, listas para vender todos los días.', 'Online stores with catalog, payments and order management, ready to sell every day.')}</p>
+                <div class="mt-auto pt-6" aria-hidden="true">
+                    <div class="grid grid-cols-[80px_1fr] items-center gap-3.5 rounded-[10px] border border-line bg-surface p-3 shadow-1">
+                        <div class="aspect-square rounded-[7px] bg-[radial-gradient(circle_at_60%_40%,#c9d1ef,#e9ecf7_60%)]"></div>
+                        <div>
+                            <b class="block text-[13px] font-medium">{t('Cartera de cuero', 'Leather handbag')}</b>
+                            <small class="text-[11px] text-muted">{t('Color tabaco · Stock disponible', 'Tan · In stock')}</small>
+                            <div class="mt-2.5 flex gap-1.5">
+                                <i class="h-[3px] flex-1 rounded-sm bg-brand"></i><i class="h-[3px] flex-1 rounded-sm bg-brand"></i><i
+                                    class="h-[3px] flex-1 rounded-sm bg-line"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-2.5 flex items-center justify-between rounded-[10px] bg-ink px-3.5 py-3 text-xs text-on-ink [&_svg]:size-3.5">
+                        <span class="flex items-center gap-2"><Icon name="cart" /> {t('2 productos', '2 items')}</span>
+                        <span class="flex items-center gap-2">{t('Finalizar compra', 'Checkout')} <Icon name="arrow" /></span>
+                    </div>
+                </div>
+                <CardGrain />
+            </article>
+
+            <!-- 03 management apps -->
+            <article class:list={[bx, 'bg-surface md:col-span-6 lg:col-span-7 lg:row-span-2']}>
+                <span class="idx">03</span>
+                <h3 class={h3}>{t('Aplicaciones y sistemas de gestión', 'Apps and management systems')}</h3>
+                <p class:list={[p, 'text-muted']}>{t('Paneles y herramientas internas que ordenan tu operación y te dan visibilidad.', 'Dashboards and internal tools that organize your operation and give you visibility.')}</p>
+                <div class="mt-auto pt-6" aria-hidden="true">
+                    <div class="overflow-hidden rounded-lg border border-line text-[11.5px]">
+                        {
+                            TABLE.map(([a, b, c], i) => (
+                                <div class="grid grid-cols-[1.4fr_1fr_0.8fr] items-center border-t border-line px-2.5 py-2 first:border-t-0 first:bg-paper first:font-mono first:text-[10px] first:font-medium first:tracking-[0.05em] first:text-muted first:uppercase">
+                                    <span>{a}</span>
+                                    <span>{b}</span>
+                                    {i === 0 ? <span>{c}</span> : <span class:list={['st', (c === 'Activo' || c === 'Active') && 'st-ok']}>{c}</span>}
+                                </div>
+                            ))
+                        }
+                    </div>
+                </div>
+                <CardGrain />
+            </article>
+
+            <!-- 04 smart support -->
+            <article class:list={[bx, 'inv border-navy bg-navy text-[#e8ebf6] md:col-span-6 lg:col-span-4 lg:row-span-2']} style="--i:1">
+                <span class="idx text-current! opacity-60">04</span>
+                <h3 class={h3}>{t('Atención inteligente al cliente', 'Smart customer service')}</h3>
+                <p class:list={[p, 'text-[#9aa3c0]']}>
+                    {t('Respuestas inmediatas a cualquier hora, y derivación a tu equipo cuando hace falta una persona.', 'Instant answers at any hour, and handoff to your team when a person is needed.')}
+                </p>
+                <div class="mt-auto grid gap-2 pt-6" aria-hidden="true">
+                    <div class="bubble bubble-user text-[12.5px]">{t('Necesito cambiar la dirección de entrega.', 'I need to change the delivery address.')}</div>
+                    <div class="bubble bubble-bot text-[12.5px]">
+                        {t('Puedo ayudarte. Tu pedido todavía no salió, así que podemos modificarla. ¿Cuál es la nueva dirección?', 'I can help. Your order hasn’t shipped yet, so we can change it. What’s the new address?')}
+                    </div>
+                    <div
+                        class="mt-0.5 flex items-center gap-2.5 font-mono text-[11px] font-medium text-[#8e98bb] before:h-px before:flex-1 before:bg-line-dark before:content-[''] after:h-px after:flex-1 after:bg-line-dark after:content-['']">
+                        {t('derivación disponible a un agente humano', 'handoff to a human agent available')}
+                    </div>
+                </div>
+                <CardGrain tone="navy" />
+            </article>
+
+            <!-- 05 automation -->
+            <article class:list={[bx, 'bg-surface md:col-span-6 lg:col-span-4 lg:row-span-2']}>
+                <span class="idx">05</span>
+                <h3 class={h3}>{t('Automatización de tareas', 'Task automation')}</h3>
+                <p class:list={[p, 'text-muted']}>{t('Procesos repetitivos que se ejecutan solos: menos carga operativa y menos errores.', 'Repetitive processes that run on their own: less operational load and fewer errors.')}</p>
+                <div class="mt-auto pt-6" aria-hidden="true">
+                    <div class="ml-[13px] grid border-l border-dashed border-[#cdd3e3]">
+                        {
+                            AUTO.map(([t, s, done]) => (
+                                <div
+                                    class:list={[
+                                        "relative pb-3.5 pl-6 text-[13px] before:absolute before:top-[3px] before:-left-[7px] before:size-[13px] before:rounded-full before:border-[1.5px] before:border-brand before:bg-surface before:content-['']",
+                                        done && 'before:bg-brand before:shadow-[inset_0_0_0_3px_#fff]',
+                                    ]}>
+                                    {t}
+                                    <small class="block font-mono text-[11px] text-muted">{s}</small>
+                                </div>
+                            ))
+                        }
+                    </div>
+                </div>
+                <CardGrain />
+            </article>
+
+            <!-- 06 integrations -->
+            <article class:list={[bx, 'border-brand bg-brand text-white md:col-span-12 lg:col-span-4 lg:row-span-2']} style="--i:1">
+                <span class="idx text-current! opacity-60">06</span>
+                <h3 class={h3}>{t('Integración de herramientas', 'Tool integration')}</h3>
+                <p class:list={[p, 'text-[#cfd6f4]']}>
+                    {t('Conectamos las plataformas que ya usás para que la información fluya sin cargas manuales.', 'We connect the platforms you already use so information flows without manual data entry.')}
+                </p>
+                <div class="relative mt-auto h-[190px]" aria-hidden="true">
+                    <svg class="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        {
+                            SATS.map(([, x, y]) => (
+                                <path class="flow" d={`M50 50 L${x} ${y}`} stroke="rgba(255,255,255,.4)" vector-effect="non-scaling-stroke" />
+                            ))
+                        }
+                    </svg>
+                    {
+                        SATS.map(([t, x, y]) => (
+                            <span
+                                class="absolute -translate-1/2 rounded-[7px] border border-white/22 bg-white/12 px-2.5 py-[7px] font-mono text-[11px] font-medium whitespace-nowrap"
+                                style={`left:${x}%;top:${y}%`}>
+                                {t}
+                            </span>
+                        ))
+                    }
+                    <span class="absolute top-1/2 left-1/2 grid size-16 -translate-1/2 place-items-center rounded-2xl bg-white text-brand shadow-[0_10px_30px_-8px_rgba(0,0,0,0.35)] [&_svg]:size-[30px]">
+                        <Logo />
+                    </span>
+                </div>
+                <CardGrain tone="brand" />
+            </article>
+
+            <!-- 07 mobile apps -->
+            <article class:list={[bx, 'grid! items-center gap-6! bg-paper md:col-span-12 md:gap-12! lg:grid-cols-[6fr_5fr] lg:px-16 lg:py-12']}>
+                <div class="max-lg:order-2"><AppPhones /></div>
+                <div class="grid gap-3">
+                    <span class="idx">{t('07 — APPS MÓVILES', '07 — MOBILE APPS')}</span>
+                    <h3 class="font-display text-[clamp(1.6rem,1.2rem+1vw,2.1rem)] leading-[1.05] tracking-[-0.01em]">{t('Aplicaciones móviles', 'Mobile apps')}</h3>
+                    <p class="max-w-[44ch] text-base text-muted">
+                        {t('Apps para iOS y Android que tus clientes llevan en el bolsillo: compras, reservas, seguimiento de pedidos y notificaciones al instante.', 'iOS and Android apps your customers carry in their pocket: purchases, bookings, order tracking and instant notifications.')}
+                    </p>
+                    <div class="mt-2 flex flex-wrap gap-1.5">
+                        {
+                            ['iOS', 'Android', t('Notificaciones push', 'Push notifications'), t('Pagos en la app', 'In-app payments')].map((t) => (
+                                <span class="rounded-full border border-line bg-surface px-2.5 py-[5px] font-mono text-[11px] font-medium text-ink">{t}</span>
+                            ))
+                        }
+                    </div>
+                </div>
+                <CardGrain />
+            </article>
+        </div>
+    </div>
+</section>

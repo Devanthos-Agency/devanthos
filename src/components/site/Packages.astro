@@ -1,0 +1,79 @@
+---
+import Btn from './Btn.astro';
+import Icon from './Icon.astro';
+import { i18n } from '@/i18n';
+
+export interface Pkg {
+    name: string;
+    price: string;
+    /** shown after price, e.g. "USD/mes" */
+    per?: string;
+    /** alternate price for the precios billing toggle */
+    annual?: string;
+    desc?: string;
+    features: string[];
+    popular?: boolean;
+    href: string;
+    cta?: string;
+    note?: string;
+}
+interface Props {
+    items: Pkg[];
+    four?: boolean;
+}
+const { items, four } = Astro.props;
+const { t } = i18n(Astro.currentLocale);
+const ext = (h: string) => h.startsWith('http');
+---
+
+<div class:list={['grid grid-cols-1 items-stretch gap-4 md:grid-cols-2', four ? 'xl:grid-cols-4' : 'lg:grid-cols-3']}>
+    {
+        items.map((p, i) => (
+            <div
+                class:list={[
+                    'rv relative flex flex-col gap-6 rounded-xl border p-8',
+                    p.popular ? 'inv border-navy bg-navy text-[#e8ebf6] shadow-3' : 'border-line bg-surface',
+                ]}
+                style={`--i:${i}`}>
+                {p.popular && (
+                    <span class="absolute top-6 right-6 rounded-full bg-brand px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.06em] text-white uppercase">
+                        {t('Más elegido', 'Most popular')}
+                    </span>
+                )}
+                <div class="grid gap-2">
+                    <span class="idx inv:text-[#7b86ad]">0{i + 1}</span>
+                    <h3 class="font-display text-[1.5rem] tracking-[-0.01em] inv:text-white">{p.name}</h3>
+                    {p.desc && <p class="text-sm text-muted inv:text-[#aab2cf]">{p.desc}</p>}
+                </div>
+                <div class="flex items-baseline gap-2 border-y border-line py-5 inv:border-line-dark">
+                    <span class="font-medium text-[2.4rem] leading-none tracking-[-0.04em] inv:text-white" data-price={p.price} data-annual={p.annual}>
+                        {p.price}
+                    </span>
+                    {p.per && (
+                        <span class="font-mono text-xs text-muted inv:text-[#7b86ad]" data-per>
+                            {p.per}
+                        </span>
+                    )}
+                </div>
+                <ul class="grid flex-1 content-start gap-2.5">
+                    {p.features.map((f) => (
+                        <li class="flex gap-2.5 text-sm [&_svg]:mt-1 [&_svg]:size-3.5 [&_svg]:flex-none [&_svg]:text-brand inv:[&_svg]:text-brand-2">
+                            <Icon name="check" />
+                            {f}
+                        </li>
+                    ))}
+                </ul>
+                {p.note && <p class="font-mono text-xs text-muted inv:text-[#7b86ad]">{p.note}</p>}
+                <Btn
+                    href={p.href}
+                    variant={p.popular ? 'white' : 'dark'}
+                    arrow
+                    class="justify-center"
+                    target={ext(p.href) ? '_blank' : undefined}
+                    rel={ext(p.href) ? 'noopener' : undefined}>
+                    {p.cta ?? t('Empezar', 'Get started')}
+                </Btn>
+            </div>
+        ))
+    }
+</div>

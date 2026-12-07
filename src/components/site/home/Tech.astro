@@ -1,0 +1,29 @@
+---
+import Split from '../Split.astro';
+import { TECH } from '@/data/site';
+import { i18n } from '@/i18n';
+
+const { t } = i18n(Astro.currentLocale);
+---
+
+<section class="py-section" id="tecnologia">
+    <div class="wrap grid grid-cols-1 items-start lg:grid-cols-12 lg:gap-x-6">
+        <div class="grid gap-6 lg:col-span-5">
+            <span class="label-tag rv">{t('08 — Tecnología', '08 — Technology')}</span>
+            <Split text={t('Construimos con tecnología preparada para evolucionar.', 'We build with technology ready to evolve.')} class="display text-h2 leading-[1.05]" />
+            <p class="lead rv" style="--i:2">
+                {t('Elegimos herramientas probadas, con comunidades activas y buen soporte a largo plazo, para que tu solución pueda crecer sin empezar de cero.', 'We choose proven tools with active communities and solid long-term support, so your solution can grow without starting from scratch.')}
+            </p>
+        </div>
+        <div class="rv mt-12 grid grid-cols-3 border-t border-l border-line md:grid-cols-4 lg:col-[6/-1] lg:mt-0">
+            {
+                TECH.map((t, i) => (
+                    <div class="relative grid aspect-[1.1] place-items-center border-r border-b border-line text-muted transition-colors duration-300 hover:bg-surface hover:text-ink md:aspect-[1.6]">
+                        <small class="absolute top-2 left-2.5 font-mono text-[10px] text-[#a0a6b4]">{String(i + 1).padStart(2, '0')}</small>
+                        <span class="text-sm font-medium tracking-[-0.01em] md:text-base">{t}</span>
+                    </div>
+                ))
+            }
+        </div>
+    </div>
+</section>

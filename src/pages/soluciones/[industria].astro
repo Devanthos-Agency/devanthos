@@ -1,0 +1,78 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import CapsGrid from '@/components/site/CapsGrid.astro';
+import UsesGrid from '@/components/site/UsesGrid.astro';
+import Results from '@/components/site/Results.astro';
+import Cases from '@/components/site/Cases.astro';
+import Btn from '@/components/site/Btn.astro';
+import Cta from '@/components/site/Cta.astro';
+import { INDUSTRIES } from '@/data/industries';
+import { i18n, toEs } from '@/i18n';
+
+export function getStaticPaths() {
+    return INDUSTRIES.es.map((i) => ({ params: { industria: i.slug } }));
+}
+const { t, l, lang } = i18n(Astro.currentLocale);
+// /en and /pt wrappers pass the localized slug; toEs maps it back.
+const slug = lang === 'es' ? Astro.params.industria! : toEs(`/${lang}/${Astro.params.industria}`).slice(1);
+const i = INDUSTRIES[lang].find((x) => x.slug === slug)!;
+const n = (k: number) => `${String(k).padStart(2, '0')} — `;
+const others = INDUSTRIES[lang].filter((x) => x.slug !== i.slug);
+---
+
+<SiteLayout title={i.seo[0]} description={i.seo[1]}>
+    <PageHero crumbs={[t('Soluciones', 'Solutions'), i.name]} label={{ es: `Soluciones para ${i.name.toLowerCase()}`, en: `Solutions for ${i.name.toLowerCase()}`, pt: `Soluções para ${i.name.toLowerCase()}` }[lang]} title={i.title} lead={i.lead} grid>
+        <div slot="side" class="rv flex flex-wrap gap-3" style="--i:4">
+            <Btn href="#soluciones" arrow>{t('Ver soluciones', 'View solutions')}</Btn>
+            <Btn href={l('/contacto')} variant="ghost">{t('Consulta especializada', 'Expert consultation')}</Btn>
+        </div>
+    </PageHero>
+
+    <section class="pb-section">
+        <div class="wrap">
+            <SectionHead label={n(1) + t('Enfoque', 'Focus')} title={i.features[0]} lead={i.features[1]} />
+            <CapsGrid items={i.featureItems} />
+        </div>
+    </section>
+
+    <section class="bg-surface py-section" id="soluciones">
+        <div class="wrap">
+            <SectionHead label={n(2) + t('Soluciones', 'Solutions')} title={i.solutions[0]} lead={i.solutions[1]} />
+            <CapsGrid items={i.solutionItems} />
+        </div>
+    </section>
+
+    {
+        i.extras.map((x, k) => (
+            <section class:list={['py-section', k % 2 === 1 && 'bg-surface']}>
+                <div class="wrap">
+                    <SectionHead label={n(3 + k) + x.head[0].replace(/\.$/, '')} title={x.head[0]} lead={x.head[1]} />
+                    <UsesGrid items={x.items} four={x.items.length === 4} />
+                </div>
+            </section>
+        ))
+    }
+
+    <Results label={n(3 + i.extras.length) + t('Resultados', 'Results')} title={i.benefits[0]} lead={i.benefits[1]} items={i.benefitItems} stats={i.stats} />
+
+    <section class="py-section">
+        <div class="wrap">
+            <SectionHead label={n(4 + i.extras.length) + t('Casos', 'Cases')} title={t('Casos de éxito.', 'Success stories.')} lead={i.cases} />
+            <Cases items={i.caseItems} />
+            <div class="rv mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-line pt-6 text-sm">
+                <span class="font-mono text-xs text-muted uppercase">{t('Otras industrias', 'Other industries')}</span>
+                {
+                    others.map((o) => (
+                        <a class="ulink" href={l(`/soluciones/${o.slug}`)}>
+                            {o.name}
+                        </a>
+                    ))
+                }
+            </div>
+        </div>
+    </section>
+
+    <Cta />
+</SiteLayout>

@@ -1,428 +1,131 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import {
-    Users,
-    Handshake,
-    Trophy,
-    Target,
-    Zap,
-    ArrowRight,
-    Star,
-    Award,
-    CheckCircle,
-    Rocket,
-} from 'lucide-react';
-import Button from '@/components/ui/Button.astro';
-import HeroSubPage from '@/components/interfaces/HeroSubPage.astro';
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import SectionHead from '@/components/site/SectionHead.astro';
+import CapsGrid from '@/components/site/CapsGrid.astro';
+import Process from '@/components/site/Process.astro';
+import Results from '@/components/site/Results.astro';
+import Principles from '@/components/site/Principles.astro';
+import Btn from '@/components/site/Btn.astro';
+import Cta from '@/components/site/Cta.astro';
+import type { IconName } from '@/data/site';
+import { i18n } from '@/i18n';
 
-const partnerTiers = [
-    {
-        name: 'Partner Tecnológico',
-        description: 'Colaboración en proyectos de desarrollo',
-        benefits: [
-            'Acceso a APIs exclusivas',
-            'Soporte técnico prioritario',
-            'Documentación avanzada',
-            'Beta testing de nuevas funcionalidades',
-        ],
-        icon: Zap,
-        color: 'text-blue-600',
-        bgColor: 'bg-blue-100 dark:bg-blue-900/20',
-    },
-    {
-        name: 'Partner Comercial',
-        description: 'Reventa y distribución de soluciones',
-        benefits: [
-            'Márgenes competitivos',
-            'Material de marketing',
-            'Capacitación comercial',
-            'Portal de partners dedicado',
-        ],
-        icon: Handshake,
-        color: 'text-green-600',
-        bgColor: 'bg-green-100 dark:bg-green-900/20',
-    },
-    {
-        name: 'Partner Estratégico',
-        description: 'Alianzas a largo plazo y co-desarrollo',
-        benefits: [
-            'Desarrollo conjunto de productos',
-            'Roadmap compartido',
-            'Soporte ejecutivo directo',
-            'Eventos exclusivos',
-        ],
-        icon: Trophy,
-        color: 'text-purple-600',
-        bgColor: 'bg-purple-100 dark:bg-purple-900/20',
-    },
+const { t, l } = i18n(Astro.currentLocale);
+
+// ponytail: the old page's "current partners" list (placeholder companies with emoji logos) was dropped;
+// add real partners here when there are some.
+const TIERS: [IconName, string, string, string[]][] = [
+    [
+        'code',
+        t('Partner tecnológico', 'Technology partner'),
+        t('Colaboración en proyectos de desarrollo.', 'Collaboration on development projects.'),
+        t(
+            ['Acceso a APIs exclusivas', 'Soporte técnico prioritario', 'Documentación avanzada', 'Beta testing de nuevas funcionalidades'],
+            ['Access to exclusive APIs', 'Priority technical support', 'Advanced documentation', 'Beta testing of new features']
+        ),
+    ],
+    [
+        'trend',
+        t('Partner comercial', 'Reseller partner'),
+        t('Reventa y distribución de soluciones.', 'Resale and distribution of solutions.'),
+        t(
+            ['Márgenes competitivos', 'Material de marketing', 'Capacitación comercial', 'Portal de partners dedicado'],
+            ['Competitive margins', 'Marketing materials', 'Sales training', 'Dedicated partner portal']
+        ),
+    ],
+    [
+        'handshake',
+        t('Partner estratégico', 'Strategic partner'),
+        t('Alianzas a largo plazo y co-desarrollo.', 'Long-term alliances and co-development.'),
+        t(
+            ['Desarrollo conjunto de productos', 'Roadmap compartido', 'Soporte ejecutivo directo', 'Eventos exclusivos'],
+            ['Joint product development', 'Shared roadmap', 'Direct executive support', 'Exclusive events']
+        ),
+    ],
 ];
 
-const currentPartners = [
-    {
-        name: 'TechCorp Solutions',
-        category: 'Tecnología',
-        description: 'Proveedor líder en infraestructura cloud',
-        partnership: 'Partner Estratégico',
-        since: '2023',
-        logo: '🏢',
-    },
-    {
-        name: 'DevTools Inc',
-        category: 'Herramientas',
-        description: 'Plataforma de desarrollo y CI/CD',
-        partnership: 'Partner Tecnológico',
-        since: '2024',
-        logo: '🛠️',
-    },
-    {
-        name: 'CloudFirst',
-        category: 'Infraestructura',
-        description: 'Servicios cloud especializados',
-        partnership: 'Partner Comercial',
-        since: '2023',
-        logo: '☁️',
-    },
-    {
-        name: 'AI Innovations',
-        category: 'Inteligencia Artificial',
-        description: 'Soluciones de machine learning',
-        partnership: 'Partner Tecnológico',
-        since: '2024',
-        logo: '🤖',
-    },
-    {
-        name: 'SecureNet',
-        category: 'Ciberseguridad',
-        description: 'Auditoría y seguridad informática',
-        partnership: 'Partner Estratégico',
-        since: '2022',
-        logo: '🔒',
-    },
-    {
-        name: 'DataFlow Systems',
-        category: 'Análisis de Datos',
-        description: 'Plataformas de business intelligence',
-        partnership: 'Partner Comercial',
-        since: '2024',
-        logo: '📊',
-    },
+const STEPS: [string, string, string[]][] = [
+    [t('Solicitud inicial', 'Initial application'), t('Nos contás quién sos y qué tipo de alianza buscás.', "Tell us who you are and what kind of partnership you're looking for."), []],
+    [t('Evaluación', 'Evaluation'), t('Revisamos tu propuesta y capacidades.', 'We review your proposal and capabilities.'), []],
+    [t('Negociación', 'Negotiation'), t('Definimos términos y condiciones.', 'We define terms and conditions.'), []],
+    ['Onboarding', t('Integración y capacitación inicial.', 'Integration and initial training.'), []],
 ];
 
-const partnershipProcess = [
-    {
-        step: 1,
-        title: 'Solicitud Inicial',
-        description: 'Completa el formulario de partnership',
-        icon: Target,
-    },
-    {
-        step: 2,
-        title: 'Evaluación',
-        description: 'Revisamos tu propuesta y capacidades',
-        icon: Users,
-    },
-    {
-        step: 3,
-        title: 'Negociación',
-        description: 'Definimos términos y condiciones',
-        icon: Handshake,
-    },
-    {
-        step: 4,
-        title: 'Onboarding',
-        description: 'Integración y capacitación inicial',
-        icon: Rocket,
-    },
+const REQUIREMENTS: [string, string][] = [
+    [t('Experiencia técnica', 'Technical experience'), t('Mínimo 3 años en desarrollo de software.', 'At least 3 years in software development.')],
+    [t('Capacidad de entrega', 'Delivery capacity'), t('Equipo dedicado y procesos establecidos.', 'Dedicated team and established processes.')],
+    [t('Referencias comerciales', 'Business references'), t('Casos de éxito y clientes satisfechos.', 'Success stories and satisfied clients.')],
+    [t('Alineación estratégica', 'Strategic alignment'), t('Visión compartida y valores compatibles.', 'Shared vision and compatible values.')],
 ];
 
-const benefits = [
-    'Acceso a mercados globales',
-    'Tecnología cutting-edge',
-    'Soporte técnico especializado',
-    'Programas de capacitación',
-    'Co-marketing estratégico',
-    'Revenue sharing competitivo',
-];
-
-const requirements = [
-    {
-        title: 'Experiencia Técnica',
-        description: 'Mínimo 3 años en desarrollo de software',
-        icon: Award,
-    },
-    {
-        title: 'Capacidad de Entrega',
-        description: 'Equipo dedicado y procesos establecidos',
-        icon: CheckCircle,
-    },
-    {
-        title: 'Referencias Comerciales',
-        description: 'Casos de éxito y clientes satisfechos',
-        icon: Star,
-    },
-    {
-        title: 'Alineación Estratégica',
-        description: 'Visión compartida y valores compatibles',
-        icon: Target,
-    },
-];
+const BENEFITS = t(
+    ['Acceso a nuevos mercados', 'Tecnología de vanguardia', 'Soporte técnico especializado', 'Programas de capacitación', 'Co-marketing estratégico', 'Revenue sharing competitivo'],
+    ['Access to new markets', 'Cutting-edge technology', 'Specialized technical support', 'Training programs', 'Strategic co-marketing', 'Competitive revenue sharing']
+);
 ---
 
-<Layout
-    title="Programa de Socios y Partners Tecnológicos | Devanthos"
-    description="Únete al programa de socios de Devanthos. Alianzas tecnológicas, comerciales y estratégicas para crecer juntos.">
-    <!-- Hero Section -->
-    <HeroSubPage
-        badge="Programa de Socios"
-        title1="Construyamos el "
-        title2="Futuro"
-        title3=" Juntos"
-        description="Únete a nuestro ecosistema de socios estratégicos. Colabora, innova y crece con Devanthos a través de partnerships que transforman industrias."
-        btn1="Ver Programa"
-        btn1Icon="BookOpenText"
-        btn1href="#programa"
-        btn2="Aplicar como Socio"
-        btn2Icon="HeartHandshake"
-        btn2href="#aplicar"
+<SiteLayout
+    title={t('Programa de Socios | Devanthos', 'Partner Program | Devanthos')}
+    description={t(
+        'Sumate al programa de socios de Devanthos: alianzas tecnológicas, comerciales y estratégicas para crecer juntos.',
+        "Join Devanthos' partner program: technology, reseller and strategic alliances to grow together."
+    )}>
+    <PageHero
+        crumbs={[t('Empresa', 'Company'), t('Socios', 'Partners')]}
+        label={t('Programa de socios', 'Partner program')}
+        title={t('Construyamos el futuro juntos.', "Let's build the future together.")}
+        lead={t(
+            'Alianzas pensadas para maximizar el valor mutuo y el crecimiento conjunto, desde colaboración técnica hasta co-desarrollo.',
+            'Partnerships designed to maximize mutual value and shared growth, from technical collaboration to co-development.'
+        )}
+        grid>
+        <div slot="side" class="rv flex flex-wrap gap-3" style="--i:4">
+            <Btn href="#programa" arrow>{t('Ver programa', 'View program')}</Btn>
+            <Btn href={l('/contacto')} variant="ghost">{t('Aplicar como socio', 'Apply as a partner')}</Btn>
+        </div>
+    </PageHero>
+
+    <section class="pb-section" id="programa">
+        <div class="wrap">
+            <SectionHead
+                label={t('01 — Niveles', '01 — Tiers')}
+                title={t('Programa de partners.', 'Partner program.')}
+                lead={t('Distintos niveles de alianza según cómo quieras trabajar con nosotros.', 'Different partnership tiers depending on how you want to work with us.')}
+            />
+            <CapsGrid items={TIERS} />
+        </div>
+    </section>
+
+    <Process
+        label={t('02 — Proceso', '02 — Process')}
+        title={t('Un proceso transparente.', 'A transparent process.')}
+        lead={t('Cuatro pasos para establecer una alianza duradera.', 'Four steps to build a lasting partnership.')}
+        steps={STEPS}
+        white
     />
 
-    <!-- Current Partners -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">Nuestros Socios Actuales</h2>
-                <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                    Colaboramos con líderes de la industria para ofrecer soluciones integrales y de
-                    vanguardia.
+    <section class="py-section">
+        <div class="wrap grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-6">
+            <div class="grid content-start gap-6 lg:col-span-5">
+                <span class="label-tag rv">{t('03 — Requisitos', '03 — Requirements')}</span>
+                <h2 class="rv display text-h2 leading-[1.05]">{t('Qué buscamos en un socio.', 'What we look for in a partner.')}</h2>
+                <p class="lead rv" style="--i:2">
+                    {t('Socios que compartan nuestra visión de excelencia y puedan entregar valor real.', 'Partners who share our vision of excellence and can deliver real value.')}
                 </p>
             </div>
-
-            <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-                {
-                    currentPartners.map((partner) => (
-                        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow">
-                            <CardHeader>
-                                <div class="mb-4 flex items-center gap-4">
-                                    <div class="text-3xl">{partner.logo}</div>
-                                    <div>
-                                        <CardTitle className="text-lg">{partner.name}</CardTitle>
-                                        <Badge variant="outline" className="text-xs mt-1">
-                                            {partner.category}
-                                        </Badge>
-                                    </div>
-                                </div>
-                                <p class="text-muted-foreground text-sm">{partner.description}</p>
-                            </CardHeader>
-                            <CardContent>
-                                <div class="flex items-center justify-between">
-                                    <div>
-                                        <p class="text-muted-foreground text-xs">Partnership</p>
-                                        <p class="text-sm font-medium">{partner.partnership}</p>
-                                    </div>
-                                    <div class="text-right">
-                                        <p class="text-muted-foreground text-xs">Desde</p>
-                                        <p class="text-sm font-medium">{partner.since}</p>
-                                    </div>
-                                </div>
-                            </CardContent>
-                        </Card>
-                    ))
-                }
+            <div class="lg:col-[7/-1]">
+                <Principles items={REQUIREMENTS} class="" />
             </div>
         </div>
     </section>
 
-    <!-- Partner Program -->
-    <section id="programa" class="bg-muted/30 py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">Programa de Partners</h2>
-                <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                    Diferentes niveles de partnership diseñados para maximizar el valor mutuo y el
-                    crecimiento conjunto.
-                </p>
-            </div>
+    <Results
+        label={t('04 — Beneficios', '04 — Benefits')}
+        title={t('¿Por qué ser nuestro socio?', 'Why partner with us?')}
+        lead={t('Relaciones mutuamente beneficiosas que impulsan el crecimiento y la innovación.', 'Mutually beneficial relationships that drive growth and innovation.')}
+        items={BENEFITS}
+    />
 
-            <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-                {
-                    partnerTiers.map((tier) => (
-                        <Card className="border-0 shadow-md hover:shadow-lg transition-shadow">
-                            <CardHeader>
-                                <div class={`mb-4 w-fit rounded-lg p-3 ${tier.bgColor}`}>
-                                    <tier.icon className={`h-8 w-8 ${tier.color}`} />
-                                </div>
-                                <CardTitle className="text-xl mb-2">{tier.name}</CardTitle>
-                                <p class="text-muted-foreground text-sm">{tier.description}</p>
-                            </CardHeader>
-                            <CardContent>
-                                <h4 class="text-primary mb-3 font-semibold">
-                                    Beneficios incluidos:
-                                </h4>
-                                <ul class="mb-6 space-y-2">
-                                    {tier.benefits.map((benefit) => (
-                                        <li class="flex items-center gap-2 text-sm">
-                                            <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0" />
-                                            {benefit}
-                                        </li>
-                                    ))}
-                                </ul>
-                                <a
-                                    href="#aplicar"
-                                    class="text-primary hover:text-primary/80 inline-flex items-center text-sm font-medium">
-                                    Aplicar a este nivel
-                                    <ArrowRight className="w-4 h-4 ml-1" />
-                                </a>
-                            </CardContent>
-                        </Card>
-                    ))
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- Partnership Process -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">Proceso de Partnership</h2>
-                <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                    Un proceso transparente y eficiente para establecer partnerships exitosos y
-                    duraderos.
-                </p>
-            </div>
-
-            <div class="mx-auto max-w-4xl">
-                <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
-                    {
-                        partnershipProcess.map((step, index) => (
-                            <div class="relative text-center">
-                                <div class="bg-primary/10 mx-auto mb-4 w-fit rounded-full p-4">
-                                    <step.icon className="w-8 h-8 text-primary" />
-                                </div>
-                                <div class="bg-primary text-primary-foreground mx-auto mb-2 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold">
-                                    {step.step}
-                                </div>
-                                <h3 class="mb-2 font-semibold">{step.title}</h3>
-                                <p class="text-muted-foreground text-sm">{step.description}</p>
-                                {index < partnershipProcess.length - 1 && (
-                                    <div class="bg-primary/20 absolute top-12 left-full hidden h-0.5 w-full -translate-x-1/2 md:block" />
-                                )}
-                            </div>
-                        ))
-                    }
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Requirements -->
-    <section class="bg-muted/30 py-20">
-        <div class="container mx-auto px-4">
-            <div class="mb-16 text-center">
-                <h2 class="mb-4 text-3xl font-bold md:text-4xl">Requisitos para Ser Socio</h2>
-                <p class="text-muted-foreground mx-auto max-w-2xl text-lg">
-                    Buscamos socios que compartan nuestra visión de excelencia y tengan la capacidad
-                    de entregar valor excepcional.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
-                {
-                    requirements.map((req) => (
-                        <Card className="border-0 shadow-md text-center">
-                            <CardHeader>
-                                <div class="bg-primary/10 mx-auto mb-4 w-fit rounded-lg p-3">
-                                    <req.icon className="w-8 h-8 text-primary" />
-                                </div>
-                                <CardTitle className="text-lg">{req.title}</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                                <p class="text-muted-foreground text-sm">{req.description}</p>
-                            </CardContent>
-                        </Card>
-                    ))
-                }
-            </div>
-        </div>
-    </section>
-
-    <!-- Benefits Section -->
-    <section class="py-20">
-        <div class="container mx-auto px-4">
-            <div class="mx-auto max-w-6xl">
-                <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-                    <div>
-                        <h2 class="mb-6 text-3xl font-bold md:text-4xl">
-                            ¿Por Qué Ser Nuestro Socio?
-                        </h2>
-                        <p class="text-muted-foreground mb-8 text-lg">
-                            Nuestro programa de socios está diseñado para crear relaciones
-                            mutuamente beneficiosas que impulsen el crecimiento y la innovación.
-                        </p>
-                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                            {
-                                benefits.map((benefit) => (
-                                    <div class="flex items-center gap-3">
-                                        <div class="bg-primary h-2 w-2 flex-shrink-0 rounded-full" />
-                                        <span class="text-sm">{benefit}</span>
-                                    </div>
-                                ))
-                            }
-                        </div>
-                    </div>
-                    <div
-                        class="rounded-xl bg-gradient-to-br from-blue-50 to-indigo-100 p-8 dark:from-blue-950/20 dark:to-indigo-950/20">
-                        <h3 class="mb-6 text-center text-2xl font-bold">Crecimiento Conjunto</h3>
-                        <div class="grid grid-cols-2 gap-6">
-                            <div class="text-center">
-                                <div class="text-primary mb-2 text-3xl font-bold">150+</div>
-                                <p class="text-muted-foreground text-sm">Proyectos colaborativos</p>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-primary mb-2 text-3xl font-bold">95%</div>
-                                <p class="text-muted-foreground text-sm">Satisfacción de socios</p>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-primary mb-2 text-3xl font-bold">200%</div>
-                                <p class="text-muted-foreground text-sm">Crecimiento promedio</p>
-                            </div>
-                            <div class="text-center">
-                                <div class="text-primary mb-2 text-3xl font-bold">24/7</div>
-                                <p class="text-muted-foreground text-sm">Soporte especializado</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Application Section -->
-    <section id="aplicar" class="bg-primary text-primary-foreground py-20">
-        <div class="container mx-auto px-4 text-center">
-            <div class="mx-auto max-w-3xl">
-                <h2 class="mb-6 text-3xl font-bold md:text-4xl">¿Listo para Ser Nuestro Socio?</h2>
-                <p class="mb-8 text-lg opacity-90">
-                    Comienza tu journey como socio de DevsHub y descubre las oportunidades
-                    ilimitadas de crecimiento conjunto.
-                </p>
-                <div class="flex flex-col justify-center gap-4 sm:flex-row">
-                    <a
-                        href="/contacto"
-                        class="text-primary inline-flex items-center justify-center rounded-lg bg-white px-8 py-3 font-medium transition-colors hover:bg-gray-100">
-                        <Users className="mr-2 h-4 w-4" />
-                        Aplicar Ahora
-                    </a>
-                    <a
-                        href="/contacto"
-                        class="inline-flex items-center justify-center rounded-lg border border-white/20 px-8 py-3 font-medium transition-colors hover:bg-white/10">
-                        Programar Reunión
-                    </a>
-                </div>
-                <p class="mt-6 text-sm opacity-75">Tiempo promedio de respuesta: 48 horas</p>
-            </div>
-        </div>
-    </section>
-</Layout>
+    <Cta />
+</SiteLayout>

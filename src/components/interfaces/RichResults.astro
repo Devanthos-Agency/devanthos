@@ -1,4 +1,9 @@
 ---
+import { i18n, toEs } from '@/i18n';
+
+const { lang, t } = i18n(Astro.currentLocale);
+const HOME = `https://www.devanthos.com${lang === 'es' ? '' : '/' + lang}/`;
+
 /** https://developers.google.com/search/docs/appearance/structured-data/organization */
 const organizationSchema = {
     '@context': 'https://schema.org',
@@ -11,8 +16,10 @@ const organizationSchema = {
     email: 'contacto@devanthos.com',
     telephone: '+5492646629632',
     alternateName: 'Devanthos',
-    description:
+    description: t(
         'En Devanthos encontrarás todo lo que necesitas para potenciar tu empresa o emprendimiento. Desde desarrollo web y móvil hasta marketing digital, ofrecemos soluciones personalizadas para ayudarte a alcanzar tus objetivos. Nuestro equipo de expertos está listo para llevar tu proyecto al siguiente nivel. ¡Contáctanos hoy mismo y descubre cómo podemos ayudarte a crecer!',
+        'Devanthos has everything you need to power up your company or venture. From web and mobile development to digital marketing, we deliver tailored solutions to help you reach your goals. Our team of experts is ready to take your project to the next level. Get in touch today and find out how we can help you grow!'
+    ),
 };
 
 /** https://developers.google.com/search/docs/appearance/structured-data/sitelinks-searchbox */
@@ -20,40 +27,36 @@ const webSiteSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     name: 'Devanthos',
-    url: 'https://www.devanthos.com/',
+    url: HOME,
+    inLanguage: lang,
 };
 
 /** https://developers.google.com/search/docs/appearance/structured-data/breadcrumb */
 const pathname = Astro.url.pathname;
 const segments = pathname.split('/').filter(Boolean);
 
-const breadcrumbNames: Record<string, string> = {
-    blog: 'Blog',
-    servicios: 'Servicios',
-    productos: 'Productos',
-    soluciones: 'Soluciones',
-    empresa: 'Empresa',
-    precios: 'Precios',
-    contacto: 'Contacto',
-    faq: 'Preguntas Frecuentes',
-    recursos: 'Recursos',
-    comunidad: 'Comunidad',
-};
+// Names keyed by the Spanish URL segment (localized paths are mapped back with toEs).
+const breadcrumbNames: Record<string, string> = t(
+    { blog: 'Blog', desarrollo: 'Desarrollo', ia: 'IA', proyectos: 'Proyectos', nosotros: 'Nosotros', productos: 'Productos', soluciones: 'Soluciones', empresa: 'Empresa', precios: 'Precios', contacto: 'Contacto', faq: 'Preguntas Frecuentes', recursos: 'Recursos', comunidad: 'Comunidad' },
+    { blog: 'Blog', desarrollo: 'Development', ia: 'AI', proyectos: 'Projects', nosotros: 'About', productos: 'Products', soluciones: 'Solutions', empresa: 'Company', precios: 'Pricing', contacto: 'Contact', faq: 'FAQ', recursos: 'Resources', comunidad: 'Community' }
+);
+const prefix = lang === 'es' ? '' : `/${lang}`;
+const esSegments = toEs(pathname).split('/').filter(Boolean);
 
-const breadcrumbItems = segments.map((segment, index) => {
-    const path = '/' + segments.slice(0, index + 1).join('/');
+const breadcrumbItems = esSegments.map((segment, index) => {
+    const path = prefix + '/' + segments.slice(prefix ? 1 : 0, index + (prefix ? 2 : 1)).join('/');
     return {
         '@type': 'ListItem',
         position: index + 2,
         name:
             breadcrumbNames[segment] ||
-            segment.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+            segments[index + (prefix ? 1 : 0)].replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
         item: new URL(path, 'https://www.devanthos.com').href,
     };
 });
 
 const breadcrumbSchema =
-    segments.length > 0
+    breadcrumbItems.length > 0
         ? {
               '@context': 'https://schema.org',
               '@type': 'BreadcrumbList',
@@ -61,10 +64,10 @@ const breadcrumbSchema =
                   {
                       '@type': 'ListItem',
                       position: 1,
-                      name: 'Inicio',
-                      item: 'https://www.devanthos.com/',
+                      name: t('Inicio', 'Home'),
+                      item: HOME,
                   },
-                  ...breadcrumbItems,
+                  ...breadcrumbItems.map((b, i) => ({ ...b, position: i + 2 })),
               ],
           }
         : null;

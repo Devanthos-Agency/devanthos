@@ -1,0 +1,105 @@
+---
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import PageHero from '@/components/site/PageHero.astro';
+import MetaRows from '@/components/site/MetaRows.astro';
+import Principles from '@/components/site/Principles.astro';
+import Btn from '@/components/site/Btn.astro';
+import Icon from '@/components/site/Icon.astro';
+import Cta from '@/components/site/Cta.astro';
+import { PROJECTS, projectImg } from '@/data/site';
+import { i18n } from '@/i18n';
+
+// also rendered by /en/projects/[slug] (same slugs in every locale)
+export function getStaticPaths() {
+    return PROJECTS.es.map((p) => ({ params: { slug: p.slug } }));
+}
+const { lang, t, l } = i18n(Astro.currentLocale);
+const projects = PROJECTS[lang];
+const i = projects.findIndex((x) => x.slug === Astro.params.slug);
+const p = projects[i];
+const next = projects[(i + 1) % projects.length];
+const DONE = t(
+    [
+        'Estructura de contenidos y navegación',
+        'Diseño visual alineado a la identidad del negocio',
+        'Desarrollo responsive para móvil, tablet y escritorio',
+        'Optimización de velocidad y SEO técnico',
+    ],
+    [
+        'Content structure and navigation',
+        'Visual design aligned with the brand identity',
+        'Responsive build for mobile, tablet and desktop',
+        'Speed optimization and technical SEO',
+    ]
+).map((x) => [x] as [string]);
+const where = p.loc !== '—' ? { es: ` ubicado en ${p.loc}`, en: ` based in ${p.loc}`, pt: ` localizado em ${p.loc}` }[lang] : '';
+---
+
+<SiteLayout title={`${p.name} · Devanthos`} description={p.desc} image={projectImg(p)}>
+    <PageHero crumbs={[[t('Proyectos', 'Projects'), '/proyectos'], p.name]} label={p.cat} title={p.name} lead={p.desc} pb="pb-12" />
+
+    <section>
+        <div class="wrap">
+            <div class="rv aspect-[16/8] overflow-hidden rounded-2xl" style={`background:${p.c}`}>
+                <img src={projectImg(p)} alt={{ es: `Sitio web de ${p.name}`, en: `${p.name} website`, pt: `Site de ${p.name}` }[lang]} class="size-full object-cover" />
+            </div>
+        </div>
+    </section>
+
+    <section class="py-section">
+        <div class="wrap grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-6">
+            <aside class="rv self-start lg:sticky lg:top-[100px] lg:col-span-3">
+                <MetaRows p={p} />
+                <div class="mt-6"><Btn href={l('/contacto')} sm arrow>{t('Quiero algo similar', 'I want something similar')}</Btn></div>
+            </aside>
+            <div class="grid gap-16 lg:col-[5/span_7]">
+                <section class="rv grid gap-4">
+                    <span class="label-tag">{t('Contexto', 'Context')}</span>
+                    <p class="text-lg leading-[1.7] text-ink-2">
+                        {
+                            {
+                                es: `${p.name} es un negocio del rubro ${p.ind.toLowerCase()}${where}. Necesitaba una presencia digital que presentara su propuesta con claridad y facilitara el contacto con nuevos clientes.`,
+                                en: `${p.name} is a ${p.ind.toLowerCase()} business${where}. It needed a digital presence that presented its offering clearly and made it easy for new clients to get in touch.`,
+                                pt: `${p.name} é um negócio do ramo de ${p.ind.toLowerCase()}${where}. Precisava de uma presença digital que apresentasse sua proposta com clareza e facilitasse o contato com novos clientes.`,
+                            }[lang]
+                        }
+                    </p>
+                </section>
+                <section class="rv grid gap-4">
+                    <span class="label-tag">{t('Lo que hicimos', 'What we did')}</span>
+                    <Principles items={DONE} class="mt-0" />
+                </section>
+                <div class="rv flex gap-3 rounded-xl border border-dashed border-line-strong bg-surface p-6 text-sm text-muted [&_svg]:mt-0.5 [&_svg]:size-[18px] [&_svg]:flex-none [&_svg]:text-brand">
+                    <Icon name="info" />
+                    <span
+                        ><b class="font-medium text-ink">{t('Plantilla de caso de estudio.', 'Case study template.')}</b>
+                        {
+                            t(
+                                'El desafío, las decisiones de diseño y los resultados se completan junto al cliente antes de publicar. No mostramos métricas que no estén verificadas.',
+                                "The challenge, design decisions and results are completed together with the client before publishing. We don't show unverified metrics."
+                            )
+                        }</span
+                    >
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section>
+        <div class="wrap">
+            <a href={l(`/proyectos/${next.slug}`)} class="group flex items-center justify-between gap-6 border-t border-line py-12">
+                <div>
+                    <span class="idx">{t('Próximo proyecto', 'Next project')}</span>
+                    <h3 class="font-display text-[2rem] tracking-[-0.03em] transition-colors duration-300 group-hover:text-brand md:text-h2">
+                        {next.name}
+                    </h3>
+                </div>
+                <span
+                    class="inline-flex min-h-12 items-center rounded-lg bg-surface px-[22px] shadow-[inset_0_0_0_1px_var(--color-line)] [&_svg]:size-4"
+                    ><Icon name="arrow" /></span
+                >
+            </a>
+        </div>
+    </section>
+    <Cta />
+</SiteLayout>

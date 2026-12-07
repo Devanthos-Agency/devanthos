@@ -1,0 +1,192 @@
+/* Devanthos redesign — Tailwind entry for SiteLayout pages.
+   ponytail: separate from global.css on purpose; global.css carries shadcn theme + global `header` rules
+   that fight this design. Old pages keep Layout.astro + global.css. */
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+@font-face { font-family: 'Cocogoose'; src: url('/fonts/Cocogoose-Light.woff2') format('woff2'); font-weight: 300; font-display: swap; unicode-range: U+0000-0024, U+0026-002F, U+003A-10FFFF; /* demo font: digits and % are placeholder glyphs */ }
+@font-face { font-family: 'Cocogoose'; src: url('/fonts/Cocogoose-Semilight.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-0024, U+0026-002F, U+003A-10FFFF; /* demo font: digits and % are placeholder glyphs */ }
+@font-face { font-family: 'Cocogoose'; src: url('/fonts/Cocogoose-Regular.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0000-0024, U+0026-002F, U+003A-10FFFF; /* demo font: digits and % are placeholder glyphs */ }
+
+/* Dark context: any element inside (or being) `.inv`, unless inside `.light`. */
+@custom-variant inv (&:where(.inv, .inv *):not(:where(.light, .light *)));
+/* Site dark theme (`data-theme` on <html>, set by SiteLayout + ThemeToggle). */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+    --breakpoint-md: 47.5625rem; /* 761px */
+    --breakpoint-lg: 67.5625rem; /* 1081px */
+    --breakpoint-xl: 80.0625rem; /* 1281px */
+
+    --color-brand: #384d9c;
+    --color-brand-2: #6378ce;
+    --color-brand-tint: #eceffa;
+    --color-navy: #10162b;
+    --color-navy-2: #171f3a;
+    --color-ink: #111318;
+    --color-paper: #f7f8fc;
+    --color-muted: #6b7280;
+    --color-line: #e2e6ef;
+    --color-line-dark: rgb(255 255 255 / 0.09);
+    --color-ok: #2f9e6e;
+    --color-ink-2: #3a3f4c;
+    --color-ink-hover: #262a35;
+    --color-on-ink: #fff;
+    --color-surface: #fff; /* cards/panels; flips in dark. `bg-white` stays white in both themes */
+    --color-surface-2: #fbfbfd;
+    --color-line-strong: #c9cfdf;
+
+    --font-display: 'Cocogoose', 'IBM Plex Sans', system-ui, sans-serif;
+    --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+    /* design inherits body line-height (1.6) for small text; Tailwind defaults are tighter */
+    --text-xs--line-height: 1.6;
+    --text-sm--line-height: 1.6;
+    --text-base--line-height: 1.6;
+    --text-lg--line-height: 1.6;
+    --text-xl--line-height: 1.6;
+
+    --text-h3: clamp(1.375rem, 1.1rem + 0.9vw, 1.75rem);
+    --text-h2: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+    --text-h1: clamp(2.6rem, 1.4rem + 4.6vw, 5.6rem);
+    --text-mega: clamp(3.2rem, 1rem + 7.6vw, 8.6rem);
+
+    --spacing-section: clamp(88px, 6vw + 48px, 160px);
+    --spacing-gutter: clamp(20px, 3vw, 40px);
+
+    --shadow-1: 0 1px 2px rgba(16, 22, 43, 0.05), 0 4px 16px -6px rgba(16, 22, 43, 0.08);
+    --shadow-2: 0 2px 4px rgba(16, 22, 43, 0.04), 0 24px 48px -16px rgba(16, 22, 43, 0.18);
+    --shadow-3: 0 40px 80px -24px rgba(16, 22, 43, 0.32);
+
+    /* ponytail: shadcn token bridge so ui/*.tsx (BudgetForm, blog MDX) render on SiteLayout.
+       `muted` stays the design's text gray, so shadcn `bg-muted` reads dark — only 2 uses. */
+    --color-background: var(--color-surface);
+    --color-foreground: var(--color-ink);
+    --color-card: var(--color-surface);
+    --color-card-foreground: var(--color-ink);
+    --color-popover: var(--color-surface);
+    --color-popover-foreground: var(--color-ink);
+    --color-primary: var(--color-brand);
+    --color-primary-foreground: #fff;
+    --color-secondary: var(--color-brand-tint);
+    --color-secondary-foreground: var(--color-brand);
+    --color-muted-foreground: var(--color-muted);
+    --color-accent: var(--color-brand-tint);
+    --color-accent-foreground: var(--color-brand);
+    --color-destructive: #d64550;
+    --color-border: var(--color-line);
+    --color-input: var(--color-line);
+    --color-ring: var(--color-brand-2);
+
+    --ease-d: cubic-bezier(0.2, 0.7, 0.1, 1);
+    --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+
+    --animate-blink: blink 1.2s infinite var(--ease-io);
+    --animate-dash: dash 1.6s linear infinite;
+    --animate-msg-in: msg-in 520ms var(--ease-d) both;
+
+    @keyframes blink { 0%, 60%, 100% { opacity: 0.3; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+    @keyframes dash { to { stroke-dashoffset: -20; } }
+    @keyframes msg-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+}
+
+@layer base {
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body { @apply bg-paper text-ink font-sans text-base leading-[1.6] antialiased; text-rendering: optimizeLegibility; }
+    :focus-visible { outline: 2px solid var(--color-brand-2); outline-offset: 3px; border-radius: 2px; }
+    ::selection { background: var(--color-brand); color: #fff; }
+    body.menu-open { overflow: hidden; }
+    /* shadcn islands assume a default border color; scoped so design markup keeps currentColor semantics */
+    .shadcn *, .shadcn ::before, .shadcn ::after { border-color: var(--color-line); }
+    /* BudgetForm reads the raw shadcn vars (var(--primary) etc.) that global.css defines on :root */
+    .shadcn {
+        --background: var(--color-surface); --foreground: var(--color-ink); --card: var(--color-surface); --border: var(--color-line);
+        --primary: var(--color-brand); --primary-foreground: #fff; --muted-foreground: var(--color-muted);
+        --accent: var(--color-brand-tint); --destructive: #d64550; --font-cocogoose: var(--font-display);
+    }
+}
+
+/* ---------- dark theme (design/redesign styles.css) — same tokens, inverted. `data-theme` is set pre-paint in SiteLayout.
+   `.mock` marks client mockups (browser windows, phones, panels) and `.light` light cards: both keep the light palette in both themes. ---------- */
+[data-theme='dark'] {
+    color-scheme: dark;
+    --color-brand: #5b70c6;
+    --color-ink: #eef0f8;
+    --color-ink-2: #c3c9dc;
+    --color-on-ink: #0b0e18;
+    --color-ink-hover: #fff;
+    --color-paper: #0b0e18;
+    --color-surface: #121726;
+    --color-surface-2: #161c2e;
+    --color-muted: #9aa3c0;
+    --color-line: rgb(255 255 255 / 0.1);
+    --color-line-strong: rgb(255 255 255 / 0.24);
+    --color-brand-tint: rgb(99 120 206 / 0.16);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px -6px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 2px 4px rgba(0, 0, 0, 0.2), 0 24px 48px -16px rgba(0, 0, 0, 0.6);
+}
+[data-theme='dark'] :is(.light, .mock) {
+    --color-brand: #384d9c; --color-ink: #111318; --color-ink-2: #3a3f4c; --color-on-ink: #fff; --color-ink-hover: #262a35;
+    --color-paper: #f7f8fc; --color-surface: #fff; --color-surface-2: #fbfbfd; --color-muted: #6b7280;
+    --color-line: #e2e6ef; --color-line-strong: #c9cfdf; --color-brand-tint: #eceffa;
+    color: var(--color-ink);
+}
+
+/* ---------- design-system primitives (repeated in markup and in client scripts) ---------- */
+@utility wrap { width: 100%; max-width: calc(1320px + var(--spacing-gutter) * 2); margin-inline: auto; padding-inline: var(--spacing-gutter); }
+@utility display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; line-height: 1.02; }
+@utility idx { font: 500 var(--text-xs) / 1 var(--font-mono); color: var(--color-muted); letter-spacing: 0.06em; }
+@utility lead {
+    font-size: var(--text-lg); line-height: 1.6; color: var(--color-muted); max-width: 56ch;
+    &:where(.inv, .inv *):not(:where(.light, .light *)) { color: #aab2cf; }
+}
+@utility label-tag {
+    display: inline-flex; align-items: center; gap: 10px; color: var(--color-brand);
+    font: 500 var(--text-xs) / 1.2 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+    &::before { content: ''; width: 18px; height: 1px; background: currentColor; }
+    &:where(.inv, .inv *):not(:where(.light, .light *)) { color: var(--color-brand-2); }
+}
+@utility ulink {
+    display: inline-flex; align-items: center; gap: 8px; font-weight: 500; font-size: var(--text-sm); padding-bottom: 2px;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 320ms var(--ease-d);
+    &:hover { background-size: 100% 1px; }
+    & svg { width: 15px; height: 15px; transition: translate 320ms var(--ease-d); }
+    &:hover svg { translate: 3px 0; }
+}
+@utility chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 6px; white-space: nowrap;
+    border: 1px solid var(--color-line); background: var(--color-surface); font: 500 11px / 1 var(--font-mono); color: var(--color-ink-2);
+    & svg { width: 12px; height: 12px; }
+    &:where(.inv, .inv *):not(:where(.light, .light *)) { background: #18203b; border-color: var(--color-line-dark); color: #b7bfdc; }
+}
+@utility bubble { max-width: 82%; padding: 10px 13px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+@utility bubble-bot {
+    background: var(--color-paper); border: 1px solid var(--color-line); border-bottom-left-radius: 4px;
+    &:where(.inv, .inv *):not(:where(.light, .light *)) { background: #1b2340; border-color: var(--color-line-dark); color: #dfe3f3; }
+}
+@utility bubble-user { background: var(--color-brand); color: #fff; margin-left: auto; border-bottom-right-radius: 4px; }
+@utility typing {
+    display: inline-flex; gap: 4px; padding: 12px 14px; width: max-content;
+    & i { width: 6px; height: 6px; border-radius: 50%; background: #9aa3bd; animation: var(--animate-blink); }
+    & i:nth-child(2) { animation-delay: 0.15s; }
+    & i:nth-child(3) { animation-delay: 0.3s; }
+}
+@utility st { justify-self: start; font: 500 10px var(--font-mono); padding: 3px 6px; border-radius: 4px; background: var(--color-brand-tint); color: var(--color-brand); }
+@utility st-ok { background: #e3f4ec; color: #237a54; }
+@utility flow {stroke-dasharray: 4 6; animation: var(--animate-dash); }
+
+/* ---------- reveal motion (state toggled by IntersectionObserver in SiteLayout) ---------- */
+@layer components {
+    .rv { opacity: 0; translate: 0 24px; transition: opacity 640ms var(--ease-d), translate 960ms var(--ease-d); transition-delay: calc(var(--i, 0) * 70ms); }
+    .rv.in { opacity: 1; translate: none; }
+    .split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+    .split .w > span { display: inline-block; translate: 0 105%; transition: translate 960ms var(--ease-d); transition-delay: calc(var(--i) * 45ms + 80ms); }
+    .split.in .w > span { translate: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+    .rv, .split .w > span { opacity: 1; translate: none; }
+}

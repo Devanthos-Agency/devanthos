@@ -1,0 +1,144 @@
+---
+import CardGrain from '../CardGrain.astro';
+import ChatHead from '../ChatHead.astro';
+import Icon from '../Icon.astro';
+import Node from '../Node.astro';
+import SectionHead from '../SectionHead.astro';
+import Win from '../Win.astro';
+import MiniSite from './MiniSite.astro';
+import { i18n } from '@/i18n';
+
+const { t, l } = i18n(Astro.currentLocale);
+
+const CAPS = [
+    {
+        idx: t('A / DESARROLLO', 'A / DEVELOPMENT'),
+        title: t('Desarrollo web y software', 'Web & software development'),
+        text: t('Construimos soluciones digitales rápidas, escalables y diseñadas para acompañar el crecimiento de tu negocio.', 'We build fast, scalable digital solutions designed to keep pace with your business as it grows.'),
+        list: t(['Sitios web corporativos', 'Tiendas online', 'Aplicaciones web', 'Plataformas SaaS', 'Software a medida', 'Integraciones y APIs'], ['Corporate websites', 'Online stores', 'Web applications', 'SaaS platforms', 'Custom software', 'Integrations & APIs']),
+        link: [l('/desarrollo'), t('Explorar desarrollo web', 'Explore web development')],
+        stack: 'React · Astro · Node',
+    },
+    {
+        idx: t('B / INTELIGENCIA ARTIFICIAL', 'B / ARTIFICIAL INTELLIGENCE'),
+        title: t('Inteligencia artificial y chatbots', 'Artificial intelligence & chatbots'),
+        text: t('Automatizamos conversaciones y procesos mediante asistentes inteligentes que se adaptan a las necesidades de tu empresa.', 'We automate conversations and processes with smart assistants that adapt to your company’s needs.'),
+        list: t(['Chatbots con IA', 'Agentes conversacionales', 'Atención automatizada', 'Integración con WhatsApp', 'Automatización de procesos', 'Integración con tus sistemas'], ['AI chatbots', 'Conversational agents', 'Automated support', 'WhatsApp integration', 'Process automation', 'Integration with your systems']),
+        link: [l('/ia'), t('Explorar soluciones de IA', 'Explore AI solutions')],
+        stack: 'LLM · RAG · APIs',
+    },
+];
+const BARS = [38, 52, 44, 70, 58, 86, 64];
+const FLOW = [
+    ['wa', t('Mensaje entrante', 'Incoming message'), 'whatsapp'],
+    ['spark', t('Agente IA', 'AI agent'), t('entiende y responde', 'understands and replies')],
+    ['db', 'CRM', t('registra el contacto', 'logs the contact')],
+    ['users', t('Tu equipo', 'Your team'), t('recibe el caso', 'gets the case')],
+] as const;
+---
+
+<section class="bg-surface py-section" id="servicios">
+    <div class="wrap">
+        <SectionHead
+            label={t('02 — Especialidades', '02 — Specialties')}
+            title={t('Dos especialidades. Infinitas posibilidades.', 'Two specialties. Endless possibilities.')}
+            lead={t('Dos áreas complementarias con la misma importancia: lo que tus clientes ven y lo que trabaja por vos detrás.', 'Two complementary areas of equal weight: what your customers see, and what works for you behind the scenes.')}
+        />
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {
+                CAPS.map((c, k) => (
+                    <article
+                        class="group rv relative isolate flex flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[opacity,translate,border-color] hover:border-line-strong"
+                        style={`--i:${k}`}>
+                        <div class="grid gap-4 px-6 pt-8 pb-6 md:px-12 md:pt-12 md:pb-8">
+                            <span class="idx">{c.idx}</span>
+                            <h3 class="font-display text-[clamp(1.6rem,1.2rem+1vw,2.1rem)] leading-[1.15] tracking-[-0.01em]">{c.title}</h3>
+                            <p class="text-muted">{c.text}</p>
+                            <ul class="mt-3 grid grid-cols-1 gap-x-6 border-t border-line md:grid-cols-2">
+                                {c.list.map((x, i) => (
+                                    <li class="flex items-center gap-2.5 border-b border-line py-[11px] text-sm">
+                                        <span class="idx w-[22px]">0{i + 1}</span>
+                                        {x}
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {k === 0 ? (
+                            <div
+                                class="relative mx-3 min-h-[300px] flex-1 overflow-hidden rounded-t-xl bg-linear-to-b from-[#eef1fa] to-[#e3e8f6] md:mx-6 md:min-h-[340px]"
+                                aria-hidden="true">
+                                <Win
+                                    url={t('tienda.tuempresa.com', 'shop.yourcompany.com')}
+                                    class="absolute top-6 left-[6%] w-[88%] transition-[translate] duration-960 ease-d group-hover:-translate-y-1.5 md:top-9 md:left-[7%] md:w-[78%]">
+                                    <MiniSite name="Atelier" title={t('Nueva colección.', 'New collection.')} text={t('Envíos a todo el país.', 'Nationwide shipping.')} cta={t('Ver productos', 'Shop now')} shop />
+                                </Win>
+                                <div class="mock absolute top-[150px] right-[5%] grid w-[60%] gap-2.5 rounded-xl border border-line bg-surface p-3.5 text-xs shadow-2 transition-[translate] duration-960 ease-d group-hover:translate-x-[-6px] group-hover:translate-y-[-14px] md:top-[120px] md:w-[42%]">
+                                    <div class="flex items-center justify-between">
+                                        <b class="font-medium">{t('Pedidos', 'Orders')}</b>
+                                        <span class="chip">
+                                            <span class="size-1.5 rounded-full bg-ok" />
+                                            {t('Hoy', 'Today')}
+                                        </span>
+                                    </div>
+                                    <div class="flex h-[70px] items-end gap-1.5">
+                                        {BARS.map((h, i) => (
+                                            <i class:list={['flex-1 rounded-t-[3px]', i === 5 ? 'bg-brand' : 'bg-brand-tint']} style={`height:${h}%`} />
+                                        ))}
+                                    </div>
+                                    <div class="grid gap-1.5 text-ink-2">
+                                        <div class="flex items-center justify-between border-t border-line py-1.5">
+                                            <span>#1042 · {t('Envío', 'Delivery')}</span>
+                                            <span class="st st-ok">{t('Pagado', 'Paid')}</span>
+                                        </div>
+                                        <div class="flex items-center justify-between border-t border-line py-1.5">
+                                            <span>#1041 · {t('Retiro', 'Pickup')}</span>
+                                            <span class="st">{t('Preparando', 'Preparing')}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ) : (
+                            <div
+                                class="inv relative mx-3 min-h-[300px] flex-1 overflow-hidden rounded-t-xl bg-navy md:mx-6 md:min-h-[340px]"
+                                aria-hidden="true">
+                                <Win class="absolute top-6 left-[6%] w-[88%] md:top-[34px] md:w-[54%]">
+                                    <ChatHead name={t('Asistente · WhatsApp', 'Assistant · WhatsApp')} status={t('Respondiendo', 'Replying')} />
+                                    <div class="flex flex-col gap-2 p-3.5">
+                                        <div class="bubble bubble-user">{t('¿Hacen envíos a Mendoza?', 'Do you ship to Denver?')}</div>
+                                        <div class="bubble bubble-bot">
+                                            {t('Sí, enviamos a todo el país. A Mendoza llega en 3 a 5 días hábiles. ¿Querés que te pase el costo según tu código postal?', 'Yes, we ship nationwide. Denver takes 3 to 5 business days. Want me to quote the cost for your zip code?')}
+                                        </div>
+                                        <div class="bubble bubble-bot typing">
+                                            <i />
+                                            <i />
+                                            <i />
+                                        </div>
+                                    </div>
+                                </Win>
+                                <div class="absolute top-10 right-[6%] grid w-[34%] gap-[22px] max-md:hidden">
+                                    {FLOW.map(([icn, t, s]) => (
+                                        <Node
+                                            icon={icn}
+                                            title={t}
+                                            sub={s}
+                                            class="relative not-last:after:absolute not-last:after:top-full not-last:after:left-[23px] not-last:after:h-[22px] not-last:after:border-l not-last:after:border-dashed not-last:after:border-[rgba(166,179,234,0.45)] not-last:after:content-['']"
+                                        />
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        <div class="relative z-2 flex items-center justify-between gap-4 border-t border-line bg-surface px-6 py-4 md:px-12 md:py-6">
+                            <a href={c.link[0]} class="ulink">
+                                {c.link[1]} <Icon name="arrow" />
+                            </a>
+                            <span class="idx">{c.stack}</span>
+                        </div>
+                        <CardGrain />
+                    </article>
+                ))
+            }
+        </div>
+    </div>
+</section>
