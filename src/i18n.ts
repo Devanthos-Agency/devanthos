@@ -61,6 +61,10 @@ export function toEs(path: string) {
     return '/' + segs.map((s) => REV[first][s] ?? s).join('/');
 }
 
+/** Spanish paths kept out of the index (noindex + not in sitemap) until they have real content. */
+export const NOINDEX = ['/comunidad', '/recursos/tutoriales', '/sistema'];
+export const isNoindex = (pathname: string) => NOINDEX.includes(toEs(pathname.replace(/\/$/, '') || '/'));
+
 /** URL of the current page in every locale (blog posts override with their own translations). */
 export const alternates = (pathname: string): Record<Lang, string> => {
     const es = toEs(pathname.replace(/\/$/, '') || '/');
