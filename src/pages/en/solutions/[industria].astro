@@ -1,0 +1,11 @@
+---
+import Page from '../../soluciones/[industria].astro';
+import { INDUSTRIES } from '@/data/industries';
+import { localize } from '@/i18n';
+
+export function getStaticPaths() {
+    return INDUSTRIES.en.map((i) => ({ params: { industria: localize(`/${i.slug}`, 'en').slice(4) } }));
+}
+---
+
+<Page />
