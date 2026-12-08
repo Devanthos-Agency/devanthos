@@ -1,0 +1,26 @@
+---
+// Fake browser window (traffic lights + address bar) around a project screenshot.
+interface Props {
+    src: string;
+    url: string;
+    alt: string;
+    eager?: boolean;
+    class?: string;
+}
+const { src, url, alt, eager, class: cls } = Astro.props;
+const host = new URL(url).hostname.replace(/^www\./, '');
+---
+
+<div class:list={['overflow-hidden rounded-[10px] bg-white shadow-[0_24px_60px_-20px_rgb(0_0_0/0.4),0_0_0_1px_rgb(0_0_0/0.06)]', cls]}>
+    <div class="flex items-center gap-3 border-b border-black/6 bg-[#f3f3f5] px-3 py-[7px]" aria-hidden="true">
+        <div class="flex gap-1.5 [&>i]:size-2.5 [&>i]:rounded-full">
+            <i class="bg-[#ff5f57]"></i><i class="bg-[#febc2e]"></i><i class="bg-[#28c840]"></i>
+        </div>
+        <div class="mx-auto flex max-w-[60%] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-white px-3 py-[3px] font-mono text-[11px] text-[#55575e] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]">
+            <svg viewBox="0 0 16 16" class="size-2.5 flex-none" fill="currentColor"><path d="M8 1a3.5 3.5 0 0 0-3.5 3.5V7H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-.5V4.5A3.5 3.5 0 0 0 8 1Zm2 6H6V4.5a2 2 0 1 1 4 0V7Z" /></svg>
+            <span class="truncate">{host}</span>
+        </div>
+        <div class="w-[42px]"></div>
+    </div>
+    <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} width="1600" height="759" class="block w-full" />
+</div>

@@ -41,9 +41,9 @@ const LAYOUT = ['md:col-span-7', 'md:col-span-5 md:mt-24', 'md:col-[3/span_8]'];
             <div class="grid grid-cols-1 gap-x-6 gap-y-16 md:grid-cols-12">
                 {
                     projects.map((p, i) => (
-                        <a href={l(`/proyectos/${p.slug}`)} class:list={['group rv grid content-start gap-4', LAYOUT[i % 3]]} data-cat={p.cat}>
+                        <a href={l(`/proyectos/${p.slug}`)} class:list={['group rv grid min-w-0 content-start gap-4', LAYOUT[i % 3]]} data-cat={p.cat}>
                             <ProjectMedia p={p} i={i} class={i % 3 === 2 ? 'aspect-[16/8.5]' : 'aspect-[4/3]'} />
-                            <div class="flex items-baseline justify-between gap-4">
+                            <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                                 <h3 class="font-display text-[1.6rem] tracking-[-0.02em]">{p.name}</h3>
                                 <span class="idx text-right">{p.ind}</span>
                             </div>

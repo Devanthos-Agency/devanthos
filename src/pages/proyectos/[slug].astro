@@ -6,6 +6,7 @@ import Principles from '@/components/site/Principles.astro';
 import Btn from '@/components/site/Btn.astro';
 import Icon from '@/components/site/Icon.astro';
 import Cta from '@/components/site/Cta.astro';
+import BrowserFrame from '@/components/site/BrowserFrame.astro';
 import { PROJECTS, projectImg } from '@/data/site';
 import { i18n } from '@/i18n';
 
@@ -40,8 +41,8 @@ const where = p.loc !== '—' ? { es: ` ubicado en ${p.loc}`, en: ` based in ${p
 
     <section>
         <div class="wrap">
-            <div class="rv aspect-[16/8] overflow-hidden rounded-2xl" style={`background:${p.c}`}>
-                <img src={projectImg(p)} alt={{ es: `Sitio web de ${p.name}`, en: `${p.name} website`, pt: `Site de ${p.name}` }[lang]} class="size-full object-cover" />
+            <div class="rv grid place-items-center overflow-hidden rounded-2xl px-[5%] py-[4%]" style={`background:${p.c}`}>
+                <BrowserFrame src={projectImg(p)} url={p.url} alt={{ es: `Sitio web de ${p.name}`, en: `${p.name} website`, pt: `Site de ${p.name}` }[lang]} eager class="w-full" />
             </div>
         </div>
     </section>
@@ -50,7 +51,10 @@ const where = p.loc !== '—' ? { es: ` ubicado en ${p.loc}`, en: ` based in ${p
         <div class="wrap grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-6">
             <aside class="rv self-start lg:sticky lg:top-[100px] lg:col-span-3">
                 <MetaRows p={p} />
-                <div class="mt-6"><Btn href={l('/contacto')} sm arrow>{t('Quiero algo similar', 'I want something similar')}</Btn></div>
+                <div class="mt-6 flex flex-wrap gap-3">
+                    <Btn href={l('/contacto')} sm arrow>{t('Quiero algo similar', 'I want something similar')}</Btn>
+                    <Btn href={p.url} target="_blank" rel="noopener" variant="ghost" sm>{t('Visitar sitio', 'Visit site')}</Btn>
+                </div>
             </aside>
             <div class="grid gap-16 lg:col-[5/span_7]">
                 <section class="rv grid gap-4">

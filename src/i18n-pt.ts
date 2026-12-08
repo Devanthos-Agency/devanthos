@@ -881,6 +881,7 @@ export const PT: Record<string, string> = {
     "Quedan pocas unidades.": "Restam poucas unidades.",
     "Quién escribe.": "Quem escreve.",
     "Quiero algo similar": "Quero algo parecido",
+    "Visitar sitio": "Visitar site",
     "Quiero un asistente": "Quero um assistente",
     "Quincenal": "Quinzenal",
     "Radios": "Raios",
