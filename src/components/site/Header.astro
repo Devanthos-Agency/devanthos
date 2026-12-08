@@ -123,7 +123,7 @@ const active = "text-ink after:absolute after:inset-x-3.5 after:bottom-1 after:h
 <nav
     id="mnav"
     aria-label={t('Menú móvil', 'Mobile menu')}
-    class="invisible fixed inset-x-0 top-[72px] bottom-0 z-49 flex flex-col overflow-y-auto bg-paper px-gutter pt-6 pb-8 transition-[clip-path,visibility] duration-640 ease-io [clip-path:inset(0_0_100%_0)] in-[.menu-open]:visible in-[.menu-open]:[clip-path:inset(0)] lg:hidden">
+    class="invisible fixed inset-x-0 top-[72px] h-[calc(100dvh-72px)] z-49 flex flex-col overflow-y-auto overscroll-contain bg-paper px-gutter pt-6 pb-[calc(2rem+env(safe-area-inset-bottom))] transition-[clip-path,visibility] duration-640 ease-io [clip-path:inset(0_0_100%_0)] in-[.menu-open]:visible in-[.menu-open]:[clip-path:inset(0)] lg:hidden">
     {
         MOBILE.map(([tt, h, s], i) => (
             <a
