@@ -73,7 +73,7 @@ const SOCIAL = [
             {
                 COLS.map(([h, links], i) => (
                     <div class:list={['grid content-start gap-3 text-sm md:col-span-3 lg:col-span-2', i === 0 && 'lg:col-start-5']}>
-                        <h4 class="mb-1 font-mono text-xs font-medium tracking-[0.08em] text-[#6f7aa3] uppercase">{h}</h4>
+                        <p class="mb-1 font-mono text-xs font-medium tracking-[0.08em] text-[#7e89b3] uppercase">{h}</p>
                         {links.map(([tt, href]) => (
                             <a href={l(href)} class="w-fit transition-colors duration-160 hover:text-white">
                                 {tt}

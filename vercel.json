@@ -4,6 +4,10 @@
     "redirects": [
         { "source": "/ia-emprendedores(/?)", "destination": "/ia", "permanent": true },
 
+        { "source": "/proyectos/trenza-matrimonios(/?)", "destination": "/proyectos/trenza", "permanent": true },
+        { "source": "/en/projects/trenza-matrimonios(/?)", "destination": "/en/projects/trenza", "permanent": true },
+        { "source": "/pt/projetos/trenza-matrimonios(/?)", "destination": "/pt/projetos/trenza", "permanent": true },
+
         { "source": "/servicios(/?)", "destination": "/#servicios", "permanent": true },
         { "source": "/servicios/desarrollo-web-y-mobile(/?)", "destination": "/desarrollo", "permanent": true },
         { "source": "/servicios/chatbots-inteligentes(/?)", "destination": "/ia", "permanent": true },
