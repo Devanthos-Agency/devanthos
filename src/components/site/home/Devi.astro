@@ -12,7 +12,7 @@ const { lang, t, l } = i18n(Astro.currentLocale);
 const threads = THREADS[lang];
 
 const side = 'flex items-center gap-2.5 rounded-md p-2 text-[#9ea7c6] transition-colors duration-160 hover:bg-[#1c2547] hover:text-white [&_svg]:size-[15px]';
-const h5 = 'mb-2 font-mono text-[10px] font-medium tracking-[0.08em] text-[#6f7aa3] uppercase';
+const h5 = 'mb-2 font-mono text-[10px] font-medium tracking-[0.08em] text-[#7e89b3] uppercase';
 const SIDE = [
     ['spark', t('Agentes', 'Agents')],
     ['msg', t('Canales', 'Channels')],
@@ -66,7 +66,7 @@ const SPARK = 'M0 40 L28 32 L57 35 L85 22 L114 26 L142 14 L171 18 L200 8';
                     class="inline-flex items-center gap-2 rounded-md border border-dashed border-[rgba(166,179,234,0.4)] px-2.5 py-1.5 font-mono text-[10.5px] font-medium tracking-[0.06em] text-[#a8b3e0] uppercase [&_svg]:size-3.5"
                     ><Icon name="info" /> {t('Vista previa de diseño · interfaz conceptual', 'Design preview · concept interface')}</span
                 >
-                <span class="idx text-[#6f7aa3]!">{t('devi.one / bandeja', 'devi.one / inbox')}</span>
+                <span class="idx text-[#7e89b3]!">{t('devi.one / bandeja', 'devi.one / inbox')}</span>
             </div>
             <Win url="app.devi.one">
                 <div
@@ -158,7 +158,7 @@ const SPARK = 'M0 40 L28 32 L57 35 L85 22 L114 26 L142 14 L171 18 L200 8';
 
                     <aside class="hidden flex-col gap-4 overflow-hidden border-l border-line-dark p-3.5 xl:flex">
                         <div>
-                            <h5 class={h5}>{t('Agente', 'Agent')}</h5>
+                            <p class={h5}>{t('Agente', 'Agent')}</p>
                             <div class="grid gap-1.5">
                                 {
                                     [
@@ -181,7 +181,7 @@ const SPARK = 'M0 40 L28 32 L57 35 L85 22 L114 26 L142 14 L171 18 L200 8';
                             </div>
                         </div>
                         <div>
-                            <h5 class={h5}>{t('Conocimiento', 'Knowledge')}</h5>
+                            <p class={h5}>{t('Conocimiento', 'Knowledge')}</p>
                             <div class="grid gap-1.5">
                                 {
                                     [
@@ -197,12 +197,12 @@ const SPARK = 'M0 40 L28 32 L57 35 L85 22 L114 26 L142 14 L171 18 L200 8';
                             </div>
                         </div>
                         <div>
-                            <h5 class={h5}>{t('Actividad · 7 días', 'Activity · 7 days')}</h5>
+                            <p class={h5}>{t('Actividad · 7 días', 'Activity · 7 days')}</p>
                             <svg class="h-12 w-full" viewBox="0 0 200 48" preserveAspectRatio="none">
                                 <path d={SPARK} fill="none" stroke="#6378CE" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
                                 <path d={`${SPARK} V48 H0Z`} fill="rgba(99,120,206,.12)"></path>
                             </svg>
-                            <small class="idx text-[#6f7aa3]!">{t('Datos ilustrativos', 'Illustrative data')}</small>
+                            <small class="idx text-[#7e89b3]!">{t('Datos ilustrativos', 'Illustrative data')}</small>
                         </div>
                     </aside>
                 </div>
@@ -237,7 +237,7 @@ const SPARK = 'M0 40 L28 32 L57 35 L85 22 L114 26 L142 14 L171 18 L200 8';
                 ))
             }
         </div>
-        <p class="idx rv mt-7 text-[#6f7aa3]!">
+        <p class="idx rv mt-7 text-[#7e89b3]!">
             {t('Las pantallas muestran una vista conceptual del producto. Consultanos por las funcionalidades disponibles hoy.', 'Screens show a concept view of the product. Ask us about the features available today.')}
         </p>
     </div>

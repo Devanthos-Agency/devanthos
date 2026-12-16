@@ -29,10 +29,16 @@ const alts: Partial<Record<Lang, string>> = alt ?? alternates(Astro.url.pathname
         <SEO title={title} description={description} image={image} alts={alts} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <!-- non-render-blocking: display=swap already shows fallback text first -->
         <link
             href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
             rel="stylesheet"
+            media="print"
+            onload="this.media='all'"
         />
+        <noscript
+            ><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" /></noscript
+        >
     </head>
     <body>
         <a
@@ -43,6 +49,10 @@ const alts: Partial<Record<Lang, string>> = alt ?? alternates(Astro.url.pathname
         <main id="main" tabindex="-1" class="outline-none">
             <slot />
         </main>
+        <!-- reveal above-the-fold content now, without waiting for the module bundle (hero text is the LCP element) -->
+        <script is:inline>
+            document.querySelectorAll('#main .rv, #main .split').forEach((el) => el.getBoundingClientRect().top < innerHeight && el.classList.add('in'));
+        </script>
         <Footer />
 
         <script>
@@ -65,7 +75,7 @@ const alts: Partial<Record<Lang, string>> = alt ?? alternates(Astro.url.pathname
                     }),
                 { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
             );
-            document.querySelectorAll('#main .rv, #main .split').forEach((el) => io.observe(el));
+            document.querySelectorAll('#main .rv:not(.in), #main .split:not(.in)').forEach((el) => io.observe(el));
 
             /* FAQ accordion */
             document.querySelectorAll<HTMLButtonElement>('.qa > button').forEach((b) =>
