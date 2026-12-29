@@ -41,7 +41,7 @@ const where = p.loc !== '—' ? { es: ` ubicado en ${p.loc}`, en: ` based in ${p
 
     <section>
         <div class="wrap">
-            <div class="rv grid place-items-center overflow-hidden rounded-2xl px-[5%] py-[4%]" style={`background:${p.c}`}>
+            <div data-vt-hero class="rv grid place-items-center overflow-hidden rounded-2xl px-[5%] py-[4%]" style={`background:${p.c}`}>
                 <BrowserFrame src={projectImg(p)} url={p.url} alt={{ es: `Sitio web de ${p.name}`, en: `${p.name} website`, pt: `Site de ${p.name}` }[lang]} eager class="w-full" />
             </div>
         </div>

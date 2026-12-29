@@ -190,3 +190,65 @@
     *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
     .rv, .split .w > span { opacity: 1; translate: none; }
 }
+
+/* ---------- view transitions ----------
+   Page change: the logo's chevron sweeps the screen (">" forward, "<" on back). Old and new page are clipped along the same
+   edge, the new one late; the gap between them shows three chevrons, brand to lightest, each 60ms behind the previous one. Project/post images morph on top (`shared`,
+   named by the head script in SiteLayout). Scoped to the `page` type so the ThemeToggle's own transition is untouched. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; types: page; }
+}
+html:active-view-transition-type(page) #nav { view-transition-name: nav; }
+html:active-view-transition-type(page) .chev-2 { view-transition-name: chev-2; }
+html:active-view-transition-type(page) .chev-3 { view-transition-name: chev-3; }
+html[data-vt-filter] #nav { view-transition-name: nav; }
+html[data-vt-filter] [data-cat] { view-transition-name: match-element; view-transition-class: card; }
+
+html:active-view-transition-type(page)::view-transition { --d: 32vh; background: #384d9c; pointer-events: none; }
+html:active-view-transition-type(page)::view-transition-old(root),
+html:active-view-transition-type(page)::view-transition-new(root) { mix-blend-mode: normal; animation: 720ms var(--ease-io) both; }
+html:active-view-transition-type(page)::view-transition-old(root) { animation-name: chevron-out; }
+html:active-view-transition-type(page)::view-transition-new(root) { animation-name: chevron-in; animation-delay: 180ms; }
+html:active-view-transition-type(back)::view-transition-old(root) { animation-name: chevron-out-back; }
+html:active-view-transition-type(back)::view-transition-new(root) { animation-name: chevron-in-back; }
+
+/* below the root group: visible only through the gap between old and new page */
+::view-transition-group(chev-2),
+::view-transition-group(chev-3) { z-index: -1; inset: 0; width: 100%; height: 100%; transform: none; animation: chevron-in 720ms var(--ease-io) both; }
+::view-transition-group(chev-2) { background: #6378ce; animation-delay: 60ms; }
+::view-transition-group(chev-3) { background: #b3bff0; animation-delay: 120ms; }
+::view-transition-image-pair(chev-2),
+::view-transition-image-pair(chev-3) { display: none; }
+html:active-view-transition-type(back)::view-transition-group(chev-2),
+html:active-view-transition-type(back)::view-transition-group(chev-3) { animation-name: chevron-in-back; }
+
+::view-transition-group(nav) { z-index: 2; }
+::view-transition-group(shared) { z-index: 1; animation-duration: 900ms; animation-timing-function: var(--ease-io); }
+::view-transition-image-pair(shared) { overflow: clip; border-radius: 16px; }
+::view-transition-old(shared),
+::view-transition-new(shared) { height: 100%; object-fit: cover; animation-duration: 200ms; animation-delay: 80ms; /* short crossfade: the two crops differ, a long one ghosts */ }
+/* no counterpart on the other page: get out of the way */
+::view-transition-old(shared):only-child,
+::view-transition-new(shared):only-child { animation-duration: 240ms; }
+
+::view-transition-group(.card) { animation-duration: 560ms; animation-timing-function: var(--ease-d); }
+::view-transition-old(.card):only-child { animation: card-out 260ms var(--ease-io) both; }
+::view-transition-new(.card):only-child { animation: card-out 420ms 120ms var(--ease-io) reverse both; }
+
+@keyframes chevron-out {
+    from { clip-path: polygon(calc(0% - var(--d)) 0, calc(100% + var(--d)) 0, calc(100% + var(--d)) 100%, calc(0% - var(--d)) 100%, 0 50%); }
+    to { clip-path: polygon(100% 0, calc(200% + var(--d)) 0, calc(200% + var(--d)) 100%, 100% 100%, calc(100% + var(--d)) 50%); }
+}
+@keyframes chevron-in {
+    from { clip-path: polygon(calc(-100% - var(--d)) 0, calc(0% - var(--d)) 0, 0 50%, calc(0% - var(--d)) 100%, calc(-100% - var(--d)) 100%); }
+    to { clip-path: polygon(calc(0% - var(--d)) 0, 100% 0, calc(100% + var(--d)) 50%, 100% 100%, calc(0% - var(--d)) 100%); }
+}
+@keyframes chevron-out-back {
+    from { clip-path: polygon(calc(100% + var(--d)) 0, calc(0% - var(--d)) 0, calc(0% - var(--d)) 100%, calc(100% + var(--d)) 100%, 100% 50%); }
+    to { clip-path: polygon(0 0, calc(-100% - var(--d)) 0, calc(-100% - var(--d)) 100%, 0 100%, calc(0% - var(--d)) 50%); }
+}
+@keyframes chevron-in-back {
+    from { clip-path: polygon(calc(200% + var(--d)) 0, calc(100% + var(--d)) 0, 100% 50%, calc(100% + var(--d)) 100%, calc(200% + var(--d)) 100%); }
+    to { clip-path: polygon(calc(100% + var(--d)) 0, 0 0, calc(0% - var(--d)) 50%, 0 100%, calc(100% + var(--d)) 100%); }
+}
+@keyframes card-out { to { opacity: 0; scale: 0.92; } }
