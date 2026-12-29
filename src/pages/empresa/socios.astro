@@ -2,130 +2,274 @@
 import SiteLayout from '@/layouts/SiteLayout.astro';
 import PageHero from '@/components/site/PageHero.astro';
 import SectionHead from '@/components/site/SectionHead.astro';
-import CapsGrid from '@/components/site/CapsGrid.astro';
+import Packages, { type Pkg } from '@/components/site/Packages.astro';
 import Process from '@/components/site/Process.astro';
-import Results from '@/components/site/Results.astro';
-import Principles from '@/components/site/Principles.astro';
+import Faq from '@/components/site/Faq.astro';
 import Btn from '@/components/site/Btn.astro';
-import Cta from '@/components/site/Cta.astro';
-import type { IconName } from '@/data/site';
+import { WA } from '@/data/site';
+import { field, lbl, input, err } from '@/lib/form-classes';
 import { i18n } from '@/i18n';
 
-const { t, l } = i18n(Astro.currentLocale);
+const { lang, t, l } = i18n(Astro.currentLocale);
 
-// ponytail: the old page's "current partners" list (placeholder companies with emoji logos) was dropped;
-// add real partners here when there are some.
-const TIERS: [IconName, string, string, string[]][] = [
-    [
-        'code',
-        t('Partner tecnológico', 'Technology partner'),
-        t('Colaboración en proyectos de desarrollo.', 'Collaboration on development projects.'),
-        t(
-            ['Acceso a APIs exclusivas', 'Soporte técnico prioritario', 'Documentación avanzada', 'Beta testing de nuevas funcionalidades'],
-            ['Access to exclusive APIs', 'Priority technical support', 'Advanced documentation', 'Beta testing of new features']
+const APPLY = t('Quiero ser partner', 'Become a partner');
+const BRONZE = t('Bronce', 'Bronze');
+const SILVER = t('Plata', 'Silver');
+const GOLD = t('Oro', 'Gold');
+
+const tier = { per: t('de descuento', 'discount'), href: '#solicitud', cta: APPLY };
+const TIERS: Pkg[] = [
+    {
+        ...tier,
+        name: BRONZE,
+        tier: 'bronze',
+        price: '5%',
+        desc: t('Para agencias que empiezan a trabajar con nosotros.', 'For agencies starting to work with us.'),
+        features: t(['Canal de soporte directo', 'Precios de partner en todo el catálogo'], ['Direct support channel', 'Partner pricing across the whole catalog']),
+        note: t('Anticipo: 50% (estándar)', 'Upfront payment: 50% (standard)'),
+    },
+    {
+        ...tier,
+        name: SILVER,
+        tier: 'silver',
+        price: '10%',
+        desc: t('Para agencias con proyectos recurrentes.', 'For agencies with recurring projects.'),
+        features: t(
+            ['Soporte prioritario: respuesta en 24 h', 'Entregables white-label', 'Anticipo reducido'],
+            ['Priority support: reply within 24 h', 'White-label deliverables', 'Reduced upfront payment']
         ),
-    ],
-    [
-        'trend',
-        t('Partner comercial', 'Reseller partner'),
-        t('Reventa y distribución de soluciones.', 'Resale and distribution of solutions.'),
-        t(
-            ['Márgenes competitivos', 'Material de marketing', 'Capacitación comercial', 'Portal de partners dedicado'],
-            ['Competitive margins', 'Marketing materials', 'Sales training', 'Dedicated partner portal']
+        note: t('Anticipo: 40%', 'Upfront payment: 40%'),
+    },
+    {
+        ...tier,
+        name: GOLD,
+        tier: 'gold',
+        price: '15%',
+        desc: t('Para partners estratégicos.', 'For strategic partners.'),
+        features: t(
+            ['Soporte prioritario: respuesta en 4 h', 'Entregables white-label', 'Co-marketing en devanthos.com', 'Anticipo reducido'],
+            ['Priority support: reply within 4 h', 'White-label deliverables', 'Co-marketing on devanthos.com', 'Reduced upfront payment']
         ),
-    ],
-    [
-        'handshake',
-        t('Partner estratégico', 'Strategic partner'),
-        t('Alianzas a largo plazo y co-desarrollo.', 'Long-term alliances and co-development.'),
-        t(
-            ['Desarrollo conjunto de productos', 'Roadmap compartido', 'Soporte ejecutivo directo', 'Eventos exclusivos'],
-            ['Joint product development', 'Shared roadmap', 'Direct executive support', 'Exclusive events']
-        ),
-    ],
+        note: t('Anticipo: 30%', 'Upfront payment: 30%'),
+    },
+];
+
+// [tier, discount, final price, upfront payment, upfront %] for a USD 1,000 list price
+const EXAMPLE = [
+    [BRONZE, '5%', 'USD 950', 'USD 475', '50%'],
+    [SILVER, '10%', 'USD 900', 'USD 360', '40%'],
+    [GOLD, '15%', 'USD 850', 'USD 255', '30%'],
 ];
 
 const STEPS: [string, string, string[]][] = [
-    [t('Solicitud inicial', 'Initial application'), t('Nos contás quién sos y qué tipo de alianza buscás.', "Tell us who you are and what kind of partnership you're looking for."), []],
-    [t('Evaluación', 'Evaluation'), t('Revisamos tu propuesta y capacidades.', 'We review your proposal and capabilities.'), []],
-    [t('Negociación', 'Negotiation'), t('Definimos términos y condiciones.', 'We define terms and conditions.'), []],
-    ['Onboarding', t('Integración y capacitación inicial.', 'Integration and initial training.'), []],
+    [t('Enviás la solicitud', 'You apply'), t('Completás el formulario con los datos de tu agencia.', "Fill in the form with your agency's details."), []],
+    [t('Te asignamos un nivel', 'We assign your tier'), t('Revisamos la solicitud y definimos si empezás en Bronce, Plata u Oro.', 'We review your application and decide whether you start at Bronze, Silver or Gold.'), []],
+    [t('Pedís presupuestos', 'You request quotes'), t('Cada presupuesto llega con tu descuento ya aplicado.', 'Every quote arrives with your discount already applied.'), []],
+    [t('Firmás y seguís el proyecto', 'You sign and follow the project'), t('Firmás el contrato, pagás el anticipo y ves el avance desde la plataforma.', 'Sign the contract, make the upfront payment and track progress on the platform.'), []],
 ];
 
-const REQUIREMENTS: [string, string][] = [
-    [t('Experiencia técnica', 'Technical experience'), t('Mínimo 3 años en desarrollo de software.', 'At least 3 years in software development.')],
-    [t('Capacidad de entrega', 'Delivery capacity'), t('Equipo dedicado y procesos establecidos.', 'Dedicated team and established processes.')],
-    [t('Referencias comerciales', 'Business references'), t('Casos de éxito y clientes satisfechos.', 'Success stories and satisfied clients.')],
-    [t('Alineación estratégica', 'Strategic alignment'), t('Visión compartida y valores compatibles.', 'Shared vision and compatible values.')],
-];
-
-const BENEFITS = t(
-    ['Acceso a nuevos mercados', 'Tecnología de vanguardia', 'Soporte técnico especializado', 'Programas de capacitación', 'Co-marketing estratégico', 'Revenue sharing competitivo'],
-    ['Access to new markets', 'Cutting-edge technology', 'Specialized technical support', 'Training programs', 'Strategic co-marketing', 'Competitive revenue sharing']
+const FAQ: [string, string][] = t(
+    [
+        ['¿Quién puede ser partner?', 'Agencias de marketing, diseño o publicidad que venden proyectos digitales y necesitan un equipo que los desarrolle. El programa no es para particulares.'],
+        ['¿Cómo se define mi nivel?', 'Lo asigna Devanthos: no se compra ni se activa solo. Bronce es para agencias que empiezan a trabajar con nosotros, Plata para las que tienen proyectos recurrentes y Oro para partners estratégicos.'],
+        ['¿Sobre qué se aplica el descuento?', 'Sobre el precio de lista, en todo el catálogo. Se aplica automáticamente en cada presupuesto: no tenés que pedirlo.'],
+        ['¿Qué significa white-label?', 'Que recibís los entregables sin marca Devanthos, para presentarlos como propios. Está incluido en Plata y Oro.'],
+        ['¿Cuándo se paga el anticipo?', 'Después de firmar el contrato y para empezar el proyecto. Es el 50% en Bronce, el 40% en Plata y el 30% en Oro. El resto es el saldo.'],
+    ],
+    [
+        ['Who can become a partner?', 'Marketing, design or advertising agencies that sell digital projects and need a team to build them. The program is not for individuals.'],
+        ['How is my tier decided?', "Devanthos assigns it: it can't be bought and doesn't activate on its own. Bronze is for agencies starting to work with us, Silver for those with recurring projects and Gold for strategic partners."],
+        ['What does the discount apply to?', "To the list price, across the whole catalog. It is applied automatically to every quote: you don't need to ask for it."],
+        ['What does white-label mean?', 'You receive the deliverables without Devanthos branding, so you can present them as your own. It is included in Silver and Gold.'],
+        ['When is the upfront payment due?', 'After signing the contract, to start the project. It is 50% in Bronze, 40% in Silver and 30% in Gold. The rest is the balance.'],
+    ]
 );
+
+const WA_HREF = `${WA[lang].split('?')[0]}?text=${encodeURIComponent(
+    t('Hola, tengo una agencia y quiero saber más sobre el Programa Partner', "Hi, I run an agency and I'd like to know more about the Partner Program")
+)}`;
+
+// client-side copy for validation + submit states (read by src/lib/lead-form.ts)
+const MSG = {
+    name: t('Ingresá tu nombre.', 'Enter your name.'),
+    email: t('Ingresá un correo válido.', 'Enter a valid email.'),
+    company: t('Ingresá el nombre de tu agencia.', "Enter your agency's name."),
+    desc: t('Contanos un poco más (mínimo 20 caracteres).', 'Tell us a bit more (at least 20 characters).'),
+    sending: t('Enviando…', 'Sending…'),
+    failed: t(
+        'No pudimos enviar tu solicitud. Probá de nuevo o escribinos a contacto@devanthos.com.',
+        "We couldn't send your application. Try again or email us at contacto@devanthos.com."
+    ),
+    thanks: t('Gracias', 'Thank you'),
+    received: t('Recibimos tu solicitud. La revisamos y te escribimos por correo.', "We've received your application. We'll review it and email you."),
+    home: t('Volver al inicio', 'Back to home'),
+    homeHref: l('/'),
+    lang,
+};
+const th = 'px-2.5 py-4 font-mono text-xs font-medium text-muted md:px-6';
+const td = 'px-2.5 py-5 align-top font-medium md:px-6';
 ---
 
 <SiteLayout
-    title={t('Programa de Socios | Devanthos', 'Partner Program | Devanthos')}
+    title={t('Programa Partner: desarrollo web para agencias | Devanthos', 'Partner Program: web development for agencies | Devanthos')}
     description={t(
-        'Sumate al programa de socios de Devanthos: alianzas tecnológicas, comerciales y estratégicas para crecer juntos.',
-        "Join Devanthos' partner program: technology, reseller and strategic alliances to grow together."
+        'Tercerizá el desarrollo web de tu agencia con Devanthos: entre 5% y 15% de descuento sobre el precio de lista y entregables white-label en Plata y Oro.',
+        "Outsource your agency's web development to Devanthos: 5% to 15% off list prices, plus white-label deliverables in Silver and Gold."
     )}>
     <PageHero
-        crumbs={[t('Empresa', 'Company'), t('Socios', 'Partners')]}
-        label={t('Programa de socios', 'Partner program')}
-        title={t('Construyamos el futuro juntos.', "Let's build the future together.")}
+        crumbs={[t('Empresa', 'Company'), t('Programa Partner', 'Partner Program')]}
+        label={t('Programa Partner para agencias', 'Partner Program for agencies')}
+        title={t('Tu agencia vende el proyecto. Nosotros lo construimos.', 'Your agency sells the project. We build it.')}
         lead={t(
-            'Alianzas pensadas para maximizar el valor mutuo y el crecimiento conjunto, desde colaboración técnica hasta co-desarrollo.',
-            'Partnerships designed to maximize mutual value and shared growth, from technical collaboration to co-development.'
+            'Para agencias de marketing, diseño y publicidad: entre 5% y 15% de descuento sobre el precio de lista en cada presupuesto.',
+            'For marketing, design and advertising agencies: 5% to 15% off the list price on every quote.'
         )}
         grid>
         <div slot="side" class="rv flex flex-wrap gap-3" style="--i:4">
-            <Btn href="#programa" arrow>{t('Ver programa', 'View program')}</Btn>
-            <Btn href={l('/contacto')} variant="ghost">{t('Aplicar como socio', 'Apply as a partner')}</Btn>
+            <Btn href="#solicitud" variant="primary" arrow>{APPLY}</Btn>
+            <Btn href="#niveles" variant="ghost">{t('Ver niveles', 'See tiers')}</Btn>
         </div>
     </PageHero>
 
-    <section class="pb-section" id="programa">
+    <section class="scroll-mt-24 pb-section" id="niveles">
         <div class="wrap">
             <SectionHead
                 label={t('01 — Niveles', '01 — Tiers')}
-                title={t('Programa de partners.', 'Partner program.')}
-                lead={t('Distintos niveles de alianza según cómo quieras trabajar con nosotros.', 'Different partnership tiers depending on how you want to work with us.')}
+                title={t('Tres niveles, un descuento fijo en cada uno.', 'Three tiers, each with a fixed discount.')}
+                lead={t(
+                    'Devanthos asigna el nivel. El anticipo es lo que pagás para empezar, después de firmar el contrato.',
+                    'Devanthos assigns the tier. The upfront payment is what you pay to start, after signing the contract.'
+                )}
             />
-            <CapsGrid items={TIERS} />
+            <Packages items={TIERS} />
+        </div>
+    </section>
+
+    <section class="bg-surface py-section">
+        <div class="wrap">
+            <SectionHead
+                label={t('02 — Ejemplo', '02 — Example')}
+                title={t('Cuánto ahorrás en un proyecto.', 'What you save on a project.')}
+                lead={t(
+                    'Un proyecto de USD 1.000 de lista, según tu nivel. Es solo un ejemplo: cada proyecto tiene su propio presupuesto.',
+                    'A project with a USD 1,000 list price, by tier. This is only an example: every project gets its own quote.'
+                )}
+            />
+            <div class="rv overflow-hidden rounded-xl border border-line bg-paper">
+                <table class="w-full border-collapse text-left text-sm md:text-lg">
+                    <caption class="sr-only">
+                        {t('Ejemplo: precio final y anticipo de un proyecto de USD 1.000 de lista en cada nivel', 'Example: final price and upfront payment for a USD 1,000 list-price project at each tier')}
+                    </caption>
+                    <thead>
+                        <tr class="border-b border-line">
+                            <th scope="col" class={th}>{t('Nivel', 'Tier')}</th>
+                            <th scope="col" class={th}>{t('Descuento', 'Discount')}</th>
+                            <th scope="col" class={th}>{t('Precio final', 'Final price')}</th>
+                            <th scope="col" class={th}>{t('Anticipo', 'Upfront')}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            EXAMPLE.map(([name, off, price, upfront, pct]) => (
+                                <tr class="border-b border-line last:border-0">
+                                    <th scope="row" class={td}>
+                                        {name}
+                                    </th>
+                                    <td class={td}>{off}</td>
+                                    <td class:list={[td, 'whitespace-nowrap']}>{price}</td>
+                                    <td class:list={[td, 'whitespace-nowrap']}>
+                                        {upfront} <small class="block text-xs font-normal text-muted">{pct}</small>
+                                    </td>
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </section>
 
     <Process
-        label={t('02 — Proceso', '02 — Process')}
-        title={t('Un proceso transparente.', 'A transparent process.')}
-        lead={t('Cuatro pasos para establecer una alianza duradera.', 'Four steps to build a lasting partnership.')}
+        label={t('03 — Cómo funciona', '03 — How it works')}
+        title={t('De la solicitud al proyecto en marcha.', 'From application to project underway.')}
+        lead={t(
+            'En la plataforma ves presupuestos, firmás contratos, pagás, seguís cada pedido y chateás con el equipo.',
+            'On the platform you view quotes, sign contracts, pay, track every order and chat with the team.'
+        )}
         steps={STEPS}
-        white
     />
 
-    <section class="py-section">
-        <div class="wrap grid grid-cols-1 gap-y-10 lg:grid-cols-12 lg:gap-x-6">
-            <div class="grid content-start gap-6 lg:col-span-5">
-                <span class="label-tag rv">{t('03 — Requisitos', '03 — Requirements')}</span>
-                <h2 class="rv display text-h2 leading-[1.05]">{t('Qué buscamos en un socio.', 'What we look for in a partner.')}</h2>
-                <p class="lead rv" style="--i:2">
-                    {t('Socios que compartan nuestra visión de excelencia y puedan entregar valor real.', 'Partners who share our vision of excellence and can deliver real value.')}
-                </p>
+    <Faq items={FAQ} label="04 — FAQ" white />
+
+    <section class="py-section" id="solicitud">
+        <div class="wrap grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-x-6">
+            <div class="grid content-start gap-8 lg:col-span-4">
+                <SectionHead
+                    stacked
+                    label={t('05 — Solicitud', '05 — Application')}
+                    title={t('Sumá tu agencia.', 'Bring your agency in.')}
+                    lead={t('Contanos qué hacen y qué necesitan desarrollar. Con eso revisamos tu solicitud.', 'Tell us what you do and what you need built. We use that to review your application.')}
+                />
+                <div class="rv grid gap-1.5 border-t border-line pt-6">
+                    <span class="idx">{t('¿Preferís WhatsApp?', 'Prefer WhatsApp?')}</span>
+                    <a href={WA_HREF} target="_blank" rel="noopener" class="text-lg font-medium">{t('Escribinos por WhatsApp', 'Message us on WhatsApp')}</a>
+                </div>
             </div>
-            <div class="lg:col-[7/-1]">
-                <Principles items={REQUIREMENTS} class="" />
-            </div>
+
+            <form
+                id="partner-form"
+                novalidate
+                data-msg={JSON.stringify(MSG)}
+                class="rv grid grid-cols-1 gap-6 rounded-2xl border border-line bg-surface p-6 md:grid-cols-2 md:p-12 lg:col-[6/-1]">
+                <input name="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
+                <div class={field}>
+                    <label for="p-name" class={lbl}>{t('Nombre', 'Name')}</label>
+                    <input id="p-name" name="name" maxlength="100" autocomplete="name" required aria-describedby="p-name-err" class={input} />
+                    <span id="p-name-err" class={err} aria-live="polite"></span>
+                </div>
+                <div class={field}>
+                    <label for="p-email" class={lbl}>{t('Correo electrónico', 'Email')}</label>
+                    <input id="p-email" name="email" maxlength="254" type="email" autocomplete="email" required aria-describedby="p-email-err" class={input} />
+                    <span id="p-email-err" class={err} aria-live="polite"></span>
+                </div>
+                <div class={field}>
+                    <label for="p-company" class={lbl}>{t('Agencia', 'Agency')}</label>
+                    <input id="p-company" name="company" maxlength="150" autocomplete="organization" required aria-describedby="p-company-err" class={input} />
+                    <span id="p-company-err" class={err} aria-live="polite"></span>
+                </div>
+                <div class={field}>
+                    <label for="p-site" class={lbl}
+                        >{t('Sitio web o Instagram', 'Website or Instagram')} <small class="font-normal text-muted">{t('(opcional)', '(optional)')}</small></label
+                    >
+                    <input id="p-site" name="site" maxlength="200" class={input} />
+                </div>
+                <div class:list={[field, 'col-span-full']}>
+                    <label for="p-desc" class={lbl}>{t('Mensaje', 'Message')}</label>
+                    <textarea
+                        id="p-desc"
+                        name="desc"
+                        maxlength="5000"
+                        required
+                        aria-describedby="p-desc-err"
+                        placeholder={t('¿Qué servicios ofrecen? ¿Qué proyectos necesitan desarrollar?', 'What services do you offer? What projects do you need built?')}
+                        class:list={[input, 'min-h-[140px] resize-y']}></textarea>
+                    <span id="p-desc-err" class={err} aria-live="polite"></span>
+                </div>
+                <div class="col-span-full flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
+                    <span class="idx" role="status"></span>
+                    <Btn type="submit" variant="primary" arrow class="cursor-pointer disabled:opacity-60">{t('Enviar solicitud', 'Send application')}</Btn>
+                </div>
+            </form>
         </div>
     </section>
-
-    <Results
-        label={t('04 — Beneficios', '04 — Benefits')}
-        title={t('¿Por qué ser nuestro socio?', 'Why partner with us?')}
-        lead={t('Relaciones mutuamente beneficiosas que impulsan el crecimiento y la innovación.', 'Mutually beneficial relationships that drive growth and innovation.')}
-        items={BENEFITS}
-    />
-
-    <Cta />
 </SiteLayout>
+
+<script>
+    import { leadForm, isName, isEmail, isLong } from '@/lib/lead-form';
+
+    leadForm(
+        'partner-form',
+        'partner',
+        (M) => ({ name: isName(M.name), email: isEmail(M.email), company: isName(M.company), desc: isLong(M.desc) })
+    );
+</script>

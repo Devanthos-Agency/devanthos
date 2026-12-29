@@ -4,15 +4,11 @@ import PageHero from '@/components/site/PageHero.astro';
 import Principles from '@/components/site/Principles.astro';
 import Btn from '@/components/site/Btn.astro';
 import { WA } from '@/data/site';
+import { field, lbl, input, err } from '@/lib/form-classes';
 import { i18n } from '@/i18n';
 
 const { lang, t, l } = i18n(Astro.currentLocale);
 
-const field = 'field group grid content-start gap-2';
-const lbl = 'p-0 text-sm font-medium';
-const input =
-    'min-h-12 w-full appearance-none rounded-lg border border-line bg-paper px-3.5 py-3 text-base text-ink transition-[border-color,background-color,box-shadow] duration-160 hover:border-line-strong focus:border-brand focus:bg-surface focus:shadow-[0_0_0_4px_rgba(56,77,156,0.12)] focus:outline-none group-data-err:border-[#c2413b]';
-const err = 'err min-h-[1em] text-xs text-[#b3362f]';
 const opt =
     'inline-flex h-10 cursor-pointer items-center rounded-lg border border-line bg-paper px-3.5 text-sm transition-colors duration-160 peer-checked:border-ink peer-checked:bg-ink peer-checked:text-on-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-2';
 const GROUPS = [
@@ -36,7 +32,7 @@ const GROUPS = [
     ],
 ] as const;
 const contactItem = 'rv grid gap-1.5 border-b border-line pb-6';
-// client-side copy for validation + submit states (read by the script below)
+// client-side copy for validation + submit states (read by src/lib/lead-form.ts)
 const MSG = {
     name: t('Ingresá tu nombre.', 'Enter your name.'),
     email: t('Ingresá un correo válido.', 'Enter a valid email.'),
@@ -115,21 +111,22 @@ const MSG = {
                 novalidate
                 data-msg={JSON.stringify(MSG)}
                 class="rv grid grid-cols-1 gap-6 rounded-2xl border border-line bg-surface p-6 md:grid-cols-2 md:p-12 lg:col-[6/-1]">
+                <input name="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
                 <div class={field}>
                     <label for="f-name" class={lbl}>{t('Nombre', 'Name')}</label>
-                    <input id="f-name" name="name" autocomplete="name" required class={input} />
+                    <input id="f-name" name="name" maxlength="100" autocomplete="name" required class={input} />
                     <span class={err} aria-live="polite"></span>
                 </div>
                 <div class={field}>
                     <label for="f-email" class={lbl}>{t('Correo electrónico', 'Email')}</label>
-                    <input id="f-email" name="email" type="email" autocomplete="email" required class={input} />
+                    <input id="f-email" name="email" maxlength="254" type="email" autocomplete="email" required class={input} />
                     <span class={err} aria-live="polite"></span>
                 </div>
                 <div class:list={[field, 'col-span-full']}>
                     <label for="f-company" class={lbl}
                         >{t('Empresa', 'Company')} <small class="font-normal text-muted">{t('(opcional)', '(optional)')}</small></label
                     >
-                    <input id="f-company" name="company" autocomplete="organization" class={input} />
+                    <input id="f-company" name="company" maxlength="150" autocomplete="organization" class={input} />
                 </div>
                 {
                     GROUPS.map(([name, legend, note, opts]) => (
@@ -154,6 +151,7 @@ const MSG = {
                     <textarea
                         id="f-desc"
                         name="desc"
+                        maxlength="5000"
                         required
                         placeholder={t(
                             '¿Qué querés lograr? ¿Tenés plazos o herramientas que ya usás?',
@@ -172,76 +170,17 @@ const MSG = {
 </SiteLayout>
 
 <script>
-    import emailjs from 'emailjs-com';
-    import { ic } from '@/data/site';
+    import { leadForm, isName, isEmail, isLong } from '@/lib/lead-form';
 
-    const form = document.getElementById('contact-form') as HTMLFormElement;
-    const M: Record<string, string> = JSON.parse(form.dataset.msg!);
-    const rules: Record<string, (v: string) => true | string> = {
-        name: (v) => v.trim().length >= 2 || M.name,
-        email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || M.email,
-        service: (v) => !!v || M.service,
-        budget: (v) => !!v || M.budget,
-        desc: (v) => v.trim().length >= 20 || M.desc,
-    };
-    const val = (n: string) => String(new FormData(form).get(n) ?? '');
-    const fieldOf = (n: string) => form.querySelector(`[name="${n}"]`)!.closest<HTMLElement>('.field')!;
-    const check = (n: string) => {
-        const res = rules[n](val(n));
-        const f = fieldOf(n);
-        const bad = res !== true;
-        f.toggleAttribute('data-err', bad);
-        f.querySelector('.err')!.textContent = bad ? res : '';
-        f.querySelectorAll('input,textarea').forEach((el) => el.setAttribute('aria-invalid', String(bad)));
-        return !bad;
-    };
-    Object.keys(rules).forEach((n) =>
-        form.querySelectorAll(`[name="${n}"]`).forEach((el) => {
-            const recheck = () => fieldOf(n).hasAttribute('data-err') && check(n);
-            el.addEventListener('blur', recheck);
-            el.addEventListener('input', recheck);
-            el.addEventListener('change', () => check(n));
+    leadForm(
+        'contact-form',
+        'contact',
+        (M) => ({
+            name: isName(M.name),
+            email: isEmail(M.email),
+            service: (v) => !!v || M.service,
+            budget: (v) => !!v || M.budget,
+            desc: isLong(M.desc),
         })
     );
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!Object.keys(rules).map(check).every(Boolean)) {
-            form.querySelector<HTMLElement>('[data-err] input, [data-err] textarea')?.focus();
-            return;
-        }
-        const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-        const status = document.getElementById('form-status')!;
-        btn.disabled = true;
-        status.textContent = M.sending;
-        try {
-            // Same EmailJS template as the legacy Contact.tsx (fullName/email/companyName/employeeCount/message).
-            // The message body stays in Spanish (it's for the team); `Idioma` tells which site the lead came from.
-            await emailjs.send(
-                import.meta.env.PUBLIC_EMAILJS_SERVICE_ID,
-                import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID,
-                {
-                    fullName: val('name').trim(),
-                    email: val('email').trim(),
-                    companyName: val('company').trim(),
-                    employeeCount: '',
-                    message: `Idioma: ${M.lang}\nServicio: ${val('service')}\nPresupuesto (USD): ${val('budget')}\n\n${val('desc').trim()}`,
-                },
-                import.meta.env.PUBLIC_EMAILJS_USER_ID
-            );
-        } catch (err) {
-            console.error('Error al enviar el formulario:', err);
-            btn.disabled = false;
-            status.textContent = M.failed;
-            return;
-        }
-        const first = val('name').trim().split(' ')[0];
-        form.innerHTML = `<div class="col-span-full grid justify-items-center gap-4 px-6 py-24 text-center" role="status" tabindex="-1">
-            <span class="grid size-14 place-items-center rounded-full bg-brand text-white [&_svg]:size-[26px]">${ic('check')}</span>
-            <h2 class="font-display text-h3 leading-[1.15] tracking-[-0.01em]">${M.thanks}, ${first.replace(/[<>&"]/g, '')}.</h2>
-            <p class="text-muted">${M.received}</p>
-            <a href="${M.homeHref}" class="ulink text-brand">${M.home} ${ic('arrow')}</a>
-        </div>`;
-        form.querySelector<HTMLElement>('[role="status"]')?.focus();
-    });
 </script>
