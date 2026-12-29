@@ -1,6 +1,7 @@
 ---
 import Btn from './Btn.astro';
 import Icon from './Icon.astro';
+import TierGlow, { type Tier } from './TierGlow';
 import { i18n } from '@/i18n';
 
 export interface Pkg {
@@ -13,6 +14,8 @@ export interface Pkg {
     desc?: string;
     features: string[];
     popular?: boolean;
+    /** animated background in the tier's metal color */
+    tier?: Tier;
     href: string;
     cta?: string;
     note?: string;
@@ -31,10 +34,15 @@ const ext = (h: string) => h.startsWith('http');
         items.map((p, i) => (
             <div
                 class:list={[
-                    'rv relative flex flex-col gap-6 rounded-xl border p-8',
+                    'rv relative isolate flex flex-col gap-6 overflow-hidden rounded-xl border p-8',
                     p.popular ? 'inv border-navy bg-navy text-[#e8ebf6] shadow-3' : 'border-line bg-surface',
                 ]}
                 style={`--i:${i}`}>
+                {p.tier && (
+                    <div class="pointer-events-none absolute inset-0 -z-10 opacity-70 mask-[radial-gradient(95%_60%_at_100%_0%,#000_10%,transparent)] dark:opacity-90" aria-hidden="true">
+                        <TierGlow client:visible tier={p.tier} />
+                    </div>
+                )}
                 {p.popular && (
                     <span class="absolute top-6 right-6 rounded-full bg-brand px-2.5 py-1 font-mono text-[10px] font-medium tracking-[0.06em] text-white uppercase">
                         {t('Más elegido', 'Most popular')}
@@ -43,14 +51,14 @@ const ext = (h: string) => h.startsWith('http');
                 <div class="grid gap-2">
                     <span class="idx inv:text-[#7b86ad]">0{i + 1}</span>
                     <h3 class="font-display text-[1.5rem] tracking-[-0.01em] inv:text-white">{p.name}</h3>
-                    {p.desc && <p class="text-sm text-muted inv:text-[#aab2cf]">{p.desc}</p>}
+                    {p.desc && <p class:list={['text-sm inv:text-[#aab2cf]', p.tier ? 'text-ink-2' : 'text-muted']}>{p.desc}</p>}
                 </div>
                 <div class="flex items-baseline gap-2 border-y border-line py-5 inv:border-line-dark">
                     <span class="font-medium text-[2.4rem] leading-none tracking-[-0.04em] inv:text-white" data-price={p.price} data-annual={p.annual}>
                         {p.price}
                     </span>
                     {p.per && (
-                        <span class="font-mono text-xs text-muted inv:text-[#7b86ad]" data-per>
+                        <span class:list={['font-mono text-xs inv:text-[#7b86ad]', p.tier ? 'text-ink-2' : 'text-muted']} data-per>
                             {p.per}
                         </span>
                     )}
