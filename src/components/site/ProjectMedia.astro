@@ -14,7 +14,7 @@ const { t, lang } = i18n(Astro.currentLocale);
 ---
 
 <!-- hover zoom keys off the nearest `.group` ancestor -->
-<div class:list={['relative grid place-items-center overflow-hidden rounded-2xl pt-14', cls]} style={`background:${p.c}`}>
+<div data-vt class:list={['relative grid place-items-center overflow-hidden rounded-2xl pt-14', cls]} style={`background:${p.c}`}>
     <span
         class="mock absolute top-[18px] left-5 z-1 rounded-md bg-white/85 px-[9px] py-1.5 font-mono text-xs font-medium text-ink backdrop-blur-sm"
         >{String(i + 1).padStart(2, '0')} / {p.cat}</span

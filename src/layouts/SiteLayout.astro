@@ -26,6 +26,51 @@ const alts: Partial<Record<Lang, string>> = alt ?? alternates(Astro.url.pathname
         <script is:inline>
             document.documentElement.dataset.theme = ((t) => (t === 'dark' || t === 'light' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'))(localStorage.getItem('theme'));
         </script>
+        <!-- cross-document view transitions (styles in site.css). Must be a classic head script: pagereveal fires before modules run. -->
+        <script is:inline>
+            (() => {
+                const norm = (u) => new URL(u, location.href).pathname.replace(/\/$/, '') || '/';
+                // The one element that morphs: the card linking to the other page, or this page's own hero.
+                const shared = (other, preferCard) => {
+                    const card = [...document.querySelectorAll('a[href] [data-vt]')].find((el) => norm(el.closest('a').href) === other);
+                    const here = norm(location.href);
+                    const related = /^\/(en|pt)?$/.test(other) || other.startsWith(here.slice(0, here.lastIndexOf('/')) || '//');
+                    const hero = related ? document.querySelector('[data-vt-hero]') : null;
+                    return preferCard ? card || hero : hero || card;
+                };
+                const isBack = (a) => a.navigationType === 'traverse' && a.entry.index < a.from.index;
+                const name = (el, vt) => {
+                    if (!el) return;
+                    el.style.viewTransitionName = 'shared';
+                    const clear = () => (el.style.viewTransitionName = '');
+                    vt.finished.then(clear, clear); // bfcache can bring this page back
+                };
+                addEventListener('pageswap', (e) => {
+                    const a = e.activation;
+                    if (e.viewTransition && a?.entry?.url && a.from) name(shared(norm(a.entry.url), !isBack(a)), e.viewTransition);
+                });
+                addEventListener('pagereveal', (e) => {
+                    const a = window.navigation?.activation;
+                    if (!e.viewTransition || !a?.from?.url) return;
+                    const back = isBack(a);
+                    if (back) e.viewTransition.types?.add('back');
+                    const el = shared(norm(a.from.url), back);
+                    const rv = el?.closest('.rv');
+                    if (rv) {
+                        // already on screen: skip its scroll reveal so the morph lands on the final position
+                        rv.style.transition = 'none';
+                        rv.classList.add('in');
+                    }
+                    name(el, e.viewTransition);
+                });
+                // Internal navigations only: hold first paint until <main> is parsed, so the morph target exists. Landings keep their LCP.
+                if (window.navigation?.activation?.from && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    const link = Object.assign(document.createElement('link'), { rel: 'expect', href: '#main' });
+                    link.setAttribute('blocking', 'render');
+                    document.head.append(link);
+                }
+            })();
+        </script>
         <SEO title={title} description={description} image={image} alts={alts} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -46,6 +91,9 @@ const alts: Partial<Record<Lang, string>> = alt ?? alternates(Astro.url.pathname
             href="#main">{t('Saltar al contenido', 'Skip to content')}</a
         >
         <Header alts={alts} />
+        <!-- empty boxes: only give the page transition two extra layers (lighter chevrons, site.css) -->
+        <i class="chev-2 pointer-events-none fixed top-0 left-0 size-px" aria-hidden="true"></i>
+        <i class="chev-3 pointer-events-none fixed top-0 left-0 size-px" aria-hidden="true"></i>
         <main id="main" tabindex="-1" class="outline-none">
             <slot />
         </main>
