@@ -1,6 +1,9 @@
-// Client-side validation + EmailJS submit shared by the lead forms (/contacto and /empresa/socios).
-import emailjs from 'emailjs-com';
+// Client-side validation + submit shared by the lead forms (/contacto and /empresa/socios).
 import { ic } from '@/data/site';
+
+// The app sends the emails with Resend (team notice + auto-reply). Its CORS only allows the production origins
+// plus the ones in its LEADS_ALLOWED_ORIGINS, so localhost and previews fail unless they are listed there.
+const ENDPOINT = 'https://app.devanthos.com/api/leads';
 
 type Rule = (v: string) => true | string;
 /** Server-translated copy, read from the form's `data-msg`. */
@@ -8,9 +11,10 @@ type Msg = Record<string, string>;
 
 /**
  * The form needs: `data-msg` (sending, failed, thanks, received, home, homeHref, lang + the rules' errors),
- * a `.field` wrapper with an `.err` per validated input, a `[role="status"]` and the inputs name, email and company.
+ * a `.field` wrapper with an `.err` per validated input, a `[role="status"]` and the inputs name, email, company,
+ * desc and website_confirm (honeypot, must stay empty). Optional: site, service, budget.
  */
-export function leadForm(id: string, makeRules: (M: Msg) => Record<string, Rule>, message: (val: (n: string) => string, M: Msg) => string) {
+export function leadForm(id: string, type: 'partner' | 'contact', makeRules: (M: Msg) => Record<string, Rule>) {
     const form = document.getElementById(id) as HTMLFormElement;
     const M: Msg = JSON.parse(form.dataset.msg!);
     const rules = makeRules(M);
@@ -45,20 +49,24 @@ export function leadForm(id: string, makeRules: (M: Msg) => Record<string, Rule>
         btn.disabled = true;
         status.textContent = M.sending;
         try {
-            // Same EmailJS template as the legacy Contact.tsx (fullName/email/companyName/employeeCount/message).
-            // The message body stays in Spanish (it's for the team); `Idioma` tells which site the lead came from.
-            await emailjs.send(
-                import.meta.env.PUBLIC_EMAILJS_SERVICE_ID,
-                import.meta.env.PUBLIC_EMAILJS_TEMPLATE_ID,
-                {
-                    fullName: val('name').trim(),
+            const opt = (n: string) => val(n).trim() || undefined; // undefined = left out of the JSON
+            const res = await fetch(ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    type,
+                    lang: M.lang,
+                    name: val('name').trim(),
                     email: val('email').trim(),
-                    companyName: val('company').trim(),
-                    employeeCount: '',
-                    message: message(val, M),
-                },
-                import.meta.env.PUBLIC_EMAILJS_USER_ID
-            );
+                    company: opt('company'),
+                    site: opt('site'),
+                    service: opt('service'),
+                    budget: opt('budget'),
+                    message: val('desc').trim(),
+                    website_confirm: val('website_confirm'),
+                }),
+            });
+            if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
         } catch (err) {
             console.error('Error al enviar el formulario:', err);
             btn.disabled = false;

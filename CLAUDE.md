@@ -55,4 +55,4 @@ Import alias `@/*` → `src/*` (`tsconfig.json`).
 
 **Budget/quote feature**: `src/components/interfaces/BudgetForm.tsx` is the calculator island on `precios/presupuesto-web.astro`; `src/lib/budget-schema.ts` defines `BudgetRequest`/`BudgetPdfResponse` for an external PDF-generation API. `src/lib/budget-print.ts` (client-side print) is currently not imported anywhere.
 
-**Env vars**: `PUBLIC_*`-prefixed vars in `.env` (EmailJS: `PUBLIC_EMAILJS_SERVICE_ID`, `_TEMPLATE_ID`, `_USER_ID`) are consumed client-side by `emailjs-com` on `/contacto` — no server env vars in use.
+**Lead forms**: `/contacto` and `/empresa/socios` share `src/lib/lead-form.ts`, which POSTs JSON to `https://app.devanthos.com/api/leads` (separate app, sends via Resend). Its CORS allows only the production origins plus its own `LEADS_ALLOWED_ORIGINS`, so submits from localhost/previews fail unless listed there. No env vars in use in this repo.

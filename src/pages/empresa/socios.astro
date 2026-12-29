@@ -221,32 +221,34 @@ const td = 'px-2.5 py-5 align-top font-medium md:px-6';
                 novalidate
                 data-msg={JSON.stringify(MSG)}
                 class="rv grid grid-cols-1 gap-6 rounded-2xl border border-line bg-surface p-6 md:grid-cols-2 md:p-12 lg:col-[6/-1]">
+                <input name="website_confirm" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
                 <div class={field}>
                     <label for="p-name" class={lbl}>{t('Nombre', 'Name')}</label>
-                    <input id="p-name" name="name" autocomplete="name" required aria-describedby="p-name-err" class={input} />
+                    <input id="p-name" name="name" maxlength="100" autocomplete="name" required aria-describedby="p-name-err" class={input} />
                     <span id="p-name-err" class={err} aria-live="polite"></span>
                 </div>
                 <div class={field}>
                     <label for="p-email" class={lbl}>{t('Correo electrónico', 'Email')}</label>
-                    <input id="p-email" name="email" type="email" autocomplete="email" required aria-describedby="p-email-err" class={input} />
+                    <input id="p-email" name="email" maxlength="254" type="email" autocomplete="email" required aria-describedby="p-email-err" class={input} />
                     <span id="p-email-err" class={err} aria-live="polite"></span>
                 </div>
                 <div class={field}>
                     <label for="p-company" class={lbl}>{t('Agencia', 'Agency')}</label>
-                    <input id="p-company" name="company" autocomplete="organization" required aria-describedby="p-company-err" class={input} />
+                    <input id="p-company" name="company" maxlength="150" autocomplete="organization" required aria-describedby="p-company-err" class={input} />
                     <span id="p-company-err" class={err} aria-live="polite"></span>
                 </div>
                 <div class={field}>
                     <label for="p-site" class={lbl}
                         >{t('Sitio web o Instagram', 'Website or Instagram')} <small class="font-normal text-muted">{t('(opcional)', '(optional)')}</small></label
                     >
-                    <input id="p-site" name="site" class={input} />
+                    <input id="p-site" name="site" maxlength="200" class={input} />
                 </div>
                 <div class:list={[field, 'col-span-full']}>
                     <label for="p-desc" class={lbl}>{t('Mensaje', 'Message')}</label>
                     <textarea
                         id="p-desc"
                         name="desc"
+                        maxlength="5000"
                         required
                         aria-describedby="p-desc-err"
                         placeholder={t('¿Qué servicios ofrecen? ¿Qué proyectos necesitan desarrollar?', 'What services do you offer? What projects do you need built?')}
@@ -267,7 +269,7 @@ const td = 'px-2.5 py-5 align-top font-medium md:px-6';
 
     leadForm(
         'partner-form',
-        (M) => ({ name: isName(M.name), email: isEmail(M.email), company: isName(M.company), desc: isLong(M.desc) }),
-        (val, M) => `Solicitud: Programa Partner\nIdioma: ${M.lang}\nSitio web o Instagram: ${val('site').trim() || '-'}\n\n${val('desc').trim()}`
+        'partner',
+        (M) => ({ name: isName(M.name), email: isEmail(M.email), company: isName(M.company), desc: isLong(M.desc) })
     );
 </script>
