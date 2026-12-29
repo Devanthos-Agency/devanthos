@@ -2,7 +2,7 @@
 
 import type React from 'react';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -48,10 +48,12 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import type { BudgetRequest, BudgetPdfResponse } from '@/lib/budget-schema';
+import { estimate, isTimeline, type Timeline } from '@/lib/budget';
 import { LOCALE, lookup, type Lang } from '@/i18n';
 import { PT_BUDGET } from './BudgetForm.pt';
 
 type T = <V>(es: V, en: V) => V;
+export const budgetT = (lang: Lang): T => (es, en) => (lang === 'en' ? en : lang === 'pt' ? lookup(PT_BUDGET, es, en) : es);
 
 interface PageType {
     id: string;
@@ -68,7 +70,7 @@ interface PageType {
 }
 
 // built per locale: t(es, en) picks the visitor's language
-const getPageTypes = (t: T): PageType[] => [
+export const getPageTypes = (t: T): PageType[] => [
     {
         id: 'landing',
         name: 'Landing Page',
@@ -397,7 +399,7 @@ const getPageTypes = (t: T): PageType[] => [
     },
 ];
 
-const getAdditionalFeatures = (t: T) => [
+export const getAdditionalFeatures = (t: T) => [
     {
         id: 'seo',
         name: t('SEO Avanzado', 'Advanced SEO'),
@@ -482,12 +484,12 @@ const getAdditionalFeatures = (t: T) => [
 ];
 
 export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
-    const t: T = (es, en) => (lang === 'en' ? en : lang === 'pt' ? lookup(PT_BUDGET, es, en) : es);
+    const t = budgetT(lang);
     const pageTypes = getPageTypes(t);
     const additionalFeatures = getAdditionalFeatures(t);
     const [selectedPageType, setSelectedPageType] = useState<string>('');
     const [selectedFeatures, setSelectedFeatures] = useState<string[]>([]);
-    const [timeline, setTimeline] = useState<string>('');
+    const [timeline, setTimeline] = useState<Timeline>('normal');
     const [clientInfo, setClientInfo] = useState({
         name: '',
         email: '',
@@ -499,20 +501,25 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
 
     const selectedPage = pageTypes.find((page) => page.id === selectedPageType);
 
-    const calculateEstimatedDays = () => {
-        if (!selectedPage) return 0;
+    // (Radix Select's hidden native <select> emits '' when its value is set from code: onValueChange ignores it)
+    // preselection from the /precios links and estimator: ?tipo=ecommerce&extras=seo&extras=cms&plazo=urgent
+    useEffect(() => {
+        const q = new URLSearchParams(location.search);
+        const type = q.get('tipo');
+        if (pageTypes.some((p) => p.id === type)) setSelectedPageType(type!);
+        const extras = q.getAll('extras');
+        setSelectedFeatures(additionalFeatures.map((f) => f.id).filter((id) => extras.includes(id)));
+        const pace = q.get('plazo');
+        if (isTimeline(pace)) setTimeline(pace);
+    }, []);
 
-        const baseDays = selectedPage.estimatedDays;
-
-        switch (timeline) {
-            case 'urgent':
-                return Math.max(Math.ceil(baseDays * 0.7), 1); // Reduce 30% pero mínimo 1 día
-            case 'extended':
-                return Math.ceil(baseDays * 1.2); // Aumenta 20%
-            default:
-                return baseDays;
-        }
-    };
+    const quote = estimate(
+        selectedPage?.basePrice ?? 0,
+        additionalFeatures.filter((f) => selectedFeatures.includes(f.id)).map((f) => f.price),
+        selectedPage?.estimatedDays ?? 0,
+        timeline
+    );
+    const calculateEstimatedDays = () => quote.days;
 
     const getEstimatedDeliveryDate = () => {
         const days = calculateEstimatedDays();
@@ -528,18 +535,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
         });
     };
 
-    const calculateTotal = () => {
-        const basePrice = selectedPage?.basePrice || 0;
-        const featuresPrice = selectedFeatures.reduce((total, featureId) => {
-            const feature = additionalFeatures.find((f) => f.id === featureId);
-            return total + (feature?.price || 0);
-        }, 0);
-
-        // Descuento por timeline urgente
-        const urgencyMultiplier = timeline === 'urgent' ? 1.3 : timeline === 'extended' ? 0.9 : 1;
-
-        return Math.round((basePrice + featuresPrice) * urgencyMultiplier);
-    };
+    const calculateTotal = () => quote.total;
 
     const handleFeatureToggle = (featureId: string) => {
         setSelectedFeatures((prev) =>
@@ -564,7 +560,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                 clientInfo,
                 pageType: selectedPage,
                 additionalFeatures: selectedFeaturesList,
-                timeline: timeline as 'urgent' | 'normal' | 'extended',
+                timeline,
                 estimatedDays: calculateEstimatedDays(),
                 deliveryDate: getEstimatedDeliveryDate(),
                 totalPrice: calculateTotal(),
@@ -635,123 +631,11 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                 </section>
 
                 <form onSubmit={handleSubmit} className="space-y-14">
-                    {/* ── 01 · Información del Cliente ── */}
+                    {/* ── 01 · Tipo de Página ── */}
                     <section>
                         <div className="mb-6 flex items-baseline gap-4">
                             <span className="font-mono text-[0.7rem] font-bold text-[var(--primary)] opacity-60">
                                 01
-                            </span>
-                            <div>
-                                <h2
-                                    className="text-xl font-semibold tracking-tight text-[var(--foreground)]"
-                                    style={{
-                                        fontFamily: 'var(--font-cocogoose), sans-serif',
-                                        fontWeight: 500,
-                                    }}>
-                                    {t('Información del Cliente', 'Client Information')}
-                                </h2>
-                                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-                                    {t('Cuéntanos sobre ti y tu proyecto para personalizar tu cotización', 'Tell us about yourself and your project to tailor your quote')}
-                                </p>
-                            </div>
-                        </div>
-
-                        <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 md:p-8">
-                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                                <div className="space-y-2">
-                                    <Label
-                                        htmlFor="name"
-                                        className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                        {t('Nombre completo', 'Full name')}{' '}
-                                        <span className="text-[var(--primary)]">*</span>
-                                    </Label>
-                                    <Input
-                                        id="name"
-                                        value={clientInfo.name}
-                                        onChange={(e) =>
-                                            setClientInfo((prev) => ({
-                                                ...prev,
-                                                name: e.target.value,
-                                            }))
-                                        }
-                                        placeholder={t('Tu nombre completo', 'Your full name')}
-                                        required
-                                        className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label
-                                        htmlFor="email"
-                                        className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                        {t('Email de contacto', 'Contact email')}{' '}
-                                        <span className="text-[var(--primary)]">*</span>
-                                    </Label>
-                                    <Input
-                                        id="email"
-                                        type="email"
-                                        value={clientInfo.email}
-                                        onChange={(e) =>
-                                            setClientInfo((prev) => ({
-                                                ...prev,
-                                                email: e.target.value,
-                                            }))
-                                        }
-                                        placeholder={t('tu@email.com', 'you@email.com')}
-                                        required
-                                        className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label
-                                        htmlFor="company"
-                                        className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                        {t('Empresa', 'Company')}{' '}
-                                        <span className="text-[var(--muted-foreground)] opacity-50">
-                                            {t('(opcional)', '(optional)')}
-                                        </span>
-                                    </Label>
-                                    <Input
-                                        id="company"
-                                        value={clientInfo.company}
-                                        onChange={(e) =>
-                                            setClientInfo((prev) => ({
-                                                ...prev,
-                                                company: e.target.value,
-                                            }))
-                                        }
-                                        placeholder={t('Nombre de tu empresa', 'Your company name')}
-                                        className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
-                                    />
-                                </div>
-                                <div className="space-y-2 md:col-span-2">
-                                    <Label
-                                        htmlFor="description"
-                                        className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
-                                        {t('Descripción del proyecto', 'Project description')}
-                                    </Label>
-                                    <Textarea
-                                        id="description"
-                                        value={clientInfo.description}
-                                        onChange={(e) =>
-                                            setClientInfo((prev) => ({
-                                                ...prev,
-                                                description: e.target.value,
-                                            }))
-                                        }
-                                        placeholder={t('Cuéntanos sobre tu proyecto, objetivos, audiencia objetivo, funcionalidades específicas...', 'Tell us about your project, goals, target audience, specific features...')}
-                                        rows={4}
-                                        className="resize-none border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    </section>
-
-                    {/* ── 02 · Tipo de Página ── */}
-                    <section>
-                        <div className="mb-6 flex items-baseline gap-4">
-                            <span className="font-mono text-[0.7rem] font-bold text-[var(--primary)] opacity-60">
-                                02
                             </span>
                             <div>
                                 <h2
@@ -769,7 +653,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                         </div>
 
                         <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 md:p-8">
-                            <Select value={selectedPageType} onValueChange={setSelectedPageType}>
+                            <Select value={selectedPageType} onValueChange={(v) => v && setSelectedPageType(v)}>
                                 <SelectTrigger className="border-[var(--border)] bg-[var(--background)] transition-colors hover:border-[var(--primary)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] data-[size=default]:h-14">
                                     <SelectValue placeholder={t('▸ Selecciona el tipo de página', '▸ Choose the website type')} />
                                 </SelectTrigger>
@@ -925,12 +809,12 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                         </div>
                     </section>
 
-                    {/* ── 03 · Características Adicionales ── */}
+                    {/* ── 02 · Características Adicionales ── */}
                     {selectedPageType && (
                         <section>
                             <div className="mb-6 flex items-baseline gap-4">
                                 <span className="font-mono text-[0.7rem] font-bold text-[var(--primary)] opacity-60">
-                                    03
+                                    02
                                 </span>
                                 <div>
                                     <h2
@@ -1061,12 +945,12 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                         </section>
                     )}
 
-                    {/* ── 04 · Tiempo de Entrega ── */}
+                    {/* ── 03 · Tiempo de Entrega ── */}
                     {selectedPageType && (
                         <section>
                             <div className="mb-6 flex items-baseline gap-4">
                                 <span className="font-mono text-[0.7rem] font-bold text-[var(--primary)] opacity-60">
-                                    04
+                                    03
                                 </span>
                                 <div>
                                     <h2
@@ -1084,7 +968,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                             </div>
 
                             <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 md:p-8">
-                                <Select value={timeline} onValueChange={setTimeline}>
+                                <Select value={timeline} onValueChange={(v) => isTimeline(v) && setTimeline(v)}>
                                     <SelectTrigger className="border-[var(--border)] bg-[var(--background)] transition-colors hover:border-[var(--primary)] focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)] data-[size=default]:h-14">
                                         <SelectValue placeholder={t('▸ Selecciona un plazo de entrega', '▸ Choose a delivery timeline')} />
                                     </SelectTrigger>
@@ -1161,6 +1045,120 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                                 )}
                             </div>
                         </section>
+                    )}
+
+                    {/* ── 04 · Información del Cliente ── */}
+                    {selectedPageType && (
+                    <section>
+                        <div className="mb-6 flex items-baseline gap-4">
+                            <span className="font-mono text-[0.7rem] font-bold text-[var(--primary)] opacity-60">
+                                04
+                            </span>
+                            <div>
+                                <h2
+                                    className="text-xl font-semibold tracking-tight text-[var(--foreground)]"
+                                    style={{
+                                        fontFamily: 'var(--font-cocogoose), sans-serif',
+                                        fontWeight: 500,
+                                    }}>
+                                    {t('Información del Cliente', 'Client Information')}
+                                </h2>
+                                <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+                                    {t('Cuéntanos sobre ti y tu proyecto para personalizar tu cotización', 'Tell us about yourself and your project to tailor your quote')}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-6 md:p-8">
+                            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                                <div className="space-y-2">
+                                    <Label
+                                        htmlFor="name"
+                                        className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
+                                        {t('Nombre completo', 'Full name')}{' '}
+                                        <span className="text-[var(--primary)]">*</span>
+                                    </Label>
+                                    <Input
+                                        id="name"
+                                        value={clientInfo.name}
+                                        onChange={(e) =>
+                                            setClientInfo((prev) => ({
+                                                ...prev,
+                                                name: e.target.value,
+                                            }))
+                                        }
+                                        placeholder={t('Tu nombre completo', 'Your full name')}
+                                        required
+                                        className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label
+                                        htmlFor="email"
+                                        className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
+                                        {t('Email de contacto', 'Contact email')}{' '}
+                                        <span className="text-[var(--primary)]">*</span>
+                                    </Label>
+                                    <Input
+                                        id="email"
+                                        type="email"
+                                        value={clientInfo.email}
+                                        onChange={(e) =>
+                                            setClientInfo((prev) => ({
+                                                ...prev,
+                                                email: e.target.value,
+                                            }))
+                                        }
+                                        placeholder={t('tu@email.com', 'you@email.com')}
+                                        required
+                                        className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+                                    />
+                                </div>
+                                <div className="space-y-2">
+                                    <Label
+                                        htmlFor="company"
+                                        className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
+                                        {t('Empresa', 'Company')}{' '}
+                                        <span className="text-[var(--muted-foreground)] opacity-50">
+                                            {t('(opcional)', '(optional)')}
+                                        </span>
+                                    </Label>
+                                    <Input
+                                        id="company"
+                                        value={clientInfo.company}
+                                        onChange={(e) =>
+                                            setClientInfo((prev) => ({
+                                                ...prev,
+                                                company: e.target.value,
+                                            }))
+                                        }
+                                        placeholder={t('Nombre de tu empresa', 'Your company name')}
+                                        className="h-11 border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+                                    />
+                                </div>
+                                <div className="space-y-2 md:col-span-2">
+                                    <Label
+                                        htmlFor="description"
+                                        className="text-xs font-semibold tracking-wide text-[var(--muted-foreground)] uppercase">
+                                        {t('Descripción del proyecto', 'Project description')}
+                                    </Label>
+                                    <Textarea
+                                        id="description"
+                                        value={clientInfo.description}
+                                        onChange={(e) =>
+                                            setClientInfo((prev) => ({
+                                                ...prev,
+                                                description: e.target.value,
+                                            }))
+                                        }
+                                        placeholder={t('Cuéntanos sobre tu proyecto, objetivos, audiencia objetivo, funcionalidades específicas...', 'Tell us about your project, goals, target audience, specific features...')}
+                                        rows={4}
+                                        className="resize-none border-[var(--border)] bg-[var(--background)] transition-colors focus:border-[var(--primary)] focus:ring-1 focus:ring-[var(--primary)]"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
                     )}
 
                     {/* ── 05 · Resumen del Presupuesto ── */}
@@ -1365,7 +1363,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                                                     <strong className="text-[var(--foreground)]">
                                                         {t('Pago:', 'Payment:')}
                                                     </strong>{' '}
-                                                    {t('50% anticipo · 50% al finalizar.', '50% upfront · 50% on completion.')}
+                                                    {t('50% al inicio · 25% con el prototipo · 25% al finalizar.', '50% at kickoff · 25% on prototype delivery · 25% on completion.')}
                                                 </span>
                                             </p>
                                             <p className="flex items-start gap-2">
@@ -1403,7 +1401,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                                                     <strong className="text-[var(--foreground)]">
                                                         {t('Garantía:', 'Warranty:')}
                                                     </strong>{' '}
-                                                    {t('30 días de soporte técnico gratuito.', '30 days of free technical support.')}
+                                                    {t('3 meses de mantenimiento básico (corrección de bugs).', '3 months of basic maintenance (bug fixes).')}
                                                 </span>
                                             </p>
                                         </div>

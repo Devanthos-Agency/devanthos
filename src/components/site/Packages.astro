@@ -9,8 +9,6 @@ export interface Pkg {
     price: string;
     /** shown after price, e.g. "USD/mes" */
     per?: string;
-    /** alternate price for the precios billing toggle */
-    annual?: string;
     desc?: string;
     features: string[];
     popular?: boolean;
@@ -54,11 +52,11 @@ const ext = (h: string) => h.startsWith('http');
                     {p.desc && <p class:list={['text-sm inv:text-[#aab2cf]', p.tier ? 'text-ink-2' : 'text-muted']}>{p.desc}</p>}
                 </div>
                 <div class="flex items-baseline gap-2 border-y border-line py-5 inv:border-line-dark">
-                    <span class="font-medium text-[2.4rem] leading-none tracking-[-0.04em] inv:text-white" data-price={p.price} data-annual={p.annual}>
+                    <span class="font-medium text-[2.4rem] leading-none tracking-[-0.04em] inv:text-white">
                         {p.price}
                     </span>
                     {p.per && (
-                        <span class:list={['font-mono text-xs inv:text-[#7b86ad]', p.tier ? 'text-ink-2' : 'text-muted']} data-per>
+                        <span class:list={['font-mono text-xs inv:text-[#7b86ad]', p.tier ? 'text-ink-2' : 'text-muted']}>
                             {p.per}
                         </span>
                     )}

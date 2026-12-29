@@ -518,9 +518,9 @@ export const generatePrintableHTML = (data: BudgetPrintData): string => {
         <h3>Términos y Condiciones</h3>
         <ul>
             <li>Validez: Esta cotización tiene una vigencia de 10 días calendario</li>
-            <li>Condiciones de pago: 50% de anticipo para iniciar, 50% restante al finalizar</li>
+            <li>Condiciones de pago: 50% al inicio, 25% en la entrega del prototipo, 25% al finalizar</li>
             <li>Se incluyen 5 revisiones sin costo adicional</li>
-            <li>Garantía: 30 días de soporte técnico gratuito posterior a la entrega</li>
+            <li>Garantía: 3 meses de mantenimiento básico (corrección de bugs) posterior a la entrega</li>
             <li>El cliente debe proporcionar todo el contenido en formato digital</li>
             <li>Hosting y dominio no incluidos en el precio base</li>
         </ul>
