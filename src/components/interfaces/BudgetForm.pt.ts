@@ -248,7 +248,7 @@ export const PT_BUDGET: Record<string, string> = {
     "Exclusividad:": "Exclusividade:",
     "Precios válidos para el proyecto especificado.": "Preços válidos para o projeto especificado.",
     "Pago:": "Pagamento:",
-    "50% anticipo · 50% al finalizar.": "50% de entrada · 50% na entrega.",
+    "50% al inicio · 25% con el prototipo · 25% al finalizar.": "50% no início · 25% com o protótipo · 25% na conclusão.",
     "Revisiones:": "Revisões:",
     "5 incluidas. Extra: $5 USD c/u.": "5 incluídas. Extra: $5 USD cada.",
     "Contenido:": "Conteúdo:",
@@ -256,6 +256,6 @@ export const PT_BUDGET: Record<string, string> = {
     "Hosting y dominio:": "Hospedagem e domínio:",
     "No incluidos. Se cotizan aparte.": "Não incluídos. Orçados à parte.",
     "Garantía:": "Garantia:",
-    "30 días de soporte técnico gratuito.": "30 dias de suporte técnico gratuito.",
+    "3 meses de mantenimiento básico (corrección de bugs).": "3 meses de manutenção básica (correção de bugs).",
     "Al solicitar la cotización, acepta estos términos. Para dudas, contáctenos directamente.": "Ao solicitar o orçamento, você aceita estes termos. Em caso de dúvidas, fale diretamente com a gente.",
 };

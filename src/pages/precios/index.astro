@@ -3,65 +3,144 @@ import SiteLayout from '@/layouts/SiteLayout.astro';
 import PageHero from '@/components/site/PageHero.astro';
 import SectionHead from '@/components/site/SectionHead.astro';
 import CapsGrid from '@/components/site/CapsGrid.astro';
-import Packages, { type Pkg } from '@/components/site/Packages.astro';
 import Faq from '@/components/site/Faq.astro';
 import Btn from '@/components/site/Btn.astro';
 import Icon from '@/components/site/Icon.astro';
 import Cta from '@/components/site/Cta.astro';
+import { budgetT, getAdditionalFeatures, getPageTypes } from '@/components/interfaces/BudgetForm';
+import { estimate } from '@/lib/budget';
 import type { IconName } from '@/data/site';
 import { i18n } from '@/i18n';
 
-const { t, l } = i18n(Astro.currentLocale);
-const PER = t('USD/mes', 'USD/mo');
+const { lang, t, l } = i18n(Astro.currentLocale);
 
-const PLANS: Pkg[] = [
+// same prices as the full calculator (BudgetForm)
+const TYPES = getPageTypes(budgetT(lang));
+const EXTRAS = getAdditionalFeatures(budgetT(lang));
+const usd = (n: number) => '$' + n.toLocaleString(lang === 'en' ? 'en-US' : 'de-DE');
+const base = (id: string) => usd(TYPES.find((x) => x.id === id)!.basePrice);
+
+const calc = (id: string) => l(`/precios/presupuesto-web?tipo=${id}`);
+// the value must match a "service" option in /contacto
+const contact = (service: string) => l(`/contacto?service=${encodeURIComponent(service)}`);
+const CALCULATE = t('Calcular precio', 'Calculate price');
+const QUOTE = t('Pedir cotización', 'Request a quote');
+const custom = t('Software a medida', 'Custom software');
+
+interface Service {
+    icon: IconName;
+    name: string;
+    desc: string;
+    /** missing = quoted per project */
+    price?: string;
+    per?: string;
+    href: string;
+    cta: string;
+}
+const GROUPS: { title: string; desc: string; more: string; items: Service[] }[] = [
     {
-        name: t('Básico', 'Basic'),
-        price: '$799',
-        annual: '$639',
-        per: PER,
-        desc: t('Para startups y proyectos pequeños.', 'For startups and small projects.'),
-        features: t(
-            ['Hasta 3 proyectos activos', 'Componentes UI básicos', 'Soporte por email', 'Documentación completa', 'Actualizaciones mensuales', 'Hosting básico incluido'],
-            ['Up to 3 active projects', 'Basic UI components', 'Email support', 'Full documentation', 'Monthly updates', 'Basic hosting included']
-        ),
-        href: l('/contacto?plan=basico'),
-        cta: t('Comenzar', 'Get started'),
+        title: t('Sitios y plataformas web', 'Websites & web platforms'),
+        desc: t('Calculá el precio online, sin esperar una respuesta.', 'Work out the price online, no waiting for a reply.'),
+        more: l('/desarrollo'),
+        items: [
+            {
+                icon: 'globe',
+                name: t('Sitios web', 'Websites'),
+                desc: t('Landing pages y sitios corporativos rápidos y listos para buscadores.', 'Fast, search-ready landing pages and corporate websites.'),
+                price: base('landing'),
+                href: calc('landing'),
+                cta: CALCULATE,
+            },
+            {
+                icon: 'cart',
+                name: t('Tiendas online', 'Online stores'),
+                desc: t('Catálogo, carrito, pagos y gestión de pedidos.', 'Catalog, cart, payments and order management.'),
+                price: base('ecommerce'),
+                href: calc('ecommerce'),
+                cta: CALCULATE,
+            },
+            {
+                icon: 'layout',
+                name: t('Aplicaciones web y SaaS', 'Web apps & SaaS'),
+                desc: t('Productos digitales con usuarios, planes y paneles de administración.', 'Digital products with users, plans and admin dashboards.'),
+                price: base('webapp'),
+                href: calc('webapp'),
+                cta: CALCULATE,
+            },
+        ],
     },
     {
-        name: t('Profesional', 'Professional'),
-        price: t('$1.499', '$1,499'),
-        annual: t('$1.199', '$1,199'),
-        per: PER,
-        desc: t('Para equipos en crecimiento.', 'For growing teams.'),
-        features: t(
-            ['Proyectos ilimitados', 'Biblioteca completa de componentes', 'Soporte prioritario 24/7', 'Consultoría técnica incluida', 'Actualizaciones semanales', 'Hosting premium + CDN', 'Integración con APIs', 'Análisis y métricas'],
-            ['Unlimited projects', 'Full component library', '24/7 priority support', 'Technical consulting included', 'Weekly updates', 'Premium hosting + CDN', 'API integrations', 'Analytics and metrics']
-        ),
-        popular: true,
-        href: l('/contacto?plan=profesional'),
-        cta: t('Comenzar', 'Get started'),
+        title: t('Apps, software y diseño', 'Apps, software & design'),
+        desc: t('Definimos el alcance con vos y te enviamos una propuesta por etapas.', 'We define the scope with you and send a proposal in stages.'),
+        more: l('/desarrollo'),
+        items: [
+            {
+                icon: 'phone',
+                name: t('Aplicaciones móviles', 'Mobile apps'),
+                desc: t('Apps para iOS y Android conectadas a tu negocio.', 'iOS and Android apps connected to your business.'),
+                price: usd(999),
+                href: contact(custom),
+                cta: QUOTE,
+            },
+            {
+                icon: 'code',
+                name: custom,
+                desc: t('Sistemas de gestión pensados para cómo trabaja tu empresa.', 'Management systems built around how your company works.'),
+                price: usd(1999),
+                href: contact(custom),
+                cta: QUOTE,
+            },
+            {
+                icon: 'sliders',
+                name: t('Diseño UI/UX', 'UI/UX design'),
+                desc: t('Interfaces que conectan con usuarios.', 'Interfaces that connect with users.'),
+                price: usd(199),
+                href: contact(t('Otro', 'Other')),
+                cta: QUOTE,
+            },
+        ],
     },
     {
-        name: 'Enterprise',
-        price: t('A medida', 'Custom'),
-        desc: t('Soluciones personalizadas para grandes empresas.', 'Tailored solutions for large companies.'),
-        features: t(
-            ['Todo lo del plan Profesional', 'Desarrollo personalizado', 'Arquitectura escalable', 'Soporte dedicado', 'SLA garantizado', 'Integración con sistemas existentes', 'Capacitación del equipo', 'Mantenimiento y actualizaciones'],
-            ['Everything in Professional', 'Custom development', 'Scalable architecture', 'Dedicated support', 'Guaranteed SLA', 'Integration with existing systems', 'Team training', 'Maintenance and updates']
-        ),
-        href: l('/contacto?plan=enterprise'),
-        cta: t('Contactar ventas', 'Contact sales'),
+        title: t('IA, automatización y soporte', 'AI, automation & support'),
+        desc: t('El precio depende de tus canales, tus procesos y los sistemas a conectar.', 'Pricing depends on your channels, your processes and the systems to connect.'),
+        more: l('/ia'),
+        items: [
+            {
+                icon: 'spark',
+                name: t('Chatbots con IA', 'AI chatbots'),
+                desc: t('Asistentes para WhatsApp y tu sitio que conocen tu negocio.', 'Assistants for WhatsApp and your website that know your business.'),
+                href: contact(t('Chatbot con IA', 'AI chatbot')),
+                cta: QUOTE,
+            },
+            {
+                icon: 'flow',
+                name: t('Automatización e integraciones', 'Automation & integrations'),
+                desc: t('Conectamos tus sistemas y eliminamos tareas repetitivas.', 'We connect your systems and remove repetitive tasks.'),
+                href: contact(t('Automatización', 'Automation')),
+                cta: QUOTE,
+            },
+            {
+                icon: 'shield',
+                name: t('Mantenimiento web', 'Website maintenance'),
+                desc: t('Seguridad, backups, rendimiento y cambios mensuales.', 'Security, backups, performance and monthly changes.'),
+                price: usd(99),
+                per: t('USD/mes', 'USD/mo'),
+                href: l('/productos/mantenimiento'),
+                cta: t('Ver planes', 'View plans'),
+            },
+        ],
     },
 ];
 
-const quote = t('Solicitar cotización', 'Request a quote');
-const SERVICES: [string, string, string, string, string][] = [
-    ['$250', t('Desarrollo web', 'Web development'), t('Sitios modernos y responsivos.', 'Modern, responsive websites.'), l('/precios/presupuesto-web'), t('Calcular presupuesto', 'Get an estimate')],
-    ['$999', t('Aplicaciones móviles', 'Mobile apps'), t('Apps nativas para iOS y Android.', 'Native apps for iOS and Android.'), l('/contacto?service=apps'), quote],
-    [t('$1.999', '$1,999'), t('Sistemas a medida', 'Custom systems'), t('Software a medida para tu negocio.', 'Custom software for your business.'), l('/contacto?service=sistemas'), quote],
-    ['$199', t('Diseño UI/UX', 'UI/UX design'), t('Interfaces que conectan con usuarios.', 'Interfaces that connect with users.'), l('/contacto?service=diseno'), quote],
+const PACES = [
+    ['urgent', t('Urgente', 'Urgent'), '+30%'],
+    ['normal', t('Normal', 'Standard'), ''],
+    ['extended', t('Flexible', 'Flexible'), '−10%'],
 ];
+const start = estimate(TYPES[0].basePrice, [], TYPES[0].estimatedDays, 'normal');
+const legend = 'mb-3 text-sm font-medium text-white';
+const pill =
+    'inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-line-dark bg-white/4 px-3.5 text-sm text-[#dfe3f3] transition-colors duration-160 hover:border-white/30 peer-checked:border-white peer-checked:bg-white peer-checked:text-navy peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-2';
 
 const WHY: [IconName, string, string][] = [
     ['award', t('Garantía de calidad', 'Quality guarantee'), t('Código limpio, probado y documentado.', 'Clean, tested and documented code.')],
@@ -72,127 +151,192 @@ const WHY: [IconName, string, string][] = [
 
 const FAQ: [string, string][] = t(
     [
-        ['¿Puedo cambiar de plan en cualquier momento?', 'Sí, podés subir o bajar de plan cuando quieras. Los cambios se reflejan en la próxima facturación.'],
-        ['¿Ofrecen garantía de devolución?', 'Ofrecemos una garantía de 30 días. Si no estás conforme, te devolvemos el 100% de tu dinero.'],
-        ['¿Qué incluye el soporte técnico?', 'Asistencia técnica, resolución de bugs, consultas sobre implementación y actualizaciones.'],
+        ['¿El precio de la calculadora es el final?', 'Es una estimación según el tipo de sitio, los extras y el plazo que elijas. Lo confirmamos en la propuesta, después de revisar el alcance con vos.'],
+        ['¿Por qué algunos servicios no tienen precio?', 'Un chatbot o una automatización depende de tus canales, tus procesos y los sistemas a conectar. Contanos qué necesitás y te enviamos una cotización.'],
+        ['¿Incluyen hosting y dominio?', 'No, se cotizan aparte. En la calculadora podés sumar un año de hosting a tu sitio.'],
         ['¿Los precios incluyen impuestos?', 'No. Los impuestos se calculan según tu ubicación.'],
     ],
     [
-        ['Can I change plans at any time?', 'Yes, you can upgrade or downgrade whenever you like. Changes apply from the next billing cycle.'],
-        ['Do you offer a money-back guarantee?', "We offer a 30-day guarantee. If you're not satisfied, we refund 100% of your money."],
-        ['What does technical support include?', 'Technical assistance, bug fixing, implementation questions and updates.'],
+        ['Is the calculator price final?', 'It is an estimate based on the type of site, the extras and the timeline you choose. We confirm it in the proposal, after reviewing the scope with you.'],
+        ['Why do some services have no price?', 'A chatbot or an automation depends on your channels, your processes and the systems to connect. Tell us what you need and we will send you a quote.'],
+        ['Are hosting and domain included?', 'No, they are quoted separately. You can add a year of hosting to your site in the calculator.'],
         ['Do prices include taxes?', 'No. Taxes are calculated based on your location.'],
     ]
 );
-const CALC = [
-    [t('Cálculo instantáneo', 'Instant calculation'), t('Precios en tiempo real según tus necesidades.', 'Real-time pricing based on your needs.')],
-    [t('Transparencia total', 'Full transparency'), t('Sin costos ocultos.', 'No hidden costs.')],
-    [t('Tiempo de entrega', 'Delivery time'), t('Estimación automática de plazos.', 'Automatic timeline estimate.')],
-];
 ---
 
 <SiteLayout
-    title={t('Precios y Planes | Devanthos', 'Pricing & Plans | Devanthos')}
+    title={t('Precios de Desarrollo Web, Apps e IA | Devanthos', 'Web, App & AI Development Pricing | Devanthos')}
     description={t(
-        'Planes y precios de desarrollo web, apps móviles y software a medida. Calculá el presupuesto de tu sitio web al instante.',
-        'Plans and pricing for web development, mobile apps and custom software. Get an instant estimate for your website.'
+        'Precios de sitios web, tiendas online, apps, software a medida y chatbots con IA. Calculá el presupuesto de tu sitio web al instante.',
+        'Pricing for websites, online stores, apps, custom software and AI chatbots. Get an instant estimate for your website.'
     )}>
     <PageHero
         crumbs={[t('Precios', 'Pricing')]}
         label={t('Precios', 'Pricing')}
-        title={t('Planes que acompañan tu crecimiento.', 'Plans that grow with you.')}
-        lead={t('Desde startups hasta grandes empresas: precios claros, sin costos ocultos.', 'From startups to large companies: clear pricing, no hidden costs.')}
+        title={t('Pagás por lo que tu proyecto necesita.', 'Pay for what your project needs.')}
+        lead={t(
+            'Cada servicio tiene su precio de partida. Si es un sitio web, calculá el tuyo ahora mismo.',
+            'Every service has a starting price. If it is a website, work out yours right now.'
+        )}
         grid>
         <div slot="side" class="rv flex flex-wrap gap-3" style="--i:4">
-            <Btn href={l('/precios/presupuesto-web')} arrow>{t('Calcular presupuesto web', 'Estimate your website')}</Btn>
+            <Btn href="#calculadora" variant="primary" arrow>{t('Calcular mi sitio web', 'Estimate my website')}</Btn>
+            <Btn href="#servicios" variant="ghost">{t('Ver servicios', 'View services')}</Btn>
         </div>
     </PageHero>
 
-    <section class="pb-section" id="planes">
-        <div class="wrap">
-            <div class="mb-10 flex flex-wrap items-end justify-between gap-6">
-                <span class="label-tag rv">{t('01 — Planes', '01 — Plans')}</span>
-                <label class="rv flex cursor-pointer items-center gap-3 font-mono text-xs font-medium select-none">
-                    <span>{t('Mensual', 'Monthly')}</span>
-                    <input type="checkbox" id="billing" class="peer sr-only" data-per={PER} data-per-annual={t('USD/mes · anual', 'USD/mo · yearly')} />
-                    <span
-                        class="relative h-6 w-11 rounded-full bg-line transition-colors duration-300 peer-checked:bg-brand peer-focus-visible:outline-2 peer-focus-visible:outline-brand-2 after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-surface after:shadow-1 after:transition-[translate] after:duration-300 after:ease-d after:content-[''] peer-checked:after:translate-x-5"
-                        aria-hidden="true"></span>
-                    <span>{t('Anual', 'Yearly')} <span class="text-brand">−20%</span></span>
-                </label>
-            </div>
-            <Packages items={PLANS} />
-        </div>
-    </section>
-
-    <section class="bg-surface py-section">
+    <section class="scroll-mt-[72px] bg-surface py-section" id="servicios">
         <div class="wrap">
             <SectionHead
-                label={t('02 — Servicios', '02 — Services')}
-                title={t('Servicios a medida.', 'Custom services.')}
-                lead={t('Además de los planes, desarrollamos proyectos completamente personalizados.', 'Beyond the plans, we build fully custom projects.')}
+                label={t('01 — Servicios', '01 — Services')}
+                title={t('Qué hacemos y desde cuánto.', 'What we do and where prices start.')}
+                lead={t('Precios de partida en dólares. El valor final depende del alcance de tu proyecto.', 'Starting prices in US dollars. The final figure depends on the scope of your project.')}
             />
-            <div class="grid grid-cols-1 border-t border-l border-line md:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-16">
                 {
-                    SERVICES.map(([p, tt, d, h, c], i) => (
-                        <a href={h} class="group rv grid content-start gap-3 border-r border-b border-line p-8 transition-colors duration-300 hover:bg-paper" style={`--i:${i}`}>
-                            <span class="font-mono text-xs text-muted">{t('Desde', 'From')}</span>
-                            <span class="font-medium text-[2.2rem] leading-none tracking-[-0.04em]">
-                                {p} <small class="font-mono text-xs tracking-normal text-muted">USD</small>
-                            </span>
-                            <h3 class="mt-4 font-display text-xl">{tt}</h3>
-                            <p class="text-sm text-muted">{d}</p>
-                            <span class="ulink mt-3 w-fit text-brand">
-                                {c} <Icon name="arrow" />
-                            </span>
-                        </a>
+                    GROUPS.map((g) => (
+                        <div class="grid grid-cols-1 gap-6 border-t border-line-strong pt-8 lg:grid-cols-12">
+                            <div class="rv grid content-start gap-3 lg:col-span-4 lg:pr-8">
+                                <h3 class="font-display text-h3 leading-[1.15] tracking-[-0.01em]">{g.title}</h3>
+                                <p class="text-sm text-muted">{g.desc}</p>
+                                <a class="ulink w-fit text-brand" href={g.more}>
+                                    {t('Conocer el servicio', 'About this service')} <Icon name="arrow" />
+                                </a>
+                            </div>
+                            <ul class="lg:col-span-8">
+                                {g.items.map((s, i) => (
+                                    <li class="rv border-b border-line first:border-t lg:first:border-t-0" style={`--i:${i}`}>
+                                        <a
+                                            href={s.href}
+                                            class="grid grid-cols-[40px_1fr] items-center gap-x-5 gap-y-4 py-6 transition-colors duration-300 hover:bg-paper md:grid-cols-[40px_1fr_auto] md:px-4">
+                                            <span class="grid size-10 place-items-center self-start rounded-lg bg-brand-tint text-brand [&_svg]:size-[19px]">
+                                                <Icon name={s.icon} />
+                                            </span>
+                                            <span class="grid gap-1">
+                                                <strong class="text-lg font-medium">{s.name}</strong>
+                                                <span class="max-w-[46ch] text-sm text-muted">{s.desc}</span>
+                                            </span>
+                                            <span class="col-start-2 grid gap-1.5 md:col-start-auto md:justify-items-end">
+                                                {s.price ? (
+                                                    <span class="flex items-baseline gap-2">
+                                                        <span class="text-sm text-muted">{t('Desde', 'From')}</span>
+                                                        <span class="text-[1.75rem] leading-none font-medium tracking-[-0.03em]">{s.price}</span>
+                                                        <span class="text-xs text-muted">{s.per ?? 'USD'}</span>
+                                                    </span>
+                                                ) : (
+                                                    <span class="text-lg leading-none font-medium">{t('Según alcance', 'Based on scope')}</span>
+                                                )}
+                                                <span class="ulink w-fit text-sm text-brand">
+                                                    {s.cta} <Icon name="arrow" />
+                                                </span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     ))
                 }
             </div>
-            <p class="rv mt-8 text-muted">
+            <p class="rv mt-10 text-muted">
                 {t('¿Tenés una agencia? Accedé a descuentos sobre el precio de lista.', 'Run an agency? Get discounts off the list price.')}{' '}
                 <a class="ulink text-brand" href={l('/empresa/socios')}>{t('Ver Programa Partner', 'See the Partner Program')} <Icon name="arrow" /></a>
             </p>
         </div>
     </section>
 
-    <section class="py-section">
+    <section class="inv scroll-mt-[72px] bg-navy py-section text-[#e8ebf6]" id="calculadora">
         <div class="wrap">
-            <div class="inv grid grid-cols-1 gap-10 overflow-hidden rounded-2xl bg-navy p-8 text-[#e8ebf6] md:p-14 lg:grid-cols-12">
-                <div class="grid content-start gap-6 lg:col-span-7">
-                    <span class="label-tag rv">{t('03 — Calculadora', '03 — Calculator')}</span>
-                    <h2 class="rv display text-h2 leading-[1.05] text-white">{t('¿Necesitás un sitio web?', 'Need a website?')}</h2>
-                    <p class="lead rv" style="--i:2">
-                        {
-                            t(
-                                'Elegí las características que necesitás y conocé el costo de tu proyecto al instante. Gratis y sin compromiso: solo toma 2 minutos.',
-                                'Pick the features you need and see what your project costs instantly. Free, no strings attached: it only takes 2 minutes.'
-                            )
-                        }
-                    </p>
-                    <div class="rv" style="--i:3">
-                        <Btn href={l('/precios/presupuesto-web')} variant="white" arrow>{t('Calcular mi presupuesto', 'Calculate my estimate')}</Btn>
-                    </div>
+            <SectionHead
+                label={t('02 — Calculadora', '02 — Calculator')}
+                title={t('Tu sitio web, con precio en segundos.', 'Your website, priced in seconds.')}
+                lead={t('Elegí qué necesitás y mirá cómo cambia el total. Sin dejar tus datos.', 'Pick what you need and watch the total change. No contact details required.')}
+            />
+            {/* plain GET form: the selection reaches the full calculator as a query string, with or without JS */}
+            <form
+                id="estimator"
+                action={l('/precios/presupuesto-web')}
+                method="get"
+                data-locale={lang === 'en' ? 'en-US' : 'de-DE'}
+                class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-x-6">
+                <div class="grid content-start gap-9 lg:col-span-7">
+                    <fieldset>
+                        <legend class={legend}>{t('Tipo de sitio', 'Type of site')}</legend>
+                        <div class="flex flex-wrap gap-2">
+                            {
+                                TYPES.map((x, i) => (
+                                    <label class="relative">
+                                        <input
+                                            type="radio"
+                                            name="tipo"
+                                            value={x.id}
+                                            checked={i === 0}
+                                            data-price={x.basePrice}
+                                            data-days={x.estimatedDays}
+                                            class="peer absolute inset-0 cursor-pointer opacity-0"
+                                        />
+                                        <span class={pill}>{x.name}</span>
+                                    </label>
+                                ))
+                            }
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend class={legend}>{t('Extras', 'Extras')}</legend>
+                        <div class="flex flex-wrap gap-2">
+                            {
+                                EXTRAS.map((x) => (
+                                    <label class="relative">
+                                        <input type="checkbox" name="extras" value={x.id} data-price={x.price} class="peer absolute inset-0 cursor-pointer opacity-0" />
+                                        <span class={pill}>
+                                            {x.name} <small class="opacity-70">+{usd(x.price)}</small>
+                                        </span>
+                                    </label>
+                                ))
+                            }
+                        </div>
+                    </fieldset>
+                    <fieldset>
+                        <legend class={legend}>{t('Plazo de entrega', 'Delivery timeline')}</legend>
+                        <div class="flex flex-wrap gap-2">
+                            {
+                                PACES.map(([id, name, diff]) => (
+                                    <label class="relative">
+                                        <input type="radio" name="plazo" value={id} checked={id === 'normal'} class="peer absolute inset-0 cursor-pointer opacity-0" />
+                                        <span class={pill}>
+                                            {name} {diff && <small class="opacity-70">{diff}</small>}
+                                        </span>
+                                    </label>
+                                ))
+                            }
+                        </div>
+                    </fieldset>
                 </div>
-                <ul class="grid content-center gap-5 lg:col-[9/-1]">
-                    {
-                        CALC.map(([tt, d], i) => (
-                            <li class="rv grid grid-cols-[40px_1fr] border-b border-line-dark pb-5" style={`--i:${i + 2}`}>
-                                <span class="idx pt-1">0{i + 1}</span>
-                                <b class="font-medium text-white">{tt}</b>
-                                <span class="col-start-2 text-sm text-[#aab2cf]">{d}</span>
-                            </li>
-                        ))
-                    }
-                </ul>
-            </div>
+                <div class="grid content-start gap-6 rounded-2xl border border-line-dark bg-white/4 p-8 lg:sticky lg:top-24 lg:col-[9/-1] lg:self-start">
+                    <div class="grid gap-3" aria-live="polite" aria-atomic="true">
+                        <span class="text-sm text-[#aab2cf]">{t('Total estimado', 'Estimated total')}</span>
+                        <span class="flex items-baseline gap-2 text-white">
+                            <span id="est-total" class="text-[clamp(3rem,6vw,4.5rem)] leading-none font-medium tracking-[-0.04em] tabular-nums">{usd(start.total)}</span>
+                            <span class="text-sm text-[#aab2cf]">USD</span>
+                        </span>
+                        <span class="text-sm text-[#aab2cf]">
+                            {t('Entrega estimada:', 'Estimated delivery:')} <b class="font-medium text-white"><span id="est-days">{start.days}</span> {t('días', 'days')}</b>
+                        </span>
+                    </div>
+                    <Btn type="submit" variant="white" arrow class="cursor-pointer justify-center">{t('Ver detalle y PDF', 'See details and PDF')}</Btn>
+                    <p class="text-sm text-[#aab2cf]">
+                        {t('En el siguiente paso ves qué incluye cada opción y descargás el presupuesto.', 'Next, see what each option includes and download your quote.')}
+                    </p>
+                </div>
+            </form>
         </div>
     </section>
 
-    <section class="bg-surface py-section">
+    <section class="py-section">
         <div class="wrap">
             <SectionHead
-                label={t('04 — Por qué Devanthos', '04 — Why Devanthos')}
+                label={t('03 — Por qué Devanthos', '03 — Why Devanthos')}
                 title={t('Tu socio tecnológico.', 'Your technology partner.')}
                 lead={t('Más que un proveedor: acompañamos cada etapa del proyecto.', 'More than a vendor: we stay with you through every stage of the project.')}
             />
@@ -200,19 +344,24 @@ const CALC = [
         </div>
     </section>
 
-    <Faq items={FAQ} label="05 — FAQ" title={t('Dudas sobre precios', 'Pricing questions')} />
+    <Faq items={FAQ} label="04 — FAQ" title={t('Dudas sobre precios', 'Pricing questions')} white />
 
     <Cta />
 </SiteLayout>
 
 <script>
-    // Billing toggle: swap each plan's price for its data-annual value (plans without one, e.g. "Custom", stay put).
-    const toggle = document.getElementById('billing') as HTMLInputElement | null;
-    toggle?.addEventListener('change', () => {
-        document.querySelectorAll<HTMLElement>('[data-annual]').forEach((el) => {
-            el.textContent = (toggle.checked ? el.dataset.annual : el.dataset.price) ?? '';
-            const per = el.parentElement?.querySelector<HTMLElement>('[data-per]');
-            if (per) per.textContent = (toggle.checked ? toggle.dataset.perAnnual : toggle.dataset.per) ?? '';
-        });
-    });
+    import { estimate, isTimeline } from '@/lib/budget';
+
+    const form = document.getElementById('estimator') as HTMLFormElement;
+    const update = () => {
+        const type = form.querySelector<HTMLInputElement>('[name="tipo"]:checked')!;
+        const extras = [...form.querySelectorAll<HTMLInputElement>('[name="extras"]:checked')].map((el) => Number(el.dataset.price));
+        const pace = form.querySelector<HTMLInputElement>('[name="plazo"]:checked')!.value;
+        const { total, days } = estimate(Number(type.dataset.price), extras, Number(type.dataset.days), isTimeline(pace) ? pace : 'normal');
+        document.getElementById('est-total')!.textContent = '$' + total.toLocaleString(form.dataset.locale);
+        document.getElementById('est-days')!.textContent = String(days);
+    };
+    form.addEventListener('change', update);
+    // the browser may restore the selection on back/reload
+    window.addEventListener('pageshow', update);
 </script>

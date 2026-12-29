@@ -172,6 +172,12 @@ const MSG = {
 <script>
     import { leadForm, isName, isEmail, isLong } from '@/lib/lead-form';
 
+    // preselect the service when coming from /precios (?service=<option label>)
+    const wanted = new URLSearchParams(location.search).get('service');
+    document.querySelectorAll<HTMLInputElement>('#contact-form [name="service"]').forEach((el) => {
+        if (el.value === wanted) el.checked = true;
+    });
+
     leadForm(
         'contact-form',
         'contact',
