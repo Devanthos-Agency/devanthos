@@ -125,17 +125,24 @@ const h5 = 'mb-2 font-mono text-[10px] font-medium tracking-[0.08em] text-muted 
             if (me !== run) return;
             if (kind === 'user') {
                 await wait(500);
+                if (me !== run) return;
                 add(bubble('user', v));
             } else if (kind === 'ev') {
                 await wait(250);
+                if (me !== run) return;
                 addEv(v);
             } else if (kind === 'bot') {
                 if (!(await botSay(bubble('bot', v)))) return;
             } else {
                 const [title, rows] = v;
-                const card = `<div class="grid max-w-[82%] animate-msg-in gap-1.5 rounded-[10px] border border-line bg-surface p-2.5 text-xs"><b class="font-medium">${title}</b>${rows
-                    .map(([a, b]) => `<div class="flex justify-between text-ink-2"><span>${a}</span><span>${b}</span></div>`)
-                    .join('')}</div>`;
+                const items = rows
+                    .map(([a, b, img]) =>
+                        img
+                            ? `<div class="grid content-start gap-0.5 text-ink-2"><img src="${img}" alt="" width="320" height="240" class="mb-1 aspect-[4/3] w-full rounded-md object-cover" /><span class="font-medium text-ink">${a}</span><span class="text-[11px] text-muted">${b}</span></div>`
+                            : `<div class="flex justify-between text-ink-2"><span>${a}</span><span>${b}</span></div>`
+                    )
+                    .join('');
+                const card = `<div class="grid max-w-[82%] animate-msg-in gap-1.5 rounded-[10px] border border-line bg-surface p-2.5 text-xs"><b class="font-medium">${title}</b>${rows[0][2] ? `<div class="grid grid-cols-3 gap-2">${items}</div>` : items}</div>`;
                 if (!(await botSay(card))) return;
             }
             await wait(300);

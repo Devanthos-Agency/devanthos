@@ -49,11 +49,11 @@ const NOTIS = [
         <div class="grid grid-cols-2 gap-[7px]">
             {
                 [
-                    [t('Billetera clásica', 'Classic wallet'), '$18.900', 'from-[#c9a27e] to-[#8a5a3b]'],
-                    [t('Cinturón trenzado', 'Braided belt'), '$22.500', 'from-[#d9dcea] to-[#8e96b8]'],
-                ].map(([n, price, bg]) => (
+                    [t('Billetera clásica', 'Classic wallet'), '$18.900', '/images/mockups/billetera.avif'],
+                    [t('Cinturón trenzado', 'Braided belt'), '$22.500', '/images/mockups/cinturon.avif'],
+                ].map(([n, price, img]) => (
                     <div class="grid gap-0.5 text-[9px]">
-                        <span class:list={['mb-[3px] aspect-[4/3] rounded-[9px] bg-linear-150', bg]} />
+                        <img src={img} alt="" width="320" height="240" loading="lazy" decoding="async" class="mb-[3px] aspect-[4/3] w-full rounded-[9px] object-cover" />
                         <b class="leading-[1.2] font-medium">{n}</b>
                         <small class={small}>{price}</small>
                     </div>
@@ -75,7 +75,7 @@ const NOTIS = [
     <div
         class:list={[
             ap,
-            'top-2.5 right-0 bg-linear-170 from-brand to-navy to-75% text-white group-hover:-translate-y-3 md:top-[34px] md:right-auto',
+            'top-2.5 right-0 bg-linear-170 from-brand to-navy to-75% text-white! group-hover:-translate-y-3 md:top-[34px] md:right-auto',
             stage ? 'md:left-[calc(14%+160px)]' : 'md:left-[calc(8%+160px)]',
         ]}>
         <div class="flex items-center justify-between text-[9px]">
