@@ -16,8 +16,7 @@ const dv =
     'mock absolute flex flex-col gap-1.5 overflow-hidden rounded-[10px] border border-line bg-surface p-3 text-ink [&_svg]:size-2.5 [&_svg]:flex-none';
 const dvNav = 'flex items-center gap-3 border-b border-line pb-2 text-[8.5px] text-muted';
 const dvBtn = 'inline-flex items-center gap-[5px] rounded-[5px] bg-ink px-2.5 py-1.5 text-[9px] font-medium text-on-ink';
-const dvImg =
-    "relative overflow-hidden rounded-[7px] bg-linear-160 from-[#cfd6ef] to-[#eef0f8] before:absolute before:top-[10%] before:right-[14%] before:aspect-square before:w-[22%] before:rounded-full before:bg-surface before:content-[''] after:absolute after:inset-x-[12%] after:bottom-0 after:h-[62%] after:bg-brand after:opacity-90 after:[clip-path:polygon(0_35%,50%_0,100%_35%,100%_100%,0_100%)] after:content-['']";
+const dvImg = 'w-full rounded-[7px] object-cover';
 const floatShadow = 'shadow-[0_24px_40px_-18px_rgba(16,22,43,0.22)] transition-[translate] duration-640 ease-d';
 const tiny = 'text-[8.5px] leading-[1.4] text-muted';
 
@@ -79,7 +78,7 @@ const SATS: [string, number, number][] = [
                                 </p>
                                 <span class:list={[dvBtn, 'mt-0.5']}>{t('Pedir una visita', 'Book a visit')}</span>
                             </div>
-                            <div class:list={[dvImg, 'aspect-[4/3.4]']}></div>
+                            <img src="/images/mockups/interior.avif" alt="" width="640" height="512" loading="lazy" decoding="async" class:list={[dvImg, 'aspect-[4/3.4]']} />
                         </div>
                     </div>
                     <div
@@ -120,7 +119,7 @@ const SATS: [string, number, number][] = [
                             <b class="mr-auto font-display text-[10px] font-normal text-ink">Norte</b><span
                                 class="h-[7px] w-3 border-y-[1.5px] border-ink"></span>
                         </div>
-                        <div class:list={[dvImg, 'aspect-[16/10]']}></div>
+                        <img src="/images/mockups/interior.avif" alt="" width="640" height="512" loading="lazy" decoding="async" class:list={[dvImg, 'aspect-[16/10] min-h-0']} />
                         <h4 class="font-display text-[11px] leading-[1.08] tracking-[-0.02em]">{t('Espacios pensados para vivir mejor.', 'Spaces designed for better living.')}</h4>
                         <span class:list={[dvBtn, 'mt-auto justify-center bg-brand px-1.5 py-[5px] text-[8px]']}><Icon name="wa" />WhatsApp</span>
                     </div>
@@ -135,7 +134,7 @@ const SATS: [string, number, number][] = [
                 <p class:list={[p, 'text-muted']}>{t('Tiendas online con catálogo, pagos y gestión de pedidos, listas para vender todos los días.', 'Online stores with catalog, payments and order management, ready to sell every day.')}</p>
                 <div class="mt-auto pt-6" aria-hidden="true">
                     <div class="grid grid-cols-[80px_1fr] items-center gap-3.5 rounded-[10px] border border-line bg-surface p-3 shadow-1">
-                        <div class="aspect-square rounded-[7px] bg-[radial-gradient(circle_at_60%_40%,#c9d1ef,#e9ecf7_60%)]"></div>
+                        <img src="/images/mockups/cartera.avif" alt="" width="320" height="320" loading="lazy" decoding="async" class="aspect-square w-full rounded-[7px] object-cover" />
                         <div>
                             <b class="block text-[13px] font-medium">{t('Cartera de cuero', 'Leather handbag')}</b>
                             <small class="text-[11px] text-muted">{t('Color tabaco · Stock disponible', 'Tan · In stock')}</small>

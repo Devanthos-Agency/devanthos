@@ -286,7 +286,7 @@ export const threadHtml = (t: Thread) =>
     t.msgs.map(([f, m, s]) => `<div class="bubble bubble-${f} animate-msg-in">${m}</div>${s ? `<div class="flex items-center gap-1.5 pl-0.5 font-mono text-[10.5px] text-[#7581ab] [&_svg]:size-3">${ic('book')} ${s}</div>` : ''}`).join('');
 
 /* ------------------------------------------------------------------ interactive demo scenarios */
-type Step = ['user' | 'bot' | 'ev', string] | ['card', [string, [string, string][]]];
+type Step = ['user' | 'bot' | 'ev', string] | ['card', [string, [label: string, value: string, img?: string][]]];
 export interface Scenario { t: string; d: string; name: string; tools: string[]; script: Step[]; quick: Record<string, [reply: string, event: string]> }
 export const SCEN: Record<Lang, Scenario[]> = {
     es: [
@@ -309,7 +309,7 @@ export const SCEN: Record<Lang, Scenario[]> = {
                 ['user', '¿Tienen zapatillas para correr en talle 42?'],
                 ['ev', 'Busca en el catálogo con filtro de talle'],
                 ['bot', 'Sí, hay tres modelos con talle 42 disponible:'],
-                ['card', ['Running · talle 42', [['Ruta Pro', 'Asfalto'], ['Trail Norte', 'Montaña'], ['Daily Fit', 'Uso diario']]]],
+                ['card', ['Running · talle 42', [['Ruta Pro', 'Asfalto', '/images/mockups/ruta-pro.avif'], ['Trail Norte', 'Montaña', '/images/mockups/trail-norte.avif'], ['Daily Fit', 'Uso diario', '/images/mockups/daily-fit.avif']]]],
                 ['user', '¿Cuál me conviene para correr en la calle?'],
                 ['ev', 'Responde con la ficha técnica del producto'],
                 ['bot', 'Para asfalto te recomiendo Ruta Pro: tiene más amortiguación y una suela pensada para superficies duras.'],
@@ -364,7 +364,7 @@ export const SCEN: Record<Lang, Scenario[]> = {
                 ['user', 'Do you have running shoes in size 9?'],
                 ['ev', 'Searches the catalog filtered by size'],
                 ['bot', 'Yes, there are three models available in size 9:'],
-                ['card', ['Running · size 9', [['Ruta Pro', 'Road'], ['Trail Norte', 'Trail'], ['Daily Fit', 'Everyday']]]],
+                ['card', ['Running · size 9', [['Ruta Pro', 'Road', '/images/mockups/ruta-pro.avif'], ['Trail Norte', 'Trail', '/images/mockups/trail-norte.avif'], ['Daily Fit', 'Everyday', '/images/mockups/daily-fit.avif']]]],
                 ['user', 'Which one is best for running on the street?'],
                 ['ev', 'Answers from the product spec sheet'],
                 ['bot', 'For road running I recommend Ruta Pro: it has more cushioning and a sole designed for hard surfaces.'],
@@ -419,7 +419,7 @@ export const SCEN: Record<Lang, Scenario[]> = {
                 ['user', 'Vocês têm tênis de corrida no tamanho 41?'],
                 ['ev', 'Busca no catálogo filtrando por tamanho'],
                 ['bot', 'Sim, há três modelos disponíveis no tamanho 41:'],
-                ['card', ['Corrida · tamanho 41', [['Ruta Pro', 'Asfalto'], ['Trail Norte', 'Trilha'], ['Daily Fit', 'Dia a dia']]]],
+                ['card', ['Corrida · tamanho 41', [['Ruta Pro', 'Asfalto', '/images/mockups/ruta-pro.avif'], ['Trail Norte', 'Trilha', '/images/mockups/trail-norte.avif'], ['Daily Fit', 'Dia a dia', '/images/mockups/daily-fit.avif']]]],
                 ['user', 'Qual é melhor para correr na rua?'],
                 ['ev', 'Responde com a ficha técnica do produto'],
                 ['bot', 'Para asfalto, recomendo o Ruta Pro: tem mais amortecimento e uma sola pensada para superfícies duras.'],
