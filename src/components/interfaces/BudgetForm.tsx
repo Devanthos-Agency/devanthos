@@ -36,7 +36,7 @@ import {
     Heart,
     Star,
     Check,
-    Printer,
+    Mail,
 } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import {
@@ -47,8 +47,8 @@ import {
     DialogTitle,
     DialogTrigger,
 } from '@/components/ui/dialog';
-import type { BudgetRequest, BudgetPdfResponse } from '@/lib/budget-schema';
 import { estimate, isTimeline, type Timeline } from '@/lib/budget';
+import { sendLead } from '@/lib/send-lead';
 import { LOCALE, lookup, type Lang } from '@/i18n';
 import { PT_BUDGET } from './BudgetForm.pt';
 
@@ -496,8 +496,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
         company: '',
         description: '',
     });
-    const [isDownloading, setIsDownloading] = useState(false);
-    const [downloadError, setDownloadError] = useState<string | null>(null);
+    const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
 
     const selectedPage = pageTypes.find((page) => page.id === selectedPageType);
 
@@ -543,64 +542,35 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
         );
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    // any change after sending is a new quote
+    useEffect(() => setStatus('idle'), [selectedPageType, selectedFeatures, timeline, clientInfo]);
+
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
         if (!selectedPage) return;
 
-        setIsDownloading(true);
-        setDownloadError(null);
-
+        const honeypot = String(new FormData(e.currentTarget).get('website_confirm') ?? '');
+        setStatus('sending');
         try {
-            const selectedFeaturesList = selectedFeatures
-                .map((id) => additionalFeatures.find((f) => f.id === id))
-                .filter(Boolean) as typeof additionalFeatures;
-
-            const budgetData: BudgetRequest = {
-                clientInfo,
-                pageType: selectedPage,
-                additionalFeatures: selectedFeaturesList,
+            // the app prices it again from the ids and emails the PDF link; `total` only flags a price mismatch
+            await sendLead({
+                type: 'budget',
+                lang,
+                name: clientInfo.name.trim(),
+                email: clientInfo.email.trim(),
+                company: clientInfo.company.trim() || undefined,
+                message: clientInfo.description.trim() || undefined,
+                page: selectedPage.id,
+                extras: selectedFeatures,
                 timeline,
-                estimatedDays: calculateEstimatedDays(),
-                deliveryDate: getEstimatedDeliveryDate(),
-                totalPrice: calculateTotal(),
-                generatedAt: new Date().toISOString(),
-            };
-
-            const response = await fetch('https://api.devanthos.com/api/budget/generate', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(budgetData),
+                total: calculateTotal(),
+                website_confirm: honeypot,
             });
-
-            if (!response.ok) {
-                throw new Error(`${t("Error del servidor", "Server error")}: ${response.status}`);
-            }
-
-            // Descargar el PDF directamente
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `${t('presupuesto', 'quote')}-${Date.now()}.pdf`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-
-            // Mostrar mensaje de éxito
-            alert(t('¡Presupuesto generado exitosamente! El archivo PDF se ha descargado.', 'Quote generated successfully! The PDF file has been downloaded.'));
+            setStatus('sent');
         } catch (error) {
-            console.error('Error al generar el presupuesto:', error);
-            setDownloadError(
-                error instanceof Error
-                    ? error.message
-                    : t('Error al generar el PDF. Por favor, inténtalo de nuevo.', 'Error generating the PDF. Please try again.')
-            );
-        } finally {
-            setIsDownloading(false);
+            console.error('Error al enviar el presupuesto:', error);
+            setStatus('failed');
         }
     };
 
@@ -631,6 +601,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                 </section>
 
                 <form onSubmit={handleSubmit} className="space-y-14">
+                    <input name="website_confirm" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
                     {/* ── 01 · Tipo de Página ── */}
                     <section>
                         <div className="mb-6 flex items-baseline gap-4">
@@ -1080,6 +1051,9 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                                     </Label>
                                     <Input
                                         id="name"
+                                        autoComplete="name"
+                                        minLength={2}
+                                        maxLength={100}
                                         value={clientInfo.name}
                                         onChange={(e) =>
                                             setClientInfo((prev) => ({
@@ -1101,6 +1075,8 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                                     </Label>
                                     <Input
                                         id="email"
+                                        autoComplete="email"
+                                        maxLength={254}
                                         type="email"
                                         value={clientInfo.email}
                                         onChange={(e) =>
@@ -1125,6 +1101,8 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                                     </Label>
                                     <Input
                                         id="company"
+                                        autoComplete="organization"
+                                        maxLength={150}
                                         value={clientInfo.company}
                                         onChange={(e) =>
                                             setClientInfo((prev) => ({
@@ -1144,6 +1122,7 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                                     </Label>
                                     <Textarea
                                         id="description"
+                                        maxLength={5000}
                                         value={clientInfo.description}
                                         onChange={(e) =>
                                             setClientInfo((prev) => ({
@@ -1296,35 +1275,53 @@ export default function BudgetForm({ lang = 'es' }: { lang?: Lang }) {
                                 <div className="border-t border-[var(--border)] p-6 md:p-8">
                                     <Button
                                         type="submit"
-                                        disabled={isDownloading}
+                                        disabled={status === 'sending' || status === 'sent'}
                                         className="h-14 w-full bg-[var(--primary)] text-base font-bold text-[var(--primary-foreground)] transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                                         style={{
                                             fontFamily: 'var(--font-cocogoose), sans-serif',
                                             fontWeight: 500,
                                             letterSpacing: '-0.01em',
                                         }}>
-                                        {isDownloading ? (
+                                        {status === 'sending' ? (
                                             <span className="flex items-center gap-3">
                                                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
-                                                {t('Generando PDF...', 'Generating PDF...')}
+                                                {t('Enviando...', 'Sending...')}
                                             </span>
                                         ) : (
                                             <span className="flex items-center gap-2">
-                                                {t('Solicitar Presupuesto', 'Request Quote')}
-                                                <Printer className="h-4 w-4" />
+                                                {t('Recibir por correo', 'Get it by email')}
+                                                <Mail className="h-4 w-4" />
                                             </span>
                                         )}
                                     </Button>
 
-                                    {downloadError && (
-                                        <div className="mt-4 flex items-start gap-3 rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive)]/5 p-4">
+                                    <div role="status">
+                                        {status === 'sent' && (
+                                            <div className="mt-4 flex items-start gap-3 rounded-lg border border-[var(--primary)]/30 bg-[var(--primary)]/5 p-4">
+                                                <Check className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--primary)]" />
+                                                <div>
+                                                    <p className="text-sm font-semibold text-[var(--foreground)]">
+                                                        {t('Te enviamos el presupuesto por correo', 'We’ve emailed you the quote')}
+                                                    </p>
+                                                    <p className="text-sm wrap-anywhere text-[var(--muted-foreground)]">
+                                                        {t('Abre el PDF con el botón del mensaje que enviamos a', 'Open the PDF with the button in the message we sent to')}{' '}
+                                                        <strong>{clientInfo.email.trim()}</strong>.{' '}
+                                                        {t('Si no llega en unos minutos, revisa la carpeta de spam.', 'If it doesn’t arrive in a few minutes, check your spam folder.')}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {status === 'failed' && (
+                                        <div role="alert" className="mt-4 flex items-start gap-3 rounded-lg border border-[var(--destructive)]/30 bg-[var(--destructive)]/5 p-4">
                                             <AlertTriangle className="mt-0.5 h-4 w-4 flex-shrink-0 text-[var(--destructive)]" />
                                             <div>
                                                 <p className="text-sm font-semibold text-[var(--foreground)]">
-                                                    {t('Error al generar el PDF', 'Error generating the PDF')}
+                                                    {t('No pudimos enviar tu presupuesto', 'We couldn’t send your quote')}
                                                 </p>
                                                 <p className="text-xs text-[var(--muted-foreground)]">
-                                                    {downloadError}
+                                                    {t('Revisa tu correo electrónico y prueba de nuevo, o escríbenos a contacto@devanthos.com.', 'Check your email address and try again, or write to us at contacto@devanthos.com.')}
                                                 </p>
                                             </div>
                                         </div>

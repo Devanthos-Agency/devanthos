@@ -1,9 +1,6 @@
 // Client-side validation + submit shared by the lead forms (/contacto and /empresa/socios).
 import { ic } from '@/data/site';
-
-// The app sends the emails with Resend (team notice + auto-reply). Its CORS only allows the production origins
-// plus the ones in its LEADS_ALLOWED_ORIGINS, so localhost and previews fail unless they are listed there.
-const ENDPOINT = 'https://app.devanthos.com/api/leads';
+import { sendLead } from './send-lead';
 
 type Rule = (v: string) => true | string;
 /** Server-translated copy, read from the form's `data-msg`. */
@@ -50,23 +47,18 @@ export function leadForm(id: string, type: 'partner' | 'contact', makeRules: (M:
         status.textContent = M.sending;
         try {
             const opt = (n: string) => val(n).trim() || undefined; // undefined = left out of the JSON
-            const res = await fetch(ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    type,
-                    lang: M.lang,
-                    name: val('name').trim(),
-                    email: val('email').trim(),
-                    company: opt('company'),
-                    site: opt('site'),
-                    service: opt('service'),
-                    budget: opt('budget'),
-                    message: val('desc').trim(),
-                    website_confirm: val('website_confirm'),
-                }),
+            await sendLead({
+                type,
+                lang: M.lang,
+                name: val('name').trim(),
+                email: val('email').trim(),
+                company: opt('company'),
+                site: opt('site'),
+                service: opt('service'),
+                budget: opt('budget'),
+                message: val('desc').trim(),
+                website_confirm: val('website_confirm'),
             });
-            if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
         } catch (err) {
             console.error('Error al enviar el formulario:', err);
             btn.disabled = false;

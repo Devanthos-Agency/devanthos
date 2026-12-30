@@ -44,6 +44,6 @@ Import alias `@/*` → `src/*` (`tsconfig.json`).
 
 **Hydration**: React components are Astro islands — check the `client:*` directive at the usage site. A detailed Astro skill lives at `.agents/skills/astro-framework/`.
 
-**Budget/quote feature**: `src/components/interfaces/BudgetForm.tsx` is the calculator island on `precios/presupuesto-web.astro`; `src/lib/budget-schema.ts` defines `BudgetRequest`/`BudgetPdfResponse` for an external PDF-generation API. `src/lib/budget-print.ts` (client-side print) is currently not imported anywhere.
+**Budget/quote feature**: `src/components/interfaces/BudgetForm.tsx` is the calculator island on `precios/presupuesto-web.astro`. It sends the selected ids as a `budget` lead; the app (`devanthos-app`, `src/lib/budget.ts`) recalculates the price from its own copy of the catalog and emails a button to the PDF. Change prices, names or ids in both repos. `src/lib/budget-print.ts` (client-side print) is currently not imported anywhere.
 
-**Lead forms**: `/contacto` and `/empresa/socios` share `src/lib/lead-form.ts`, which POSTs JSON to `https://app.devanthos.com/api/leads` (separate app, sends via Resend). Its CORS allows only the production origins plus its own `LEADS_ALLOWED_ORIGINS`, so submits from localhost/previews fail unless listed there. No env vars in use in this repo.
+**Lead forms**: `/contacto` and `/empresa/socios` share `src/lib/lead-form.ts`; they and the calculator send through `src/lib/send-lead.ts`, which POSTs JSON to `https://app.devanthos.com/api/leads` (separate app: stores the lead, sends via Resend). Its CORS allows only the production origins plus its own `LEADS_ALLOWED_ORIGINS`, so submits from localhost/previews fail unless listed there. No env vars in use in this repo.
